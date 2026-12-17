@@ -1646,6 +1646,18 @@
           <span class="nav-label">Suspect &amp; Data Quality</span>
           <span class="nav-count" id="navCountQuality">0</span>
         </button>
+
+        <button type="button" class="nav-btn" data-view="container">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="7" width="20" height="10" rx="1"></rect>
+            <line x1="7" y1="7" x2="7" y2="17"></line>
+            <line x1="12" y1="7" x2="12" y2="17"></line>
+            <line x1="17" y1="7" x2="17" y2="17"></line>
+            <path d="M6 7V5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v2"></path>
+          </svg>
+          <span class="nav-label">Data Container</span>
+          <span class="nav-count" id="navCountContainer">0</span>
+        </button>
       </nav>
 
       <div class="sidebar-footer">
@@ -1715,8 +1727,8 @@
           <button id="retryFetchBtn" class="btn-primary" type="button">Coba lagi</button>
         </div>
 
-        <!-- Global Filter Panel -->
-        <section class="filter-panel" aria-label="Filter Global">
+        <!-- Global Filter Panel (Cycle Count) -->
+        <section id="cycleFilterPanel" class="filter-panel" aria-label="Filter Global Cycle Count">
           <div class="filter-grid">
             <div class="filter-field">
               <label class="filter-label" for="filterDateFrom">Dari Tanggal</label>
@@ -2166,6 +2178,153 @@
             </div>
           </div>
         </section>
+
+        <!-- =================================================================
+             VIEW 6: DATA CONTAINER (ORIGIN AHI JABABEKA & LAINNYA)
+             ================================================================= -->
+        <section id="viewContainer" class="view-section hidden">
+          <div id="containerErrorBanner" class="error-banner hidden" role="alert" style="margin-bottom: 16px;">
+            <div class="error-banner-text">
+              <strong>Gagal memuat sheet Data Container</strong>
+              <span id="containerErrorMsg">Pastikan tab 'Data Container' ada dan Google Sheet di-share 'Anyone with the link - Viewer'.</span>
+            </div>
+            <button id="retryContainerBtn" class="btn-primary" type="button">Coba lagi</button>
+          </div>
+
+          <!-- Filter Khusus Data Container -->
+          <div class="filter-panel" style="margin-bottom: 16px;">
+            <div class="filter-grid">
+              <div class="filter-field span-2">
+                <label class="filter-label" for="cfOrigin">ORIGIN</label>
+                <select id="cfOrigin" class="filter-control">
+                  <option value="ALL">Semua Origin</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label class="filter-label" for="cfVendor">Vendor</label>
+                <select id="cfVendor" class="filter-control">
+                  <option value="ALL">Semua Vendor</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label class="filter-label" for="cfArmada">Type Armada</label>
+                <select id="cfArmada" class="filter-control">
+                  <option value="ALL">Semua Armada</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label class="filter-label" for="cfPelayaran">Pelayaran</label>
+                <select id="cfPelayaran" class="filter-control">
+                  <option value="ALL">Semua Pelayaran</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label class="filter-label" for="cfArrivalStatus">Status Kedatangan</label>
+                <select id="cfArrivalStatus" class="filter-control">
+                  <option value="ALL">Semua Status</option>
+                  <option value="ON_TIME">On Time</option>
+                  <option value="DELAY">Delay</option>
+                  <option value="IN_TRANSIT">Dalam Perjalanan</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label class="filter-label" for="cfDateFrom">Delivery Dari</label>
+                <input id="cfDateFrom" class="filter-control" type="date" />
+              </div>
+              <div class="filter-field">
+                <label class="filter-label" for="cfDateTo">Delivery Sampai</label>
+                <input id="cfDateTo" class="filter-control" type="date" />
+              </div>
+              <div class="filter-field span-2">
+                <label class="filter-label" for="cfSearch">Cari SI, No Container, Nama Kapal, atau Tujuan</label>
+                <input id="cfSearch" class="filter-control" type="search" placeholder="Ketik nomor container, SI, kapal..." />
+              </div>
+            </div>
+
+            <div class="filter-actions-row">
+              <div class="segmented-ctrl" role="group" aria-label="Pilih Origin Cepat">
+                <button type="button" class="seg-btn" id="cfQuickAhiBtn">Origin: AHI Jababeka</button>
+                <button type="button" class="seg-btn" id="cfQuickAllBtn">Semua Origin</button>
+              </div>
+              <div id="containerActiveChips" class="active-chips"></div>
+              <button id="cfResetBtn" class="btn-ghost" type="button">Reset Filter</button>
+            </div>
+          </div>
+
+          <!-- KPI Data Container -->
+          <div id="containerKpiGrid" class="kpi-grid" style="margin-bottom: 16px;"></div>
+
+          <!-- Grafik Ringkas Data Container -->
+          <div class="charts-grid" style="margin-bottom: 16px;">
+            <div class="chart-card col-span-6">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Container per Pelayaran &amp; Status</h3>
+                  <p class="card-subtitle">Proporsi On Time, Delay, dan Dalam Perjalanan</p>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="chartContainerPelayaran"></canvas>
+                <div id="emptyContainerPelayaran" class="empty-state hidden">Belum ada data</div>
+              </div>
+            </div>
+
+            <div class="chart-card col-span-6">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Volume Pengiriman Container Bulanan</h3>
+                  <p class="card-subtitle">Berdasarkan Delivery Date (Cont-20 vs Cont-40)</p>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="chartContainerMonthly"></canvas>
+                <div id="emptyContainerMonthly" class="empty-state hidden">Belum ada data</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabel Data Container -->
+          <div class="table-card">
+            <div class="table-toolbar">
+              <div class="table-toolbar-left">
+                <h3 class="card-title">Daftar Pengiriman Data Container</h3>
+                <p class="card-subtitle">Klik baris untuk melihat timeline lengkap pengiriman container.</p>
+              </div>
+              <div class="table-toolbar-right">
+                <button id="exportContainerCsvBtn" class="btn-ghost" type="button">Export CSV</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="containerTable">
+                <thead>
+                  <tr>
+                    <th data-sort="origin">ORIGIN</th>
+                    <th data-sort="si">SI</th>
+                    <th data-sort="vendor">Vendor</th>
+                    <th data-sort="typeArmada">Type Armada</th>
+                    <th data-sort="tujuan">TUJUAN</th>
+                    <th data-sort="deliveryMs">Delivery Date</th>
+                    <th data-sort="checkoutDisplay">Checkout</th>
+                    <th data-sort="moda">Moda</th>
+                    <th data-sort="noContainer">No Container</th>
+                    <th data-sort="pelayaran">PELAYARAN</th>
+                    <th data-sort="namaKapal">Nama Kapal</th>
+                    <th data-sort="pooDisplay">POO</th>
+                    <th data-sort="etdMs">ETD</th>
+                    <th data-sort="atdMs">ATD</th>
+                    <th data-sort="etaMs">ETA</th>
+                    <th data-sort="ataMs">ATA BY DC</th>
+                    <th data-sort="arrivalCategory">Status</th>
+                    <th data-sort="docReceivedDisplay">Document Diterima</th>
+                    <th data-sort="requestDooringDisplay">Request Dooring</th>
+                  </tr>
+                </thead>
+                <tbody id="containerTableBody"></tbody>
+              </table>
+            </div>
+            <div class="table-pagination" id="containerPagination"></div>
+          </div>
+        </section>
       </main>
     </div>
   </div>
@@ -2204,6 +2363,8 @@
       const CONFIG = {
         SHEET_ID: '1PpulL9bkgirfz9897bhrIiUuuVDTSPfMMWlNq23_tLU',
         SHEET_NAME: 'CYCLE',
+        CONTAINER_SHEET_NAME: 'Data Container',
+        DEFAULT_CONTAINER_ORIGIN: 'AHI Jababeka',
         REFRESH_INTERVAL_MS: 60000,
         TARGET_HIT_RATE: 95,
         TIMEZONE: 'Asia/Jakarta',
@@ -2221,6 +2382,10 @@
         rawRows: [],
         filteredRows: [],
         skuAggregates: [],
+        containerRawRows: [],
+        containerFilteredRows: [],
+        containerOriginInitialized: false,
+        containerError: null,
         lastUpdated: null,
         isLoading: false,
         fetchError: null,
@@ -2237,12 +2402,23 @@
           search: '',
           hideSuspect: false
         },
+        containerFilters: {
+          origin: 'AUTO_AHI_JABABEKA',
+          vendor: 'ALL',
+          armada: 'ALL',
+          pelayaran: 'ALL',
+          arrivalStatus: 'ALL',
+          dateFrom: '',
+          dateTo: '',
+          search: ''
+        },
         tables: {
           sku: { sortKey: 'missCount', sortDir: 'desc', search: '', page: 1, pageSize: 25 },
           detail: { sortKey: 'adddateMs', sortDir: 'desc', page: 1, pageSize: 25 },
           followup: { sortKey: 'absSelisih', sortDir: 'desc', reasonFilter: 'ALL', page: 1, pageSize: 25 },
           suspect: { sortKey: 'absSelisih', sortDir: 'desc' },
-          inconsistent: { sortKey: 'adddateMs', sortDir: 'desc' }
+          inconsistent: { sortKey: 'adddateMs', sortDir: 'desc' },
+          container: { sortKey: 'deliveryMs', sortDir: 'desc', page: 1, pageSize: 25 }
         },
         charts: {}
       };
@@ -2337,6 +2513,8 @@
         }
         if (state.rawRows.length > 0 && state.activeView === 'overview') {
           renderCharts();
+        } else if (state.activeView === 'container') {
+          renderContainerCharts();
         }
       }
 
@@ -2360,14 +2538,15 @@
       }
 
       /* =====================================================================
-         6. FETCH & MANUAL CSV PARSER
+         6. FETCH & MANUAL CSV PARSER (CYCLE & DATA CONTAINER)
          ===================================================================== */
-      function buildSheetUrls() {
+      function buildSheetUrls(sheetName, fallbackGid) {
         const base = 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(CONFIG.SHEET_ID) + '/gviz/tq?tqx=out:csv';
-        return [
-          base + '&sheet=' + encodeURIComponent(CONFIG.SHEET_NAME),
-          base + '&gid=0'
-        ];
+        const urls = [base + '&sheet=' + encodeURIComponent(sheetName)];
+        if (fallbackGid !== undefined && fallbackGid !== null) {
+          urls.push(base + '&gid=' + fallbackGid);
+        }
+        return urls;
       }
 
       async function fetchCsvText(url) {
@@ -2389,46 +2568,67 @@
         }
       }
 
+      async function fetchSheetWithFallback(sheetName, fallbackGid) {
+        const urls = buildSheetUrls(sheetName, fallbackGid);
+        let lastErr = null;
+        for (let i = 0; i < urls.length; i++) {
+          try {
+            return await fetchCsvText(urls[i]);
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+        throw lastErr || new Error('Koneksi gagal');
+      }
+
       async function fetchSheetData(showSkeleton) {
         state.isLoading = true;
         state.fetchError = null;
+        state.containerError = null;
         updateRefreshButtonUI(true);
         document.getElementById('fetchErrorBanner').classList.add('hidden');
+        document.getElementById('containerErrorBanner').classList.add('hidden');
 
         if (showSkeleton && state.rawRows.length === 0) {
           document.getElementById('loadingSkeleton').classList.remove('hidden');
         }
 
-        const urls = buildSheetUrls();
-        let csvText = null;
-        let lastErr = null;
-
-        for (let i = 0; i < urls.length; i++) {
-          try {
-            csvText = await fetchCsvText(urls[i]);
-            break;
-          } catch (err) {
-            lastErr = err;
-          }
-        }
+        const [cycleRes, containerRes] = await Promise.allSettled([
+          fetchSheetWithFallback(CONFIG.SHEET_NAME, 0),
+          fetchSheetWithFallback(CONFIG.CONTAINER_SHEET_NAME, null)
+        ]);
 
         state.isLoading = false;
         updateRefreshButtonUI(false);
         document.getElementById('loadingSkeleton').classList.add('hidden');
 
-        if (csvText === null) {
-          state.fetchError = lastErr ? lastErr.message : 'Koneksi gagal';
+        if (cycleRes.status === 'fulfilled') {
+          const parsedMatrix = parseCSV(cycleRes.value);
+          state.rawRows = normalizeAndDeriveRows(parsedMatrix);
+          populateFilterOptions();
+        } else {
+          state.fetchError = cycleRes.reason ? cycleRes.reason.message : 'Koneksi gagal';
           document.getElementById('fetchErrorBanner').classList.remove('hidden');
           document.getElementById('fetchErrorMsg').textContent =
             "Pastikan Google Sheet di-share 'Anyone with the link - Viewer'.";
-          return;
         }
 
-        const parsedMatrix = parseCSV(csvText);
-        state.rawRows = normalizeAndDeriveRows(parsedMatrix);
-        state.lastUpdated = new Date();
-        updateLastUpdatedUI();
-        populateFilterOptions();
+        if (containerRes.status === 'fulfilled') {
+          const containerMatrix = parseCSV(containerRes.value);
+          state.containerRawRows = normalizeContainerRows(containerMatrix);
+          populateContainerFilterOptions();
+        } else {
+          state.containerError = containerRes.reason ? containerRes.reason.message : 'Gagal memuat sheet Data Container';
+          document.getElementById('containerErrorBanner').classList.remove('hidden');
+          document.getElementById('containerErrorMsg').textContent =
+            "Pastikan tab '" + CONFIG.CONTAINER_SHEET_NAME + "' ada dan Google Sheet di-share 'Anyone with the link - Viewer'.";
+        }
+
+        if (cycleRes.status === 'fulfilled' || containerRes.status === 'fulfilled') {
+          state.lastUpdated = new Date();
+          updateLastUpdatedUI();
+        }
+
         applyFiltersAndRender();
       }
 
@@ -4019,6 +4219,554 @@
       }
 
       /* =====================================================================
+         13B. DATA CONTAINER: PARSING, FILTER, KPI, CHARTS, TABEL & DRAWER
+         ===================================================================== */
+      const MONTH_NAME_TO_NUM = {
+        jan: 1, feb: 2, mar: 3, apr: 4, may: 5, mei: 5, jun: 6,
+        jul: 7, aug: 8, agu: 8, sep: 9, oct: 10, okt: 10, nov: 11, dec: 12, des: 12
+      };
+
+      function parseContainerDate(raw) {
+        const empty = { ms: 0, dayMs: 0, display: '-', tanggalKey: '', monthKey: '', monthLabel: '-' };
+        if (raw === null || raw === undefined) return empty;
+        const s = String(raw).trim();
+        if (!s || s === '-') return empty;
+
+        // Format "07 Jan 26" / "07 Jan 26  15:08" / "17 Jan 2026"
+        const txtMatch = s.match(/^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{2,4})(?:\s+(\d{1,2}):(\d{1,2}))?/);
+        if (txtMatch) {
+          const d = parseInt(txtMatch[1], 10);
+          const m = MONTH_NAME_TO_NUM[txtMatch[2].toLowerCase()];
+          let y = parseInt(txtMatch[3], 10);
+          if (y < 100) y += 2000;
+          const h = txtMatch[4] ? parseInt(txtMatch[4], 10) : 0;
+          const mi = txtMatch[5] ? parseInt(txtMatch[5], 10) : 0;
+          if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+            const utcMs = Date.UTC(y, m - 1, d, h - 7, mi, 0);
+            const dayUtcMs = Date.UTC(y, m - 1, d, 0, 0, 0);
+            const monName = MONTHS_ID[m - 1] || txtMatch[2];
+            const timePart = txtMatch[4] ? (' ' + String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0')) : '';
+            return {
+              ms: utcMs,
+              dayMs: dayUtcMs,
+              display: String(d).padStart(2, '0') + ' ' + monName + ' ' + y + timePart,
+              tanggalKey: y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'),
+              monthKey: y + '-' + String(m).padStart(2, '0'),
+              monthLabel: monName + ' ' + y
+            };
+          }
+        }
+
+        // Fallback ke parseDateTime standar (M/D/YYYY, YYYY-MM-DD, Date(...))
+        const dt = parseDateTime(s);
+        if (dt.ms > 0 && dt.tanggalKey) {
+          const parts = dt.tanggalKey.split('-');
+          const y = parseInt(parts[0], 10);
+          const m = parseInt(parts[1], 10);
+          const d = parseInt(parts[2], 10);
+          const hasTime = /\d{1,2}:\d{2}/.test(s);
+          return {
+            ms: dt.ms,
+            dayMs: Date.UTC(y, m - 1, d, 0, 0, 0),
+            display: hasTime ? dt.display : dt.tanggalDisplay,
+            tanggalKey: dt.tanggalKey,
+            monthKey: parts[0] + '-' + parts[1],
+            monthLabel: (MONTHS_ID[m - 1] || 'Jan') + ' ' + y
+          };
+        }
+
+        return { ms: 0, dayMs: 0, display: s, tanggalKey: '', monthKey: '', monthLabel: '-' };
+      }
+
+      function normalizeContainerRows(matrix) {
+        if (!Array.isArray(matrix) || matrix.length < 2) return [];
+        const headers = matrix[0].map((h) => String(h || '').trim().toUpperCase().replace(/\s+/g, ' '));
+
+        const findCol = (exactList, prefixList, fallbackIdx) => {
+          for (let i = 0; i < exactList.length; i++) {
+            const idx = headers.indexOf(exactList[i]);
+            if (idx !== -1) return idx;
+          }
+          for (let i = 0; i < headers.length; i++) {
+            if (prefixList.some((p) => headers[i].startsWith(p))) return i;
+          }
+          return fallbackIdx;
+        };
+
+        const idxMap = {
+          origin: findCol(['ORIGIN'], ['ORIGIN'], 0),
+          si: findCol(['SI'], ['SI'], 1),
+          vendor: findCol(['VENDOR'], ['VENDOR'], 2),
+          typeArmada: findCol(['TYPE ARMADA'], ['TYPE ARMADA', 'ARMADA'], 3),
+          tujuan: findCol(['TUJUAN'], ['TUJUAN'], 4),
+          deliveryDate: findCol(['DELIVERY DATE'], ['DELIVERY'], 5),
+          checkout: findCol(['CHECKOUT'], ['CHECKOUT'], 6),
+          moda: findCol(['MODA'], ['MODA'], 7),
+          noContainer: findCol(['NO CONTAINER'], ['NO CONTAINER', 'CONTAINER'], 8),
+          pelayaran: findCol(['PELAYARAN'], ['PELAYARAN'], 9),
+          namaKapal: findCol(['NAMA KAPAL'], ['NAMA KAPAL', 'KAPAL'], 10),
+          poo: findCol(['POO'], ['POO'], 11),
+          etd: findCol(['ETD'], ['ETD'], 12),
+          atd: findCol(['ATD'], ['ATD'], 13),
+          eta: findCol(['ETA'], ['ETA'], 14),
+          ata: findCol(['ATA BY DC (DATE)', 'ATA BY DC'], ['ATA'], 15),
+          docReceived: findCol(['DOCUMENT DITERIMA (DATE)', 'DOCUMENT DITERIMA'], ['DOCUMENT'], 16),
+          requestDooring: findCol(['REQUEST DOORING (DATE)', 'REQUEST DOORING'], ['REQUEST DOORING'], 17)
+        };
+
+        const getCell = (row, idx) => (idx >= 0 && idx < row.length ? String(row[idx] ?? '').trim() : '');
+        const rows = [];
+
+        for (let r = 1; r < matrix.length; r++) {
+          const row = matrix[r];
+          const origin = getCell(row, idxMap.origin);
+          const si = getCell(row, idxMap.si);
+          const noContainer = getCell(row, idxMap.noContainer);
+          if (!origin && !si && !noContainer) continue;
+
+          const vendor = getCell(row, idxMap.vendor) || '-';
+          const typeArmada = getCell(row, idxMap.typeArmada) || '-';
+          const tujuan = getCell(row, idxMap.tujuan) || '-';
+          const moda = getCell(row, idxMap.moda) || '-';
+          const pelayaran = getCell(row, idxMap.pelayaran) || '-';
+          const namaKapal = getCell(row, idxMap.namaKapal) || '-';
+
+          const delivery = parseContainerDate(getCell(row, idxMap.deliveryDate));
+          const checkout = parseContainerDate(getCell(row, idxMap.checkout));
+          const poo = parseContainerDate(getCell(row, idxMap.poo));
+          const etd = parseContainerDate(getCell(row, idxMap.etd));
+          const atd = parseContainerDate(getCell(row, idxMap.atd));
+          const eta = parseContainerDate(getCell(row, idxMap.eta));
+          const ata = parseContainerDate(getCell(row, idxMap.ata));
+          const docRec = parseContainerDate(getCell(row, idxMap.docReceived));
+          const reqDoor = parseContainerDate(getCell(row, idxMap.requestDooring));
+
+          let arrivalCategory = 'IN_TRANSIT';
+          let arrivalLabel = 'Dalam Perjalanan';
+          let delayDays = null;
+
+          if (ata.dayMs > 0) {
+            if (eta.dayMs > 0) {
+              delayDays = Math.round((ata.dayMs - eta.dayMs) / 86400000);
+              if (delayDays <= 0) {
+                arrivalCategory = 'ON_TIME';
+                arrivalLabel = delayDays < 0 ? 'On Time (' + delayDays + ' hr)' : 'On Time';
+              } else {
+                arrivalCategory = 'DELAY';
+                arrivalLabel = 'Delay (+' + delayDays + ' hr)';
+              }
+            } else {
+              arrivalCategory = 'ON_TIME';
+              arrivalLabel = 'Sudah ATA';
+            }
+          }
+
+          let leadTimeDays = null;
+          const startDay = delivery.dayMs || atd.dayMs;
+          if (ata.dayMs > 0 && startDay > 0) {
+            const diff = Math.round((ata.dayMs - startDay) / 86400000);
+            if (diff >= 0 && diff < 365) leadTimeDays = diff;
+          }
+
+          rows.push({
+            rowIndex: r + 1,
+            origin: origin || '-',
+            si: si || '-',
+            vendor,
+            typeArmada,
+            tujuan,
+            moda,
+            noContainer: noContainer || '-',
+            pelayaran,
+            namaKapal,
+            deliveryMs: delivery.ms,
+            deliveryDisplay: delivery.display,
+            deliveryKey: delivery.tanggalKey,
+            deliveryMonthKey: delivery.monthKey,
+            deliveryMonthLabel: delivery.monthLabel,
+            checkoutDisplay: checkout.display,
+            pooDisplay: poo.display,
+            etdMs: etd.ms,
+            etdDisplay: etd.display,
+            atdMs: atd.ms,
+            atdDisplay: atd.display,
+            etaMs: eta.ms,
+            etaDisplay: eta.display,
+            ataMs: ata.ms,
+            ataDisplay: ata.display,
+            docReceivedDisplay: docRec.display,
+            requestDooringDisplay: reqDoor.display,
+            arrivalCategory,
+            arrivalLabel,
+            delayDays,
+            leadTimeDays
+          });
+        }
+
+        return rows;
+      }
+
+      function findAhiJababekaOrigin(origins) {
+        return origins.find((o) => /ahi/i.test(o) && /jababeka/i.test(o)) || null;
+      }
+
+      function populateContainerFilterOptions() {
+        const originSel = document.getElementById('cfOrigin');
+        const vendorSel = document.getElementById('cfVendor');
+        const armadaSel = document.getElementById('cfArmada');
+        const pelayaranSel = document.getElementById('cfPelayaran');
+
+        const origins = Array.from(new Set(state.containerRawRows.map((r) => r.origin).filter((v) => v && v !== '-'))).sort();
+        const vendors = Array.from(new Set(state.containerRawRows.map((r) => r.vendor).filter((v) => v && v !== '-'))).sort();
+        const armadas = Array.from(new Set(state.containerRawRows.map((r) => r.typeArmada).filter((v) => v && v !== '-'))).sort();
+        const pelayarans = Array.from(new Set(state.containerRawRows.map((r) => r.pelayaran).filter((v) => v && v !== '-'))).sort();
+
+        const matchedAhi = findAhiJababekaOrigin(origins);
+
+        // Pastikan opsi AHI Jababeka selalu tersedia untuk dipilih
+        const originOptions = origins.slice();
+        if (!matchedAhi) {
+          originOptions.unshift(CONFIG.DEFAULT_CONTAINER_ORIGIN);
+        }
+
+        originSel.innerHTML = '<option value="ALL">Semua Origin</option>' +
+          originOptions.map((o) => '<option value="' + escapeHtml(o) + '">' + escapeHtml(o) + '</option>').join('');
+        vendorSel.innerHTML = '<option value="ALL">Semua Vendor</option>' +
+          vendors.map((v) => '<option value="' + escapeHtml(v) + '">' + escapeHtml(v) + '</option>').join('');
+        armadaSel.innerHTML = '<option value="ALL">Semua Armada</option>' +
+          armadas.map((a) => '<option value="' + escapeHtml(a) + '">' + escapeHtml(a) + '</option>').join('');
+        pelayaranSel.innerHTML = '<option value="ALL">Semua Pelayaran</option>' +
+          pelayarans.map((p) => '<option value="' + escapeHtml(p) + '">' + escapeHtml(p) + '</option>').join('');
+
+        // Default pertama kali: pilih origin dari AHI Jababeka jika tersedia di data
+        if (!state.containerOriginInitialized) {
+          state.containerOriginInitialized = true;
+          state.containerFilters.origin = matchedAhi || CONFIG.DEFAULT_CONTAINER_ORIGIN;
+        }
+
+        if (state.containerFilters.origin !== 'ALL' && !originOptions.includes(state.containerFilters.origin)) {
+          state.containerFilters.origin = 'ALL';
+        }
+        originSel.value = state.containerFilters.origin;
+        vendorSel.value = vendors.includes(state.containerFilters.vendor) ? state.containerFilters.vendor : 'ALL';
+        armadaSel.value = armadas.includes(state.containerFilters.armada) ? state.containerFilters.armada : 'ALL';
+        pelayaranSel.value = pelayarans.includes(state.containerFilters.pelayaran) ? state.containerFilters.pelayaran : 'ALL';
+
+        state.containerFilters.vendor = vendorSel.value;
+        state.containerFilters.armada = armadaSel.value;
+        state.containerFilters.pelayaran = pelayaranSel.value;
+      }
+
+      function computeFilteredContainerData() {
+        const f = state.containerFilters;
+        const q = f.search.trim().toLowerCase();
+
+        state.containerFilteredRows = state.containerRawRows.filter((r) => {
+          if (f.origin !== 'ALL') {
+            if (f.origin === CONFIG.DEFAULT_CONTAINER_ORIGIN) {
+              if (!(/ahi/i.test(r.origin) && /jababeka/i.test(r.origin)) && r.origin.toLowerCase() !== f.origin.toLowerCase()) {
+                return false;
+              }
+            } else if (r.origin !== f.origin) {
+              return false;
+            }
+          }
+          if (f.vendor !== 'ALL' && r.vendor !== f.vendor) return false;
+          if (f.armada !== 'ALL' && r.typeArmada !== f.armada) return false;
+          if (f.pelayaran !== 'ALL' && r.pelayaran !== f.pelayaran) return false;
+          if (f.arrivalStatus !== 'ALL' && r.arrivalCategory !== f.arrivalStatus) return false;
+          if (f.dateFrom && (!r.deliveryKey || r.deliveryKey < f.dateFrom)) return false;
+          if (f.dateTo && (!r.deliveryKey || r.deliveryKey > f.dateTo)) return false;
+          if (q) {
+            const hay = (r.si + ' ' + r.noContainer + ' ' + r.namaKapal + ' ' + r.tujuan + ' ' + r.vendor + ' ' + r.pelayaran + ' ' + r.origin).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderContainerView() {
+        computeFilteredContainerData();
+
+        // Sinkronisasi tombol quick origin
+        const f = state.containerFilters;
+        const isAhiSelected = f.origin !== 'ALL' && /ahi/i.test(f.origin) && /jababeka/i.test(f.origin);
+        document.getElementById('cfQuickAhiBtn').classList.toggle('active', isAhiSelected);
+        document.getElementById('cfQuickAllBtn').classList.toggle('active', f.origin === 'ALL');
+
+        // Render active chips
+        const chips = [];
+        if (f.origin !== 'ALL') chips.push({ key: 'origin', label: 'Origin: ' + f.origin });
+        if (f.vendor !== 'ALL') chips.push({ key: 'vendor', label: 'Vendor: ' + f.vendor });
+        if (f.armada !== 'ALL') chips.push({ key: 'armada', label: 'Armada: ' + f.armada });
+        if (f.pelayaran !== 'ALL') chips.push({ key: 'pelayaran', label: 'Pelayaran: ' + f.pelayaran });
+        if (f.arrivalStatus !== 'ALL') chips.push({ key: 'arrivalStatus', label: 'Status: ' + f.arrivalStatus });
+        if (f.dateFrom) chips.push({ key: 'dateFrom', label: 'Dari: ' + f.dateFrom });
+        if (f.dateTo) chips.push({ key: 'dateTo', label: 'Sampai: ' + f.dateTo });
+        if (f.search.trim()) chips.push({ key: 'search', label: 'Cari: "' + f.search.trim() + '"' });
+
+        const chipsEl = document.getElementById('containerActiveChips');
+        chipsEl.innerHTML = chips.length === 0
+          ? '<span style="font-size:12px;color:var(--text-muted);">Menampilkan semua origin &amp; pengiriman</span>'
+          : chips.map((c) => (
+              '<span class="filter-chip"><span>' + escapeHtml(c.label) + '</span>' +
+              '<button type="button" data-clear-cf="' + c.key + '" aria-label="Hapus filter">&times;</button></span>'
+            )).join('');
+
+        // Update topbar summary
+        if (state.activeView === 'container') {
+          const originLbl = f.origin === 'ALL' ? 'Semua Origin' : f.origin;
+          document.getElementById('filteredRowsSummary').textContent =
+            fmtInt(state.containerFilteredRows.length) + ' container · ' + originLbl;
+        }
+
+        renderContainerKPIs();
+        renderContainerCharts();
+        renderContainerTable();
+      }
+
+      function renderContainerKPIs() {
+        const rows = state.containerFilteredRows;
+        const total = rows.length;
+        const cont40 = rows.filter((r) => /40/.test(r.typeArmada)).length;
+        const cont20 = rows.filter((r) => /20/.test(r.typeArmada)).length;
+        const arrived = rows.filter((r) => r.ataMs > 0);
+        const onTime = rows.filter((r) => r.arrivalCategory === 'ON_TIME').length;
+        const delay = rows.filter((r) => r.arrivalCategory === 'DELAY').length;
+        const inTransit = rows.filter((r) => r.arrivalCategory === 'IN_TRANSIT').length;
+
+        const arrivedPct = total > 0 ? (arrived.length / total) * 100 : 0;
+        const onTimePct = arrived.length > 0 ? (onTime / arrived.length) * 100 : 0;
+        const leadTimes = rows.map((r) => r.leadTimeDays).filter((v) => v !== null);
+        const avgLead = leadTimes.length > 0 ? leadTimes.reduce((a, b) => a + b, 0) / leadTimes.length : 0;
+
+        const cards = [
+          {
+            focal: true,
+            label: 'Total Container / SI',
+            value: fmtInt(total),
+            sub: 'Cont-40: ' + fmtInt(cont40) + ' · Cont-20: ' + fmtInt(cont20),
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="10" rx="1"></rect><line x1="7" y1="7" x2="7" y2="17"></line><line x1="12" y1="7" x2="12" y2="17"></line><line x1="17" y1="7" x2="17" y2="17"></line></svg>'
+          },
+          {
+            label: 'Sudah ATA BY DC',
+            value: fmtInt(arrived.length),
+            sub: fmtPct(arrivedPct) + ' dari total · ' + fmtInt(inTransit) + ' dalam perjalanan',
+            colorStyle: 'color: var(--posted-color)',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>'
+          },
+          {
+            label: 'Ketepatan ETA vs ATA',
+            value: fmtPct(onTimePct),
+            sub: 'On Time: ' + fmtInt(onTime) + ' · Delay: ' + fmtInt(delay),
+            colorStyle: arrived.length === 0 ? '' : (onTimePct >= 80 ? 'color: var(--hit-color)' : 'color: var(--miss-color)'),
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>'
+          },
+          {
+            label: 'Rata-rata Lead Time',
+            value: leadTimes.length > 0 ? (nfDec1.format(avgLead) + ' hr') : '-',
+            sub: 'Delivery/ATD ke ATA BY DC (' + fmtInt(leadTimes.length) + ' trip selesai)',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>'
+          }
+        ];
+
+        document.getElementById('containerKpiGrid').innerHTML = cards.map((c) => (
+          '<article class="kpi-card ' + (c.focal ? 'kpi-focal' : '') + '">' +
+            '<div class="kpi-top">' +
+              '<span class="kpi-label">' + escapeHtml(c.label) + '</span>' +
+              '<span class="kpi-icon" aria-hidden="true">' + c.icon + '</span>' +
+            '</div>' +
+            '<div class="kpi-value-row">' +
+              '<span class="kpi-value" style="' + (c.colorStyle || '') + '">' + escapeHtml(c.value) + '</span>' +
+            '</div>' +
+            '<div class="kpi-sub">' + escapeHtml(c.sub) + '</div>' +
+          '</article>'
+        )).join('');
+      }
+
+      function renderContainerCharts() {
+        if (typeof Chart === 'undefined') return;
+        const rows = state.containerFilteredRows;
+        const gridColor = getCssVar('--chart-grid');
+        const tickColor = getCssVar('--chart-tick');
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = tickColor;
+
+        // 1. Pelayaran Stacked
+        const pelMap = new Map();
+        rows.forEach((r) => {
+          const p = r.pelayaran || '-';
+          if (!pelMap.has(p)) pelMap.set(p, { label: p, onTime: 0, delay: 0, transit: 0 });
+          const item = pelMap.get(p);
+          if (r.arrivalCategory === 'ON_TIME') item.onTime++;
+          else if (r.arrivalCategory === 'DELAY') item.delay++;
+          else item.transit++;
+        });
+        const pelList = Array.from(pelMap.values()).sort((a, b) => (b.onTime + b.delay + b.transit) - (a.onTime + a.delay + a.transit));
+
+        setChartEmpty('chartContainerPelayaran', 'emptyContainerPelayaran', null, pelList.length === 0);
+        if (state.charts.containerPelayaran) state.charts.containerPelayaran.destroy();
+        if (pelList.length > 0) {
+          state.charts.containerPelayaran = new Chart(document.getElementById('chartContainerPelayaran'), {
+            type: 'bar',
+            data: {
+              labels: pelList.map((p) => p.label),
+              datasets: [
+                { label: 'On Time', data: pelList.map((p) => p.onTime), backgroundColor: '#16a34a', borderRadius: 3 },
+                { label: 'Delay', data: pelList.map((p) => p.delay), backgroundColor: '#dc2626', borderRadius: 3 },
+                { label: 'Dalam Perjalanan', data: pelList.map((p) => p.transit), backgroundColor: '#d97706', borderRadius: 3 }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                x: { stacked: true, grid: { display: false } },
+                y: { stacked: true, beginAtZero: true, grid: { color: gridColor }, ticks: { callback: (v) => fmtInt(v) } }
+              },
+              plugins: {
+                legend: { position: 'bottom' },
+                tooltip: { callbacks: { label: (ctx) => ctx.dataset.label + ': ' + fmtInt(ctx.parsed.y) + ' container' } }
+              }
+            }
+          });
+        }
+
+        // 2. Monthly Delivery Volume (Cont-20 vs Cont-40)
+        const monMap = new Map();
+        rows.forEach((r) => {
+          if (!r.deliveryMonthKey) return;
+          if (!monMap.has(r.deliveryMonthKey)) monMap.set(r.deliveryMonthKey, { key: r.deliveryMonthKey, label: r.deliveryMonthLabel, c20: 0, c40: 0, other: 0 });
+          const item = monMap.get(r.deliveryMonthKey);
+          if (/20/.test(r.typeArmada)) item.c20++;
+          else if (/40/.test(r.typeArmada)) item.c40++;
+          else item.other++;
+        });
+        const monList = Array.from(monMap.values()).sort((a, b) => a.key.localeCompare(b.key));
+
+        setChartEmpty('chartContainerMonthly', 'emptyContainerMonthly', null, monList.length === 0);
+        if (state.charts.containerMonthly) state.charts.containerMonthly.destroy();
+        if (monList.length > 0) {
+          const datasets = [
+            { label: 'Cont-40', data: monList.map((m) => m.c40), backgroundColor: getCssVar('--accent') || '#c8102e', borderRadius: 3 },
+            { label: 'Cont-20', data: monList.map((m) => m.c20), backgroundColor: '#1d4ed8', borderRadius: 3 }
+          ];
+          if (monList.some((m) => m.other > 0)) {
+            datasets.push({ label: 'Lainnya', data: monList.map((m) => m.other), backgroundColor: '#64748b', borderRadius: 3 });
+          }
+          state.charts.containerMonthly = new Chart(document.getElementById('chartContainerMonthly'), {
+            type: 'bar',
+            data: { labels: monList.map((m) => m.label), datasets },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                x: { stacked: true, grid: { display: false } },
+                y: { stacked: true, beginAtZero: true, grid: { color: gridColor }, ticks: { callback: (v) => fmtInt(v) } }
+              },
+              plugins: {
+                legend: { position: 'bottom' },
+                tooltip: { callbacks: { label: (ctx) => ctx.dataset.label + ': ' + fmtInt(ctx.parsed.y) + ' container' } }
+              }
+            }
+          });
+        }
+      }
+
+      function renderContainerTable() {
+        const cfg = state.tables.container;
+        const sorted = sortArray(state.containerFilteredRows, cfg.sortKey, cfg.sortDir);
+        const totalPages = Math.max(1, Math.ceil(sorted.length / cfg.pageSize));
+        if (cfg.page > totalPages) cfg.page = totalPages;
+        const slice = sorted.slice((cfg.page - 1) * cfg.pageSize, cfg.page * cfg.pageSize);
+
+        updateSortHeaderIndicators('containerTable', cfg.sortKey, cfg.sortDir);
+
+        const tbody = document.getElementById('containerTableBody');
+        if (slice.length === 0) {
+          const originMsg = state.containerFilters.origin !== 'ALL'
+            ? ' untuk origin "' + escapeHtml(state.containerFilters.origin) + '"'
+            : '';
+          tbody.innerHTML = '<tr><td colspan="19" style="text-align:center;padding:32px;color:var(--text-muted);">Belum ada data container' + originMsg + ' sesuai filter</td></tr>';
+        } else {
+          tbody.innerHTML = slice.map((r) => {
+            const stBadge = r.arrivalCategory === 'ON_TIME' ? 'badge-hit' : (r.arrivalCategory === 'DELAY' ? 'badge-miss' : 'badge-disc');
+            return '<tr data-open-container="' + r.rowIndex + '">' +
+              '<td style="white-space:nowrap;">' + escapeHtml(r.origin) + '</td>' +
+              '<td class="mono">' + escapeHtml(r.si) + '</td>' +
+              '<td>' + escapeHtml(r.vendor) + '</td>' +
+              '<td style="white-space:nowrap;">' + escapeHtml(r.typeArmada) + '</td>' +
+              '<td>' + escapeHtml(r.tujuan) + '</td>' +
+              '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.deliveryDisplay) + '</td>' +
+              '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.checkoutDisplay) + '</td>' +
+              '<td>' + escapeHtml(r.moda) + '</td>' +
+              '<td class="mono" style="font-weight:600;">' + escapeHtml(r.noContainer) + '</td>' +
+              '<td>' + escapeHtml(r.pelayaran) + '</td>' +
+              '<td class="cell-truncate" title="' + escapeHtml(r.namaKapal) + '">' + escapeHtml(r.namaKapal) + '</td>' +
+              '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.pooDisplay) + '</td>' +
+              '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.etdDisplay) + '</td>' +
+              '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.atdDisplay) + '</td>' +
+              '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.etaDisplay) + '</td>' +
+              '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.ataDisplay) + '</td>' +
+              '<td><span class="badge ' + stBadge + '">' + escapeHtml(r.arrivalLabel) + '</span></td>' +
+              '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.docReceivedDisplay) + '</td>' +
+              '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.requestDooringDisplay) + '</td>' +
+            '</tr>';
+          }).join('');
+        }
+
+        renderPagination(
+          'containerPagination',
+          sorted.length,
+          cfg.page,
+          cfg.pageSize,
+          (p) => { cfg.page = p; renderContainerTable(); },
+          (sz) => { cfg.pageSize = sz; cfg.page = 1; renderContainerTable(); }
+        );
+      }
+
+      function openContainerDrawer(row) {
+        if (!row) return;
+        document.getElementById('drawerTitle').textContent = 'Container: ' + row.noContainer;
+        document.getElementById('drawerSubtitle').textContent = 'SI ' + row.si + ' · ' + row.origin + ' → ' + row.tujuan;
+
+        const stBadge = row.arrivalCategory === 'ON_TIME' ? 'badge-hit' : (row.arrivalCategory === 'DELAY' ? 'badge-miss' : 'badge-disc');
+        const html =
+          '<div>' +
+            '<span class="badge ' + stBadge + '" style="margin-bottom:12px;">' + escapeHtml(row.arrivalLabel) + '</span>' +
+            '<h4 style="margin:0 0 10px;font-size:13.5px;">Informasi Pengiriman Container</h4>' +
+            '<div class="detail-kv-grid">' +
+              kvItem('ORIGIN', row.origin) +
+              kvItem('TUJUAN', row.tujuan) +
+              kvItem('SI', row.si, true) +
+              kvItem('No Container', row.noContainer, true) +
+              kvItem('Vendor', row.vendor) +
+              kvItem('Type Armada / Moda', row.typeArmada + ' / ' + row.moda) +
+              kvItem('PELAYARAN', row.pelayaran) +
+              kvItem('Nama Kapal', row.namaKapal) +
+              kvItem('Lead Time (Delivery/ATD → ATA)', row.leadTimeDays !== null ? (fmtInt(row.leadTimeDays) + ' hari') : '-', true) +
+            '</div>' +
+          '</div>' +
+          '<div>' +
+            '<h4 style="margin:0 0 10px;font-size:13.5px;">Timeline Pengiriman</h4>' +
+            '<div class="detail-kv-grid">' +
+              kvItem('Delivery Date', row.deliveryDisplay, true) +
+              kvItem('Checkout', row.checkoutDisplay, true) +
+              kvItem('POO', row.pooDisplay, true) +
+              kvItem('ETD', row.etdDisplay, true) +
+              kvItem('ATD', row.atdDisplay, true) +
+              kvItem('ETA', row.etaDisplay, true) +
+              kvItem('ATA BY DC (DATE)', row.ataDisplay, true) +
+              kvItem('Document Diterima', row.docReceivedDisplay, true) +
+              kvItem('Request Dooring (DATE)', row.requestDooringDisplay, true) +
+            '</div>' +
+          '</div>';
+
+        document.getElementById('drawerBody').innerHTML = html;
+        document.getElementById('detailDrawer').classList.remove('hidden');
+      }
+
+      /* =====================================================================
          14. RENDER ORCHESTRATION & NAVIGATION
          ===================================================================== */
       const VIEW_CONFIG = {
@@ -4026,13 +4774,17 @@
         sku: { id: 'viewSku', title: 'Hit vs Miss SKU' },
         detail: { id: 'viewDetail', title: 'Detail Cycle Count' },
         followup: { id: 'viewFollowup', title: 'Tindak Lanjut MISS' },
-        quality: { id: 'viewQuality', title: 'Suspect Input & Data Quality' }
+        quality: { id: 'viewQuality', title: 'Suspect Input & Data Quality' },
+        container: { id: 'viewContainer', title: 'Data Container' }
       };
 
       function switchView(viewKey) {
         if (!VIEW_CONFIG[viewKey]) return;
         state.activeView = viewKey;
         document.getElementById('pageTitle').textContent = VIEW_CONFIG[viewKey].title;
+
+        // Filter Cycle Count hanya tampil di menu Cycle Count
+        document.getElementById('cycleFilterPanel').classList.toggle('hidden', viewKey === 'container');
 
         Object.keys(VIEW_CONFIG).forEach((k) => {
           document.getElementById(VIEW_CONFIG[k].id).classList.toggle('hidden', k !== viewKey);
@@ -4051,16 +4803,24 @@
       function applyFiltersAndRender() {
         computeFilteredData();
         renderActiveFilterChips();
+        computeFilteredContainerData();
 
         const m = computeMetrics();
-        document.getElementById('filteredRowsSummary').textContent =
-          fmtInt(m.totalRows) + ' baris · ' + fmtInt(m.totalUniqueSku) + ' SKU unik';
+        if (state.activeView === 'container') {
+          const originLbl = state.containerFilters.origin === 'ALL' ? 'Semua Origin' : state.containerFilters.origin;
+          document.getElementById('filteredRowsSummary').textContent =
+            fmtInt(state.containerFilteredRows.length) + ' container · ' + originLbl;
+        } else {
+          document.getElementById('filteredRowsSummary').textContent =
+            fmtInt(m.totalRows) + ' baris · ' + fmtInt(m.totalUniqueSku) + ' SKU unik';
+        }
 
         // Update sidebar counts
         document.getElementById('navCountSku').textContent = fmtInt(m.totalUniqueSku);
         document.getElementById('navCountDetail').textContent = fmtInt(m.totalRows);
         document.getElementById('navCountFollowup').textContent = fmtInt(m.rowMissCount);
         document.getElementById('navCountQuality').textContent = fmtInt(m.suspectCount + m.inconsistentCount);
+        document.getElementById('navCountContainer').textContent = fmtInt(state.containerFilteredRows.length);
 
         renderActiveView();
       }
@@ -4078,6 +4838,8 @@
           renderFollowupTable();
         } else if (state.activeView === 'quality') {
           renderQualityTables();
+        } else if (state.activeView === 'container') {
+          renderContainerView();
         }
       }
 
@@ -4088,6 +4850,7 @@
         // Header Actions
         document.getElementById('refreshBtn').addEventListener('click', () => fetchSheetData(false));
         document.getElementById('retryFetchBtn').addEventListener('click', () => fetchSheetData(true));
+        document.getElementById('retryContainerBtn').addEventListener('click', () => fetchSheetData(false));
         document.getElementById('themeToggleBtn').addEventListener('click', () => {
           const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
           setTheme(next, true);
@@ -4103,20 +4866,27 @@
 
         // Sidebar Navigation
         document.querySelectorAll('#sidebarNav .nav-btn').forEach((btn) => {
-          btn.addEventListener('click', () => switchView(btn.dataset.view));
+          btn.addEventListener('click', () => {
+            switchView(btn.dataset.view);
+            if (btn.dataset.view !== 'container') {
+              const m = computeMetrics();
+              document.getElementById('filteredRowsSummary').textContent =
+                fmtInt(m.totalRows) + ' baris · ' + fmtInt(m.totalUniqueSku) + ' SKU unik';
+            }
+          });
         });
 
         // Main Donut Basis Toggle
-        document.querySelectorAll('.segmented-ctrl .seg-btn').forEach((btn) => {
+        document.querySelectorAll('#viewOverview .segmented-ctrl .seg-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
-            document.querySelectorAll('.segmented-ctrl .seg-btn').forEach((b) => b.classList.remove('active'));
+            document.querySelectorAll('#viewOverview .segmented-ctrl .seg-btn').forEach((b) => b.classList.remove('active'));
             btn.classList.add('active');
             state.mainDonutBasis = btn.dataset.basis;
             renderCharts();
           });
         });
 
-        // Global Filters
+        // Global Filters (Cycle Count)
         const bindFilter = (id, key, prop) => {
           document.getElementById(id).addEventListener('input', (e) => {
             state.filters[key] = prop === 'checked' ? e.target.checked : e.target.value;
@@ -4137,7 +4907,85 @@
 
         document.getElementById('resetFiltersBtn').addEventListener('click', resetAllFilters);
 
-        // Remove individual filter chip
+        // Data Container Filters
+        const bindCf = (id, key) => {
+          document.getElementById(id).addEventListener('input', (e) => {
+            state.containerFilters[key] = e.target.value;
+            state.tables.container.page = 1;
+            renderContainerView();
+            document.getElementById('navCountContainer').textContent = fmtInt(state.containerFilteredRows.length);
+          });
+        };
+        bindCf('cfOrigin', 'origin');
+        bindCf('cfVendor', 'vendor');
+        bindCf('cfArmada', 'armada');
+        bindCf('cfPelayaran', 'pelayaran');
+        bindCf('cfArrivalStatus', 'arrivalStatus');
+        bindCf('cfDateFrom', 'dateFrom');
+        bindCf('cfDateTo', 'dateTo');
+        bindCf('cfSearch', 'search');
+
+        document.getElementById('cfQuickAhiBtn').addEventListener('click', () => {
+          const origins = Array.from(new Set(state.containerRawRows.map((r) => r.origin).filter(Boolean)));
+          const matchedAhi = findAhiJababekaOrigin(origins);
+          const targetVal = matchedAhi || CONFIG.DEFAULT_CONTAINER_ORIGIN;
+          state.containerFilters.origin = targetVal;
+          document.getElementById('cfOrigin').value = targetVal;
+          state.tables.container.page = 1;
+          renderContainerView();
+          document.getElementById('navCountContainer').textContent = fmtInt(state.containerFilteredRows.length);
+        });
+
+        document.getElementById('cfQuickAllBtn').addEventListener('click', () => {
+          state.containerFilters.origin = 'ALL';
+          document.getElementById('cfOrigin').value = 'ALL';
+          state.tables.container.page = 1;
+          renderContainerView();
+          document.getElementById('navCountContainer').textContent = fmtInt(state.containerFilteredRows.length);
+        });
+
+        document.getElementById('cfResetBtn').addEventListener('click', () => {
+          state.containerFilters = {
+            origin: 'ALL',
+            vendor: 'ALL',
+            armada: 'ALL',
+            pelayaran: 'ALL',
+            arrivalStatus: 'ALL',
+            dateFrom: '',
+            dateTo: '',
+            search: ''
+          };
+          document.getElementById('cfOrigin').value = 'ALL';
+          document.getElementById('cfVendor').value = 'ALL';
+          document.getElementById('cfArmada').value = 'ALL';
+          document.getElementById('cfPelayaran').value = 'ALL';
+          document.getElementById('cfArrivalStatus').value = 'ALL';
+          document.getElementById('cfDateFrom').value = '';
+          document.getElementById('cfDateTo').value = '';
+          document.getElementById('cfSearch').value = '';
+          state.tables.container.page = 1;
+          renderContainerView();
+          document.getElementById('navCountContainer').textContent = fmtInt(state.containerFilteredRows.length);
+        });
+
+        document.getElementById('containerActiveChips').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-clear-cf]');
+          if (!btn) return;
+          const k = btn.dataset.clearCf;
+          if (k === 'origin') { state.containerFilters.origin = 'ALL'; document.getElementById('cfOrigin').value = 'ALL'; }
+          else if (k === 'vendor') { state.containerFilters.vendor = 'ALL'; document.getElementById('cfVendor').value = 'ALL'; }
+          else if (k === 'armada') { state.containerFilters.armada = 'ALL'; document.getElementById('cfArmada').value = 'ALL'; }
+          else if (k === 'pelayaran') { state.containerFilters.pelayaran = 'ALL'; document.getElementById('cfPelayaran').value = 'ALL'; }
+          else if (k === 'arrivalStatus') { state.containerFilters.arrivalStatus = 'ALL'; document.getElementById('cfArrivalStatus').value = 'ALL'; }
+          else if (k === 'dateFrom') { state.containerFilters.dateFrom = ''; document.getElementById('cfDateFrom').value = ''; }
+          else if (k === 'dateTo') { state.containerFilters.dateTo = ''; document.getElementById('cfDateTo').value = ''; }
+          else if (k === 'search') { state.containerFilters.search = ''; document.getElementById('cfSearch').value = ''; }
+          state.tables.container.page = 1;
+          renderContainerView();
+          document.getElementById('navCountContainer').textContent = fmtInt(state.containerFilteredRows.length);
+        });
+
+        // Remove individual filter chip (Cycle Count)
         document.getElementById('activeFilterChips').addEventListener('click', (e) => {
           const btn = e.target.closest('button[data-clear-filter]');
           if (!btn) return;
@@ -4187,6 +5035,7 @@
         bindTableSort('followupTable', 'followup', renderFollowupTable);
         bindTableSort('suspectTable', 'suspect', renderQualityTables);
         bindTableSort('inconsistentTable', 'inconsistent', renderQualityTables);
+        bindTableSort('containerTable', 'container', renderContainerTable);
 
         // Row Click -> Open Detail Drawer
         document.getElementById('skuTableBody').addEventListener('click', (e) => {
@@ -4201,6 +5050,13 @@
             const row = state.rawRows.find((r) => r.rowIndex === idx);
             openDetailDrawerForRow(row);
           });
+        });
+        document.getElementById('containerTableBody').addEventListener('click', (e) => {
+          const tr = e.target.closest('tr[data-open-container]');
+          if (!tr) return;
+          const idx = parseInt(tr.dataset.openContainer, 10);
+          const row = state.containerRawRows.find((r) => r.rowIndex === idx);
+          openContainerDrawer(row);
         });
 
         // Drawer close
@@ -4262,6 +5118,19 @@
             .map((r) => [r.cckey, r.loc, r.sku, r.descr, r.qtySys, r.qtyFisik, r.qtySelisih, r.status, r.type, r.inconsistencyText]);
           exportCsv('sdc_batam_nagoya_data_inkonsisten.csv',
             ['CCKEY', 'LOC', 'SKU', 'DESCR', 'QTY SYS', 'QTY FISIK', 'QTY SELISIH', 'STATUS', 'TYPE', 'MASALAH_KONSISTENSI'],
+            rows
+          );
+        });
+
+        document.getElementById('exportContainerCsvBtn').addEventListener('click', () => {
+          const cfg = state.tables.container;
+          const rows = sortArray(state.containerFilteredRows, cfg.sortKey, cfg.sortDir).map((r) => [
+            r.origin, r.si, r.vendor, r.typeArmada, r.tujuan, r.deliveryDisplay, r.checkoutDisplay,
+            r.moda, r.noContainer, r.pelayaran, r.namaKapal, r.pooDisplay, r.etdDisplay,
+            r.atdDisplay, r.etaDisplay, r.ataDisplay, r.arrivalLabel, r.docReceivedDisplay, r.requestDooringDisplay
+          ]);
+          exportCsv('sdc_batam_nagoya_data_container.csv',
+            ['ORIGIN', 'SI', 'VENDOR', 'TYPE ARMADA', 'TUJUAN', 'DELIVERY DATE', 'CHECKOUT', 'MODA', 'NO CONTAINER', 'PELAYARAN', 'NAMA KAPAL', 'POO', 'ETD', 'ATD', 'ETA', 'ATA BY DC', 'STATUS', 'DOCUMENT DITERIMA', 'REQUEST DOORING'],
             rows
           );
         });
