@@ -716,6 +716,10 @@
       grid-column: span 2;
     }
 
+    .filter-field.span-3 {
+      grid-column: span 3;
+    }
+
     .filter-label {
       font-size: 11.5px;
       font-weight: 600;
@@ -1542,7 +1546,8 @@
       .filter-grid {
         grid-template-columns: 1fr;
       }
-      .filter-field.span-2 {
+      .filter-field.span-2,
+      .filter-field.span-3 {
         grid-column: span 1;
       }
       .detail-kv-grid {
@@ -2201,6 +2206,12 @@
                 </select>
               </div>
               <div class="filter-field">
+                <label class="filter-label" for="cfPosition">Position</label>
+                <select id="cfPosition" class="filter-control">
+                  <option value="ALL">Semua Position</option>
+                </select>
+              </div>
+              <div class="filter-field">
                 <label class="filter-label" for="cfVendor">Vendor</label>
                 <select id="cfVendor" class="filter-control">
                   <option value="ALL">Semua Vendor</option>
@@ -2235,7 +2246,7 @@
                 <label class="filter-label" for="cfDateTo">Delivery Sampai</label>
                 <input id="cfDateTo" class="filter-control" type="date" />
               </div>
-              <div class="filter-field span-2">
+              <div class="filter-field span-3">
                 <label class="filter-label" for="cfSearch">Cari SI, No Container, Nama Kapal, atau Tujuan</label>
                 <input id="cfSearch" class="filter-control" type="search" placeholder="Ketik nomor container, SI, kapal..." />
               </div>
@@ -2314,6 +2325,7 @@
                     <th data-sort="atdMs">ATD</th>
                     <th data-sort="etaMs">ETA</th>
                     <th data-sort="ataMs">ATA BY DC</th>
+                    <th data-sort="position">Position</th>
                     <th data-sort="arrivalCategory">Status</th>
                     <th data-sort="docReceivedDisplay">Document Diterima</th>
                     <th data-sort="requestDooringDisplay">Request Dooring</th>
@@ -2404,6 +2416,7 @@
         },
         containerFilters: {
           origin: 'AUTO_AHI_JABABEKA',
+          position: 'ALL',
           vendor: 'ALL',
           armada: 'ALL',
           pelayaran: 'ALL',
@@ -4311,10 +4324,12 @@
           eta: findCol(['ETA'], ['ETA'], 14),
           ata: findCol(['ATA BY DC (DATE)', 'ATA BY DC'], ['ATA'], 15),
           docReceived: findCol(['DOCUMENT DITERIMA (DATE)', 'DOCUMENT DITERIMA'], ['DOCUMENT'], 16),
-          requestDooring: findCol(['REQUEST DOORING (DATE)', 'REQUEST DOORING'], ['REQUEST DOORING'], 17)
+          requestDooring: findCol(['REQUEST DOORING (DATE)', 'REQUEST DOORING'], ['REQUEST DOORING'], 17),
+          position: findCol(['POSITION', 'POSISI', 'STATUS POSISI'], ['POSITION', 'POSISI'], -1)
         };
 
         const getCell = (row, idx) => (idx >= 0 && idx < row.length ? String(row[idx] ?? '').trim() : '');
+        const hasVal = (parsed) => Boolean(parsed && parsed.display && parsed.display !== '-');
         const rows = [];
 
         for (let r = 1; r < matrix.length; r++) {
@@ -4340,6 +4355,28 @@
           const ata = parseContainerDate(getCell(row, idxMap.ata));
           const docRec = parseContainerDate(getCell(row, idxMap.docReceived));
           const reqDoor = parseContainerDate(getCell(row, idxMap.requestDooring));
+
+          const explicitPos = idxMap.position >= 0 ? getCell(row, idxMap.position) : '';
+          let position = '';
+          if (explicitPos && explicitPos !== '-') {
+            position = explicitPos;
+          } else if (hasVal(reqDoor)) {
+            position = 'Request Dooring';
+          } else if (hasVal(docRec)) {
+            position = 'Document Diterima';
+          } else if (hasVal(ata)) {
+            position = 'Arrived (ATA DC)';
+          } else if (hasVal(atd)) {
+            position = 'On Sailing';
+          } else if (hasVal(poo) || hasVal(etd)) {
+            position = 'POO';
+          } else if (hasVal(checkout)) {
+            position = 'Checkout';
+          } else if (hasVal(delivery)) {
+            position = 'Delivery';
+          } else {
+            position = 'Planned';
+          }
 
           let arrivalCategory = 'IN_TRANSIT';
           let arrivalLabel = 'Dalam Perjalanan';
@@ -4396,6 +4433,7 @@
             ataDisplay: ata.display,
             docReceivedDisplay: docRec.display,
             requestDooringDisplay: reqDoor.display,
+            position,
             arrivalCategory,
             arrivalLabel,
             delayDays,
@@ -4410,13 +4448,47 @@
         return origins.find((o) => /ahi/i.test(o) && /jababeka/i.test(o)) || null;
       }
 
+      const CONTAINER_POSITION_ORDER = [
+        'Planned',
+        'Delivery',
+        'Checkout',
+        'POO',
+        'On Sailing',
+        'Arrived (ATA DC)',
+        'Document Diterima',
+        'Request Dooring'
+      ];
+
+      function getContainerPositionBadgeClass(position) {
+        const p = String(position || '').toLowerCase();
+        if (/arrived|ata|dooring|done|selesai|delivered/.test(p)) return 'badge-hit';
+        if (/document|doc/.test(p)) return 'badge-posted';
+        if (/sailing|sail|kapal|transit/.test(p)) return 'badge-disc';
+        if (/poo|stuffing/.test(p)) return 'badge-suspect';
+        return 'badge-neutral';
+      }
+
       function populateContainerFilterOptions() {
         const originSel = document.getElementById('cfOrigin');
+        const positionSel = document.getElementById('cfPosition');
         const vendorSel = document.getElementById('cfVendor');
         const armadaSel = document.getElementById('cfArmada');
         const pelayaranSel = document.getElementById('cfPelayaran');
 
         const origins = Array.from(new Set(state.containerRawRows.map((r) => r.origin).filter((v) => v && v !== '-'))).sort();
+        const rawPositions = Array.from(new Set(state.containerRawRows.map((r) => r.position).filter((v) => v && v !== '-')));
+        if (!rawPositions.some((p) => p.toLowerCase() === 'poo')) rawPositions.push('POO');
+        if (!rawPositions.some((p) => p.toLowerCase() === 'on sailing')) rawPositions.push('On Sailing');
+        const baseOrder = CONTAINER_POSITION_ORDER;
+        const positions = rawPositions.sort((a, b) => {
+          const ia = baseOrder.findIndex((x) => x.toLowerCase() === a.toLowerCase());
+          const ib = baseOrder.findIndex((x) => x.toLowerCase() === b.toLowerCase());
+          if (ia !== -1 && ib !== -1) return ia - ib;
+          if (ia !== -1) return -1;
+          if (ib !== -1) return 1;
+          return a.localeCompare(b, 'id-ID');
+        });
+
         const vendors = Array.from(new Set(state.containerRawRows.map((r) => r.vendor).filter((v) => v && v !== '-'))).sort();
         const armadas = Array.from(new Set(state.containerRawRows.map((r) => r.typeArmada).filter((v) => v && v !== '-'))).sort();
         const pelayarans = Array.from(new Set(state.containerRawRows.map((r) => r.pelayaran).filter((v) => v && v !== '-'))).sort();
@@ -4431,6 +4503,8 @@
 
         originSel.innerHTML = '<option value="ALL">Semua Origin</option>' +
           originOptions.map((o) => '<option value="' + escapeHtml(o) + '">' + escapeHtml(o) + '</option>').join('');
+        positionSel.innerHTML = '<option value="ALL">Semua Position</option>' +
+          positions.map((p) => '<option value="' + escapeHtml(p) + '">' + escapeHtml(p) + '</option>').join('');
         vendorSel.innerHTML = '<option value="ALL">Semua Vendor</option>' +
           vendors.map((v) => '<option value="' + escapeHtml(v) + '">' + escapeHtml(v) + '</option>').join('');
         armadaSel.innerHTML = '<option value="ALL">Semua Armada</option>' +
@@ -4448,10 +4522,12 @@
           state.containerFilters.origin = 'ALL';
         }
         originSel.value = state.containerFilters.origin;
+        positionSel.value = positions.includes(state.containerFilters.position) ? state.containerFilters.position : 'ALL';
         vendorSel.value = vendors.includes(state.containerFilters.vendor) ? state.containerFilters.vendor : 'ALL';
         armadaSel.value = armadas.includes(state.containerFilters.armada) ? state.containerFilters.armada : 'ALL';
         pelayaranSel.value = pelayarans.includes(state.containerFilters.pelayaran) ? state.containerFilters.pelayaran : 'ALL';
 
+        state.containerFilters.position = positionSel.value;
         state.containerFilters.vendor = vendorSel.value;
         state.containerFilters.armada = armadaSel.value;
         state.containerFilters.pelayaran = pelayaranSel.value;
@@ -4471,6 +4547,7 @@
               return false;
             }
           }
+          if (f.position !== 'ALL' && r.position.toLowerCase() !== f.position.toLowerCase()) return false;
           if (f.vendor !== 'ALL' && r.vendor !== f.vendor) return false;
           if (f.armada !== 'ALL' && r.typeArmada !== f.armada) return false;
           if (f.pelayaran !== 'ALL' && r.pelayaran !== f.pelayaran) return false;
@@ -4478,7 +4555,7 @@
           if (f.dateFrom && (!r.deliveryKey || r.deliveryKey < f.dateFrom)) return false;
           if (f.dateTo && (!r.deliveryKey || r.deliveryKey > f.dateTo)) return false;
           if (q) {
-            const hay = (r.si + ' ' + r.noContainer + ' ' + r.namaKapal + ' ' + r.tujuan + ' ' + r.vendor + ' ' + r.pelayaran + ' ' + r.origin).toLowerCase();
+            const hay = (r.si + ' ' + r.noContainer + ' ' + r.namaKapal + ' ' + r.tujuan + ' ' + r.vendor + ' ' + r.pelayaran + ' ' + r.origin + ' ' + r.position).toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -4497,6 +4574,7 @@
         // Render active chips
         const chips = [];
         if (f.origin !== 'ALL') chips.push({ key: 'origin', label: 'Origin: ' + f.origin });
+        if (f.position !== 'ALL') chips.push({ key: 'position', label: 'Position: ' + f.position });
         if (f.vendor !== 'ALL') chips.push({ key: 'vendor', label: 'Vendor: ' + f.vendor });
         if (f.armada !== 'ALL') chips.push({ key: 'armada', label: 'Armada: ' + f.armada });
         if (f.pelayaran !== 'ALL') chips.push({ key: 'pelayaran', label: 'Pelayaran: ' + f.pelayaran });
@@ -4687,10 +4765,11 @@
           const originMsg = state.containerFilters.origin !== 'ALL'
             ? ' untuk origin "' + escapeHtml(state.containerFilters.origin) + '"'
             : '';
-          tbody.innerHTML = '<tr><td colspan="19" style="text-align:center;padding:32px;color:var(--text-muted);">Belum ada data container' + originMsg + ' sesuai filter</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="20" style="text-align:center;padding:32px;color:var(--text-muted);">Belum ada data container' + originMsg + ' sesuai filter</td></tr>';
         } else {
           tbody.innerHTML = slice.map((r) => {
             const stBadge = r.arrivalCategory === 'ON_TIME' ? 'badge-hit' : (r.arrivalCategory === 'DELAY' ? 'badge-miss' : 'badge-disc');
+            const posBadge = getContainerPositionBadgeClass(r.position);
             return '<tr data-open-container="' + r.rowIndex + '">' +
               '<td style="white-space:nowrap;">' + escapeHtml(r.origin) + '</td>' +
               '<td class="mono">' + escapeHtml(r.si) + '</td>' +
@@ -4708,6 +4787,7 @@
               '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.atdDisplay) + '</td>' +
               '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.etaDisplay) + '</td>' +
               '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.ataDisplay) + '</td>' +
+              '<td><span class="badge ' + posBadge + '">' + escapeHtml(r.position) + '</span></td>' +
               '<td><span class="badge ' + stBadge + '">' + escapeHtml(r.arrivalLabel) + '</span></td>' +
               '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.docReceivedDisplay) + '</td>' +
               '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.requestDooringDisplay) + '</td>' +
@@ -4731,13 +4811,18 @@
         document.getElementById('drawerSubtitle').textContent = 'SI ' + row.si + ' · ' + row.origin + ' → ' + row.tujuan;
 
         const stBadge = row.arrivalCategory === 'ON_TIME' ? 'badge-hit' : (row.arrivalCategory === 'DELAY' ? 'badge-miss' : 'badge-disc');
+        const posBadge = getContainerPositionBadgeClass(row.position);
         const html =
           '<div>' +
-            '<span class="badge ' + stBadge + '" style="margin-bottom:12px;">' + escapeHtml(row.arrivalLabel) + '</span>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">' +
+              '<span class="badge ' + posBadge + '">Position: ' + escapeHtml(row.position) + '</span>' +
+              '<span class="badge ' + stBadge + '">' + escapeHtml(row.arrivalLabel) + '</span>' +
+            '</div>' +
             '<h4 style="margin:0 0 10px;font-size:13.5px;">Informasi Pengiriman Container</h4>' +
             '<div class="detail-kv-grid">' +
               kvItem('ORIGIN', row.origin) +
               kvItem('TUJUAN', row.tujuan) +
+              kvItem('Position', row.position) +
               kvItem('SI', row.si, true) +
               kvItem('No Container', row.noContainer, true) +
               kvItem('Vendor', row.vendor) +
@@ -4917,6 +5002,7 @@
           });
         };
         bindCf('cfOrigin', 'origin');
+        bindCf('cfPosition', 'position');
         bindCf('cfVendor', 'vendor');
         bindCf('cfArmada', 'armada');
         bindCf('cfPelayaran', 'pelayaran');
@@ -4947,6 +5033,7 @@
         document.getElementById('cfResetBtn').addEventListener('click', () => {
           state.containerFilters = {
             origin: 'ALL',
+            position: 'ALL',
             vendor: 'ALL',
             armada: 'ALL',
             pelayaran: 'ALL',
@@ -4956,6 +5043,7 @@
             search: ''
           };
           document.getElementById('cfOrigin').value = 'ALL';
+          document.getElementById('cfPosition').value = 'ALL';
           document.getElementById('cfVendor').value = 'ALL';
           document.getElementById('cfArmada').value = 'ALL';
           document.getElementById('cfPelayaran').value = 'ALL';
@@ -4973,6 +5061,7 @@
           if (!btn) return;
           const k = btn.dataset.clearCf;
           if (k === 'origin') { state.containerFilters.origin = 'ALL'; document.getElementById('cfOrigin').value = 'ALL'; }
+          else if (k === 'position') { state.containerFilters.position = 'ALL'; document.getElementById('cfPosition').value = 'ALL'; }
           else if (k === 'vendor') { state.containerFilters.vendor = 'ALL'; document.getElementById('cfVendor').value = 'ALL'; }
           else if (k === 'armada') { state.containerFilters.armada = 'ALL'; document.getElementById('cfArmada').value = 'ALL'; }
           else if (k === 'pelayaran') { state.containerFilters.pelayaran = 'ALL'; document.getElementById('cfPelayaran').value = 'ALL'; }
@@ -5127,10 +5216,10 @@
           const rows = sortArray(state.containerFilteredRows, cfg.sortKey, cfg.sortDir).map((r) => [
             r.origin, r.si, r.vendor, r.typeArmada, r.tujuan, r.deliveryDisplay, r.checkoutDisplay,
             r.moda, r.noContainer, r.pelayaran, r.namaKapal, r.pooDisplay, r.etdDisplay,
-            r.atdDisplay, r.etaDisplay, r.ataDisplay, r.arrivalLabel, r.docReceivedDisplay, r.requestDooringDisplay
+            r.atdDisplay, r.etaDisplay, r.ataDisplay, r.position, r.arrivalLabel, r.docReceivedDisplay, r.requestDooringDisplay
           ]);
           exportCsv('sdc_batam_nagoya_data_container.csv',
-            ['ORIGIN', 'SI', 'VENDOR', 'TYPE ARMADA', 'TUJUAN', 'DELIVERY DATE', 'CHECKOUT', 'MODA', 'NO CONTAINER', 'PELAYARAN', 'NAMA KAPAL', 'POO', 'ETD', 'ATD', 'ETA', 'ATA BY DC', 'STATUS', 'DOCUMENT DITERIMA', 'REQUEST DOORING'],
+            ['ORIGIN', 'SI', 'VENDOR', 'TYPE ARMADA', 'TUJUAN', 'DELIVERY DATE', 'CHECKOUT', 'MODA', 'NO CONTAINER', 'PELAYARAN', 'NAMA KAPAL', 'POO', 'ETD', 'ATD', 'ETA', 'ATA BY DC', 'POSITION', 'STATUS', 'DOCUMENT DITERIMA', 'REQUEST DOORING'],
             rows
           );
         });
