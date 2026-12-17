@@ -1,0 +1,6 @@
+{
+  "name": "Dashboard SDC Batam Nagoya",
+  "description": "Dashboard monitoring Cycle Count dan Inventory Accuracy untuk SDC Batam Nagoya.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
