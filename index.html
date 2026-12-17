@@ -1,0 +1,4281 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard SDC Batam Nagoya</title>
+  <meta name="description" content="Dashboard monitoring Cycle Count dan Inventory Accuracy untuk SDC Batam Nagoya." />
+  <meta property="og:title" content="Dashboard SDC Batam Nagoya" />
+  <meta property="og:description" content="Dashboard monitoring Cycle Count dan Inventory Accuracy untuk SDC Batam Nagoya." />
+  <meta property="og:type" content="website" />
+
+  <!-- Google Fonts: Inter & JetBrains Mono (tabular numerals) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & DUAL THEME (LIGHT / DARK)
+       Primary Brand Accent derived from AZKO Corporate Crimson (#C8102E)
+       ========================================================================= */
+    :root {
+      --bg-canvas: #f4f6f9;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #f8fafc;
+      --bg-sidebar: #0f172a;
+      --bg-sidebar-hover: rgba(255, 255, 255, 0.08);
+      --bg-sidebar-active: rgba(200, 16, 46, 0.18);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --text-sidebar: #cbd5e1;
+      --text-sidebar-active: #ffffff;
+      --border-hairline: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      /* Brand & Semantic Colors */
+      --accent: #c8102e;
+      --accent-hover: #a60d26;
+      --accent-soft: rgba(200, 16, 46, 0.1);
+      --accent-text: #c8102e;
+
+      --hit-color: #15803d;
+      --hit-bg: #dcfce7;
+      --hit-border: #bbf7d0;
+      --miss-color: #dc2626;
+      --miss-bg: #fee2e2;
+      --miss-border: #fecaca;
+      --posted-color: #1d4ed8;
+      --posted-bg: #dbeafe;
+      --posted-border: #bfdbfe;
+      --disc-color: #b45309;
+      --disc-bg: #fef3c7;
+      --disc-border: #fde68a;
+      --suspect-color: #9333ea;
+      --suspect-bg: #f3e8ff;
+      --suspect-border: #e9d5ff;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-drawer: -8px 0 32px rgba(15, 23, 42, 0.14);
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --chart-grid: rgba(148, 163, 184, 0.22);
+      --chart-tick: #475569;
+    }
+
+    html.dark {
+      --bg-canvas: #0b1120;
+      --bg-surface: #111827;
+      --bg-surface-alt: #1e293b;
+      --bg-sidebar: #090e1a;
+      --bg-sidebar-hover: rgba(255, 255, 255, 0.06);
+      --bg-sidebar-active: rgba(225, 29, 72, 0.22);
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --text-sidebar: #94a3b8;
+      --text-sidebar-active: #ffffff;
+      --border-hairline: #1e293b;
+      --border-strong: #334155;
+
+      --accent: #e11d48;
+      --accent-hover: #be123c;
+      --accent-soft: rgba(225, 29, 72, 0.16);
+      --accent-text: #fb7185;
+
+      --hit-color: #4ade80;
+      --hit-bg: rgba(21, 128, 61, 0.22);
+      --hit-border: rgba(74, 222, 128, 0.3);
+      --miss-color: #f87171;
+      --miss-bg: rgba(220, 38, 38, 0.22);
+      --miss-border: rgba(248, 113, 113, 0.3);
+      --posted-color: #60a5fa;
+      --posted-bg: rgba(29, 78, 216, 0.22);
+      --posted-border: rgba(96, 165, 250, 0.3);
+      --disc-color: #fbbf24;
+      --disc-bg: rgba(180, 83, 9, 0.22);
+      --disc-border: rgba(251, 191, 36, 0.3);
+      --suspect-color: #c084fc;
+      --suspect-bg: rgba(147, 51, 234, 0.22);
+      --suspect-border: rgba(192, 132, 252, 0.3);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.38);
+      --shadow-drawer: -8px 0 32px rgba(0, 0, 0, 0.5);
+
+      --chart-grid: rgba(148, 163, 184, 0.14);
+      --chart-tick: #cbd5e1;
+    }
+
+    /* =========================================================================
+       RESET & BASE
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================================
+       LOGIN VIEW
+       ========================================================================= */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 15% 15%, var(--accent-soft), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(15, 23, 42, 0.08), transparent 45%),
+        var(--bg-canvas);
+      animation: fadeIn 240ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 36px 32px 28px;
+    }
+
+    .login-logo-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 20px;
+      min-height: 48px;
+    }
+
+    .login-logo-img {
+      max-height: 52px;
+      max-width: 180px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .logo-fallback-text {
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--accent-text);
+      font-size: 28px;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .login-title {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      text-wrap: balance;
+    }
+
+    .login-subtitle {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .form-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .form-input.with-toggle {
+      padding-right: 44px;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .pw-toggle-btn {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pw-toggle-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-surface-alt);
+    }
+
+    .login-error {
+      margin-bottom: 16px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--miss-bg);
+      border: 1px solid var(--miss-border);
+      color: var(--miss-color);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 42px;
+      padding: 0 18px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms ease, transform 120ms ease, opacity 150ms ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .login-footer {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       DASHBOARD SHELL (SIDEBAR + TOPBAR + MAIN)
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      animation: fadeIn 260ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .sidebar {
+      width: 260px;
+      flex-shrink: 0;
+      background: var(--bg-sidebar);
+      color: var(--text-sidebar);
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 40;
+      transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .sidebar-brand {
+      padding: 20px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sidebar-logo-box {
+      width: 44px;
+      height: 36px;
+      border-radius: 8px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-logo-img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .sidebar-logo-box .logo-fallback-text {
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: #c8102e;
+    }
+
+    .sidebar-brand-text {
+      min-width: 0;
+    }
+
+    .sidebar-brand-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.25;
+      margin: 0;
+    }
+
+    .sidebar-brand-sub {
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin: 2px 0 0;
+    }
+
+    .sidebar-nav {
+      padding: 14px 12px;
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      min-height: 42px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-sidebar);
+      font-size: 13.5px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-sidebar-hover);
+      color: #ffffff;
+    }
+
+    .nav-btn.active {
+      background: var(--bg-sidebar-active);
+      color: var(--text-sidebar-active);
+      font-weight: 600;
+    }
+
+    .nav-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    .nav-btn.active svg {
+      color: #fb7185;
+      opacity: 1;
+    }
+
+    .nav-label {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-count {
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: #cbd5e1;
+      opacity: 0.85;
+    }
+
+    .sidebar-footer {
+      padding: 14px 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11.5px;
+      color: #94a3b8;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 35;
+    }
+
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 62px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .menu-toggle-btn {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .page-title-wrap {
+      min-width: 0;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .page-meta {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .user-greeting {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding-right: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--bg-surface-alt);
+    }
+
+    .btn-ghost:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-ghost svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .btn-icon-only {
+      width: 36px;
+      padding: 0;
+    }
+
+    .btn-danger-outline {
+      color: var(--miss-color);
+      border-color: var(--miss-border);
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--miss-bg);
+    }
+
+    /* Main Content Container */
+    .content-container {
+      padding: 20px 24px 36px;
+      max-width: 1600px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* =========================================================================
+       ERROR & SKELETON STATES
+       ========================================================================= */
+    .error-banner {
+      padding: 16px 20px;
+      border-radius: var(--radius-md);
+      background: var(--miss-bg);
+      border: 1px solid var(--miss-border);
+      color: var(--miss-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .error-banner-text strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+
+    .error-banner-text span {
+      font-size: 13px;
+    }
+
+    .skeleton-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .skeleton-box {
+      height: 112px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(90deg, var(--bg-surface) 25%, var(--bg-surface-alt) 50%, var(--bg-surface) 75%);
+      background-size: 200% 100%;
+      border: 1px solid var(--border-hairline);
+      animation: shimmer 1.4s infinite linear;
+    }
+
+    .skeleton-chart {
+      height: 290px;
+    }
+
+    /* =========================================================================
+       GLOBAL FILTER BAR
+       ========================================================================= */
+    .filter-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .filter-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .filter-field.span-2 {
+      grid-column: span 2;
+    }
+
+    .filter-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .filter-control {
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 13px;
+      width: 100%;
+    }
+
+    .filter-control:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .filter-actions-row {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      user-select: none;
+    }
+
+    .toggle-switch input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .active-chips {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .filter-chip button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 0 2px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .filter-chip button:hover {
+      color: var(--miss-color);
+    }
+
+    /* =========================================================================
+       KPI GRID (8 CARDS)
+       ========================================================================= */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .kpi-card.kpi-focal {
+      background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-surface-alt) 100%);
+      border-color: var(--border-strong);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .kpi-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .kpi-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .kpi-icon svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-focal .kpi-value {
+      font-size: 32px;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .target-status {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .target-status.above {
+      background: var(--hit-bg);
+      color: var(--hit-color);
+      border: 1px solid var(--hit-border);
+    }
+
+    .target-status.below {
+      background: var(--miss-bg);
+      color: var(--miss-color);
+      border: 1px solid var(--miss-border);
+    }
+
+    /* =========================================================================
+       DUAL HIT/MISS COMPARISON & CHARTS GRID
+       ========================================================================= */
+    .comparison-strip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .comp-divider {
+      width: 1px;
+      height: 52px;
+      background: var(--border-hairline);
+    }
+
+    .comp-block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .comp-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .comp-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .comp-metrics {
+      display: flex;
+      align-items: baseline;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .comp-stat {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .comp-stat strong {
+      font-size: 18px;
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .chart-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .col-span-4 { grid-column: span 4; }
+    .col-span-6 { grid-column: span 6; }
+    .col-span-8 { grid-column: span 8; }
+    .col-span-12 { grid-column: span 12; }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .card-subtitle {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .segmented-ctrl {
+      display: inline-flex;
+      padding: 3px;
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .seg-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chart-box {
+      position: relative;
+      height: 260px;
+      width: 100%;
+    }
+
+    .chart-box.tall {
+      height: 300px;
+    }
+
+    .donut-center-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .donut-center-val {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .donut-center-lbl {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .gauge-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 260px;
+      gap: 14px;
+    }
+
+    .gauge-canvas-box {
+      position: relative;
+      width: 240px;
+      height: 140px;
+    }
+
+    .gauge-readout {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 8px;
+      text-align: center;
+    }
+
+    .gauge-pct {
+      font-size: 28px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .gauge-bar-track {
+      width: 100%;
+      max-width: 320px;
+      height: 10px;
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-hairline);
+      border-radius: 999px;
+      position: relative;
+      overflow: visible;
+    }
+
+    .gauge-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 350ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .gauge-target-marker {
+      position: absolute;
+      top: -5px;
+      bottom: -5px;
+      width: 2px;
+      background: var(--text-primary);
+    }
+
+    .gauge-meta {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    .empty-state {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      padding: 16px;
+      background: var(--bg-surface);
+    }
+
+    /* Heatmap Table */
+    .heatmap-scroll {
+      overflow-x: auto;
+      width: 100%;
+    }
+
+    .heatmap-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 4px;
+      font-size: 12px;
+    }
+
+    .heatmap-table th {
+      padding: 6px 8px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .heatmap-table th.row-head {
+      text-align: left;
+      background: var(--bg-surface-alt);
+      border-radius: 6px;
+    }
+
+    .heatmap-cell {
+      padding: 8px 10px;
+      border-radius: 6px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      min-width: 72px;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .heatmap-cell .hm-pct {
+      display: block;
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+
+    .heatmap-cell .hm-cnt {
+      display: block;
+      font-size: 10.5px;
+      opacity: 0.8;
+    }
+
+    /* =========================================================================
+       DATA TABLES & CONTROLS
+       ========================================================================= */
+    .table-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .table-toolbar {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .table-toolbar-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .table-toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .table-search-input {
+      height: 36px;
+      padding: 0 12px;
+      min-width: 220px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 13px;
+    }
+
+    .table-scroll {
+      overflow: auto;
+      max-height: 62vh;
+      width: 100%;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    table.data-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--bg-surface-alt);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 12px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    table.data-table thead th:hover {
+      color: var(--text-primary);
+    }
+
+    table.data-table thead th.num,
+    table.data-table tbody td.num,
+    table.data-table tfoot td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.data-table tbody tr {
+      border-bottom: 1px solid var(--border-hairline);
+      cursor: pointer;
+      transition: background-color 120ms ease;
+    }
+
+    table.data-table tbody tr:hover {
+      background: var(--bg-surface-alt);
+    }
+
+    table.data-table tbody td {
+      padding: 9px 12px;
+      color: var(--text-primary);
+      vertical-align: middle;
+    }
+
+    table.data-table tfoot td {
+      position: sticky;
+      bottom: 0;
+      z-index: 4;
+      background: var(--bg-surface-alt);
+      border-top: 2px solid var(--border-strong);
+      padding: 10px 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .cell-truncate {
+      max-width: 240px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Semantic Badges (Paired color + explicit text label) */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .badge-hit { background: var(--hit-bg); color: var(--hit-color); border-color: var(--hit-border); }
+    .badge-miss { background: var(--miss-bg); color: var(--miss-color); border-color: var(--miss-border); }
+    .badge-posted { background: var(--posted-bg); color: var(--posted-color); border-color: var(--posted-border); }
+    .badge-disc { background: var(--disc-bg); color: var(--disc-color); border-color: var(--disc-border); }
+    .badge-suspect { background: var(--suspect-bg); color: var(--suspect-color); border-color: var(--suspect-border); }
+    .badge-neutral { background: var(--bg-surface-alt); color: var(--text-secondary); border-color: var(--border-strong); }
+
+    .table-pagination {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .pagination-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .page-size-select {
+      height: 32px;
+      padding: 0 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    /* =========================================================================
+       DETAIL SLIDE-OVER DRAWER
+       ========================================================================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 60;
+      display: flex;
+      justify-content: flex-end;
+      animation: fadeIn 160ms ease;
+    }
+
+    .drawer-panel {
+      width: 100%;
+      max-width: 620px;
+      height: 100%;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-drawer);
+      display: flex;
+      flex-direction: column;
+      animation: slideInRight 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .drawer-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .drawer-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .drawer-subtitle {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .drawer-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .detail-kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 16px;
+      padding: 14px 16px;
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+    }
+
+    .detail-kv-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .detail-kv-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .detail-kv-val {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .alert-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      border: 1px solid;
+    }
+
+    .alert-box.suspect {
+      background: var(--suspect-bg);
+      border-color: var(--suspect-border);
+      color: var(--suspect-color);
+    }
+
+    .alert-box.inconsistent {
+      background: var(--disc-bg);
+      border-color: var(--disc-border);
+      color: var(--disc-color);
+    }
+
+    /* =========================================================================
+       ANIMATIONS & RESPONSIVE & PRINT
+       ========================================================================= */
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideInRight {
+      from { transform: translateX(32px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    @media (max-width: 1200px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .filter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .col-span-4 { grid-column: span 6; }
+      .col-span-8 { grid-column: span 12; }
+    }
+
+    @media (max-width: 960px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .sidebar-backdrop.open {
+        display: block;
+      }
+      .menu-toggle-btn {
+        display: inline-flex;
+      }
+      .comparison-strip {
+        grid-template-columns: 1fr;
+      }
+      .comp-divider {
+        width: 100%;
+        height: 1px;
+      }
+      .col-span-4, .col-span-6, .col-span-8 {
+        grid-column: span 12;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        padding: 10px 14px;
+      }
+      .user-greeting {
+        display: none;
+      }
+      .content-container {
+        padding: 14px;
+      }
+      .kpi-grid, .skeleton-grid {
+        grid-template-columns: 1fr;
+      }
+      .filter-grid {
+        grid-template-columns: 1fr;
+      }
+      .filter-field.span-2 {
+        grid-column: span 1;
+      }
+      .detail-kv-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media print {
+      .sidebar, .sidebar-backdrop, .topbar-right, .menu-toggle-btn,
+      .filter-panel, .table-toolbar-right, .table-pagination, .drawer-backdrop {
+        display: none !important;
+      }
+      .app-shell { display: block; }
+      .content-container { padding: 0; max-width: 100%; }
+      .kpi-card, .chart-card, .table-card, .comparison-strip {
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+      .table-scroll {
+        max-height: none;
+        overflow: visible;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       1. DASHBOARD APPLICATION SHELL (Langsung tampil tanpa login)
+       ======================================================================= -->
+  <div id="appShell" class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <!-- Sidebar Navigasi -->
+    <aside id="sidebar" class="sidebar" aria-label="Menu Utama">
+      <div class="sidebar-brand">
+        <div class="sidebar-logo-box">
+          <img id="sidebarLogoImg" class="sidebar-logo-img hidden" alt="Logo AZKO" referrerpolicy="no-referrer" />
+          <span id="sidebarLogoFallback" class="logo-fallback-text">AZKO</span>
+        </div>
+        <div class="sidebar-brand-text">
+          <p class="sidebar-brand-title">Dashboard SDC Batam Nagoya</p>
+          <p class="sidebar-brand-sub">Cycle Count Accuracy</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav">
+        <button type="button" class="nav-btn active" data-view="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+          <span class="nav-label">Overview</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-view="sku">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+          </svg>
+          <span class="nav-label">Hit vs Miss SKU</span>
+          <span class="nav-count" id="navCountSku">0</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-view="detail">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          <span class="nav-label">Detail Cycle Count</span>
+          <span class="nav-count" id="navCountDetail">0</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-view="followup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 11l3 3L22 4"></path>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+          <span class="nav-label">Tindak Lanjut MISS</span>
+          <span class="nav-count" id="navCountFollowup">0</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-view="quality">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span class="nav-label">Suspect &amp; Data Quality</span>
+          <span class="nav-count" id="navCountQuality">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        Target Hit Rate: <strong id="sidebarTargetVal">95%</strong><br />
+        Auto-refresh setiap 60 detik
+      </div>
+    </aside>
+
+    <!-- Area Konten Utama -->
+    <div class="main-area">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggleBtn" class="menu-toggle-btn" type="button" aria-label="Buka menu navigasi">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div class="page-title-wrap">
+            <h2 id="pageTitle" class="page-title">Overview</h2>
+            <div class="page-meta">
+              <span id="lastUpdatedText">Last updated: -</span>
+              <span aria-hidden="true">&middot;</span>
+              <span id="filteredRowsSummary" class="tabular-nums">0 baris terfilter</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button id="refreshBtn" class="btn-ghost" type="button" title="Muat ulang data dari Google Sheets">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+            <span id="refreshBtnText">Refresh</span>
+          </button>
+          <button id="themeToggleBtn" class="btn-ghost btn-icon-only" type="button" aria-label="Ganti tema gelap atau terang" title="Dark / Light Mode">
+            <svg id="themeSunIcon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <svg id="themeMoonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Viewport -->
+      <main class="content-container">
+        <!-- Fetch Error Banner -->
+        <div id="fetchErrorBanner" class="error-banner hidden" role="alert">
+          <div class="error-banner-text">
+            <strong>Gagal memuat data dari Google Sheets</strong>
+            <span id="fetchErrorMsg">Pastikan Google Sheet di-share 'Anyone with the link - Viewer'</span>
+          </div>
+          <button id="retryFetchBtn" class="btn-primary" type="button">Coba lagi</button>
+        </div>
+
+        <!-- Global Filter Panel -->
+        <section class="filter-panel" aria-label="Filter Global">
+          <div class="filter-grid">
+            <div class="filter-field">
+              <label class="filter-label" for="filterDateFrom">Dari Tanggal</label>
+              <input id="filterDateFrom" class="filter-control" type="date" />
+            </div>
+            <div class="filter-field">
+              <label class="filter-label" for="filterDateTo">Sampai Tanggal</label>
+              <input id="filterDateTo" class="filter-control" type="date" />
+            </div>
+            <div class="filter-field">
+              <label class="filter-label" for="filterStatus">STATUS</label>
+              <select id="filterStatus" class="filter-control">
+                <option value="ALL">Semua Status</option>
+              </select>
+            </div>
+            <div class="filter-field">
+              <label class="filter-label" for="filterType">TYPE (HIT / MISS)</label>
+              <select id="filterType" class="filter-control">
+                <option value="ALL">Semua Type</option>
+                <option value="HIT">HIT</option>
+                <option value="MISS">MISS</option>
+              </select>
+            </div>
+            <div class="filter-field">
+              <label class="filter-label" for="filterZona">Zona / Aisle</label>
+              <select id="filterZona" class="filter-control">
+                <option value="ALL">Semua Zona</option>
+              </select>
+            </div>
+            <div class="filter-field">
+              <label class="filter-label" for="filterAddwho">ADDWHO (Penghitung)</label>
+              <select id="filterAddwho" class="filter-control">
+                <option value="ALL">Semua User</option>
+              </select>
+            </div>
+            <div class="filter-field span-2">
+              <label class="filter-label" for="filterSearch">Cari SKU, DESCR, LOC, atau CCKEY</label>
+              <input id="filterSearch" class="filter-control" type="search" placeholder="Ketik kata kunci..." />
+            </div>
+          </div>
+
+          <div class="filter-actions-row">
+            <label class="toggle-switch">
+              <input id="filterHideSuspect" type="checkbox" />
+              <span>Sembunyikan Suspect Input</span>
+            </label>
+
+            <div id="activeFilterChips" class="active-chips"></div>
+
+            <button id="resetFiltersBtn" class="btn-ghost" type="button">Reset Filter</button>
+          </div>
+        </section>
+
+        <!-- Skeleton Loading State -->
+        <div id="loadingSkeleton" class="hidden" aria-busy="true">
+          <div class="skeleton-grid" style="margin-bottom: 16px;">
+            <div class="skeleton-box"></div>
+            <div class="skeleton-box"></div>
+            <div class="skeleton-box"></div>
+            <div class="skeleton-box"></div>
+            <div class="skeleton-box"></div>
+            <div class="skeleton-box"></div>
+            <div class="skeleton-box"></div>
+            <div class="skeleton-box"></div>
+          </div>
+          <div class="skeleton-grid">
+            <div class="skeleton-box skeleton-chart" style="grid-column: span 2;"></div>
+            <div class="skeleton-box skeleton-chart" style="grid-column: span 2;"></div>
+          </div>
+        </div>
+
+        <!-- =================================================================
+             VIEW 1: OVERVIEW
+             ================================================================= -->
+        <section id="viewOverview" class="view-section">
+          <!-- 8 KPI Cards -->
+          <div id="kpiGrid" class="kpi-grid" style="margin-bottom: 16px;"></div>
+
+          <!-- Dual Basis Comparison Strip -->
+          <div id="comparisonStrip" class="comparison-strip" style="margin-bottom: 16px;">
+            <div>
+              <div class="comp-block-head">
+                <span class="comp-title">Akurasi % per SKU Unik (Utama)</span>
+                <span class="comp-sub" id="compSkuNote">-</span>
+              </div>
+              <div class="comp-metrics">
+                <span class="comp-stat" style="color: var(--hit-color)"><strong id="compSkuHitPct">0,0%</strong>HIT (<span id="compSkuHitCnt">0</span> SKU)</span>
+                <span class="comp-stat" style="color: var(--miss-color)"><strong id="compSkuMissPct">0,0%</strong>MISS (<span id="compSkuMissCnt">0</span> SKU)</span>
+              </div>
+            </div>
+            <div class="comp-divider"></div>
+            <div>
+              <div class="comp-block-head">
+                <span class="comp-title">Akurasi % per Baris Hitung (CCKEY)</span>
+                <span class="comp-sub" id="compRowNote">-</span>
+              </div>
+              <div class="comp-metrics">
+                <span class="comp-stat" style="color: var(--hit-color)"><strong id="compRowHitPct">0,0%</strong>HIT (<span id="compRowHitCnt">0</span> baris)</span>
+                <span class="comp-stat" style="color: var(--miss-color)"><strong id="compRowMissPct">0,0%</strong>MISS (<span id="compRowMissCnt">0</span> baris)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 9 Visualizations Grid -->
+          <div class="charts-grid">
+            <!-- 1. Main Donut (Toggle SKU Unik / Baris Hitung) -->
+            <div class="chart-card col-span-4">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Komposisi HIT vs MISS</h3>
+                  <p class="card-subtitle" id="mainDonutSub">Basis: % per SKU unik</p>
+                </div>
+                <div class="segmented-ctrl" role="group" aria-label="Pilih basis grafik utama">
+                  <button type="button" class="seg-btn active" data-basis="sku">Per SKU Unik</button>
+                  <button type="button" class="seg-btn" data-basis="row">Per Baris</button>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="chartMainDonut"></canvas>
+                <div id="mainDonutOverlay" class="donut-center-overlay">
+                  <span id="mainDonutCenterVal" class="donut-center-val">0,0%</span>
+                  <span id="mainDonutCenterLbl" class="donut-center-lbl">HIT SKU</span>
+                </div>
+                <div id="emptyMainDonut" class="empty-state hidden">Belum ada data</div>
+              </div>
+            </div>
+
+            <!-- 2. Donut: HIT vs MISS per Baris Hitung -->
+            <div class="chart-card col-span-4">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">HIT vs MISS per Baris Hitung</h3>
+                  <p class="card-subtitle">Proporsi seluruh baris CCKEY terfilter</p>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="chartRowDonut"></canvas>
+                <div id="rowDonutOverlay" class="donut-center-overlay">
+                  <span id="rowDonutCenterVal" class="donut-center-val">0,0%</span>
+                  <span class="donut-center-lbl">HIT Baris</span>
+                </div>
+                <div id="emptyRowDonut" class="empty-state hidden">Belum ada data</div>
+              </div>
+            </div>
+
+            <!-- 3. Gauge / Progress Target -->
+            <div class="chart-card col-span-4">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Pencapaian Target HIT SKU</h3>
+                  <p class="card-subtitle" id="gaugeTargetSub">Target minimal: 95,0%</p>
+                </div>
+                <span id="gaugeBadge" class="target-status above">Di Atas Target</span>
+              </div>
+              <div class="gauge-wrap" id="gaugeWrap">
+                <div class="gauge-canvas-box">
+                  <canvas id="chartTargetGauge"></canvas>
+                  <div class="gauge-readout">
+                    <div id="gaugePctVal" class="gauge-pct">0,0%</div>
+                  </div>
+                </div>
+                <div class="gauge-bar-track">
+                  <div id="gaugeBarFill" class="gauge-bar-fill" style="width: 0%;"></div>
+                  <div id="gaugeTargetMarker" class="gauge-target-marker" style="left: 95%;" title="Target"></div>
+                </div>
+                <div id="gaugeMetaText" class="gauge-meta">Selisih terhadap target: 0,0%</div>
+              </div>
+            </div>
+
+            <!-- 4. Tren Harian (Dual Axis) -->
+            <div class="chart-card col-span-8">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Tren Harian Jumlah Hitung &amp; % HIT</h3>
+                  <p class="card-subtitle">Berdasarkan Tanggal Hitung (ADDDATE) per hari</p>
+                </div>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="chartDailyTrend"></canvas>
+                <div id="emptyDailyTrend" class="empty-state hidden">Belum ada data</div>
+              </div>
+            </div>
+
+            <!-- 8. Distribusi Selisih -->
+            <div class="chart-card col-span-4">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Distribusi Selisih Absolut</h3>
+                  <p class="card-subtitle">Jumlah baris per rentang unit selisih (non-suspect)</p>
+                </div>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="chartVarianceDist"></canvas>
+                <div id="emptyVarianceDist" class="empty-state hidden">Belum ada data</div>
+              </div>
+            </div>
+
+            <!-- 5. Bar Bertumpuk per Zona/Aisle -->
+            <div class="chart-card col-span-6">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">HIT vs MISS per Zona / Aisle</h3>
+                  <p class="card-subtitle">Segmen pertama kode lokasi (LOC)</p>
+                </div>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="chartZonaStacked"></canvas>
+                <div id="emptyZonaStacked" class="empty-state hidden">Belum ada data</div>
+              </div>
+            </div>
+
+            <!-- 6. Horizontal Bar Performa ADDWHO -->
+            <div class="chart-card col-span-6">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Performa per Penghitung (ADDWHO)</h3>
+                  <p class="card-subtitle">Jumlah baris hitung dan % HIT per user ID</p>
+                </div>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="chartAddwhoPerf"></canvas>
+                <div id="emptyAddwhoPerf" class="empty-state hidden">Belum ada data</div>
+              </div>
+            </div>
+
+            <!-- 7. Top 10 SKU Selisih Absolut Terbesar -->
+            <div class="chart-card col-span-6">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Top 10 SKU Selisih Absolut Terbesar</h3>
+                  <p class="card-subtitle">Akumulasi selisih absolut di luar baris suspect</p>
+                </div>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="chartTopSkuVariance"></canvas>
+                <div id="emptyTopSkuVariance" class="empty-state hidden">Belum ada data</div>
+              </div>
+            </div>
+
+            <!-- 9. Heatmap Zona x Level (% MISS) -->
+            <div class="chart-card col-span-6">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Heatmap % MISS: Zona &times; Level</h3>
+                  <p class="card-subtitle">Segmen 1 (Zona) vs Segmen 3 (Level) dari LOC</p>
+                </div>
+              </div>
+              <div id="heatmapContainer" class="heatmap-scroll"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             VIEW 2: HIT VS MISS SKU
+             ================================================================= -->
+        <section id="viewSku" class="view-section hidden">
+          <div class="table-card">
+            <div class="table-toolbar">
+              <div class="table-toolbar-left">
+                <h3 class="card-title">Ringkasan Hit vs Miss per SKU Unik</h3>
+                <p class="card-subtitle">Satu SKU berstatus MISS jika memiliki minimal satu baris TYPE = MISS. Klik baris untuk melihat riwayat.</p>
+              </div>
+              <div class="table-toolbar-right">
+                <input id="skuSearchInput" class="table-search-input" type="search" placeholder="Cari SKU atau deskripsi..." />
+                <button id="exportSkuCsvBtn" class="btn-ghost" type="button">Export CSV</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="skuTable">
+                <thead>
+                  <tr>
+                    <th data-sort="sku">SKU</th>
+                    <th data-sort="descr">DESCR</th>
+                    <th data-sort="totalCount" class="num">Jml Hitung</th>
+                    <th data-sort="hitCount" class="num">HIT</th>
+                    <th data-sort="missCount" class="num">MISS</th>
+                    <th data-sort="finalStatus">Hasil Akhir</th>
+                    <th data-sort="totalAbsSelisih" class="num">Total Selisih Absolut</th>
+                    <th data-sort="totalNetSelisih" class="num">Net Selisih</th>
+                  </tr>
+                </thead>
+                <tbody id="skuTableBody"></tbody>
+              </table>
+            </div>
+            <div class="table-pagination" id="skuPagination"></div>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             VIEW 3: DETAIL CYCLE COUNT
+             ================================================================= -->
+        <section id="viewDetail" class="view-section hidden">
+          <div class="table-card">
+            <div class="table-toolbar">
+              <div class="table-toolbar-left">
+                <h3 class="card-title">Detail Semua Baris Cycle Count</h3>
+                <p class="card-subtitle">Klik kolom untuk mengurutkan, atau klik baris untuk membuka panel detail SKU.</p>
+              </div>
+              <div class="table-toolbar-right">
+                <button id="exportDetailCsvBtn" class="btn-ghost" type="button">Export CSV</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="detailTable">
+                <thead>
+                  <tr>
+                    <th data-sort="area">AREA</th>
+                    <th data-sort="whseid">WHSEID</th>
+                    <th data-sort="cckey">CCKEY</th>
+                    <th data-sort="loc">LOC</th>
+                    <th data-sort="zona">Zona</th>
+                    <th data-sort="id">ID</th>
+                    <th data-sort="sku">SKU</th>
+                    <th data-sort="descr">DESCR</th>
+                    <th data-sort="qtySys" class="num">QTY SYS</th>
+                    <th data-sort="qtyFisik" class="num">QTY FISIK</th>
+                    <th data-sort="qtySelisih" class="num">QTY SELISIH</th>
+                    <th data-sort="absSelisih" class="num">Selisih Absolut</th>
+                    <th data-sort="status">STATUS</th>
+                    <th data-sort="effectiveType">TYPE</th>
+                    <th data-sort="adddateMs">ADDDATE</th>
+                    <th data-sort="addwho">ADDWHO</th>
+                    <th data-sort="cycleWms">CYCLE WMS</th>
+                    <th data-sort="reason">REASON</th>
+                    <th data-sort="notes">NOTES</th>
+                    <th data-sort="qualityScore">Kualitas</th>
+                  </tr>
+                </thead>
+                <tbody id="detailTableBody"></tbody>
+                <tfoot id="detailTableFoot"></tfoot>
+              </table>
+            </div>
+            <div class="table-pagination" id="detailPagination"></div>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             VIEW 4: TINDAK LANJUT MISS
+             ================================================================= -->
+        <section id="viewFollowup" class="view-section hidden">
+          <div class="table-card">
+            <div class="table-toolbar">
+              <div class="table-toolbar-left">
+                <h3 class="card-title">Daftar Tindak Lanjut Baris MISS</h3>
+                <p class="card-subtitle">Diurutkan dari Selisih Absolut terbesar untuk prioritas investigasi.</p>
+              </div>
+              <div class="table-toolbar-right">
+                <select id="followupReasonFilter" class="filter-control" style="width: auto; min-width: 190px;">
+                  <option value="ALL">Semua Status Reason</option>
+                  <option value="EMPTY">Belum ada Reason</option>
+                  <option value="FILLED">Sudah ada Reason</option>
+                </select>
+                <button id="exportFollowupCsvBtn" class="btn-ghost" type="button">Export CSV</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="followupTable">
+                <thead>
+                  <tr>
+                    <th data-sort="cckey">CCKEY</th>
+                    <th data-sort="loc">LOC</th>
+                    <th data-sort="sku">SKU</th>
+                    <th data-sort="descr">DESCR</th>
+                    <th data-sort="qtySys" class="num">QTY SYS</th>
+                    <th data-sort="qtyFisik" class="num">QTY FISIK</th>
+                    <th data-sort="qtySelisih" class="num">QTY SELISIH</th>
+                    <th data-sort="absSelisih" class="num">Selisih Absolut</th>
+                    <th data-sort="addwho">ADDWHO</th>
+                    <th data-sort="adddateMs">ADDDATE</th>
+                    <th data-sort="reason">REASON</th>
+                    <th data-sort="notes">NOTES</th>
+                    <th data-sort="followupStatus">Status Tindak Lanjut</th>
+                  </tr>
+                </thead>
+                <tbody id="followupTableBody"></tbody>
+              </table>
+            </div>
+            <div class="table-pagination" id="followupPagination"></div>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             VIEW 5: SUSPECT INPUT & DATA QUALITY
+             ================================================================= -->
+        <section id="viewQuality" class="view-section hidden">
+          <!-- Panel A: Suspect Input -->
+          <div class="table-card" style="margin-bottom: 18px;">
+            <div class="table-toolbar">
+              <div class="table-toolbar-left">
+                <h3 class="card-title">Suspect Input (Perlu Verifikasi Ulang)</h3>
+                <p class="card-subtitle">Baris dengan indikasi salah input qty (QTY FISIK = SKU, &gt; 100&times; QTY SYS &amp; selisih &gt; 1.000, atau |selisih| &gt; 100.000). Tetap dihitung sebagai MISS namun dikecualikan dari kalkulasi akurasi qty.</p>
+              </div>
+              <div class="table-toolbar-right">
+                <button id="exportSuspectCsvBtn" class="btn-ghost" type="button">Export CSV</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="suspectTable">
+                <thead>
+                  <tr>
+                    <th data-sort="cckey">CCKEY</th>
+                    <th data-sort="loc">LOC</th>
+                    <th data-sort="sku">SKU</th>
+                    <th data-sort="descr">DESCR</th>
+                    <th data-sort="qtySys" class="num">QTY SYS</th>
+                    <th data-sort="qtyFisik" class="num">QTY FISIK</th>
+                    <th data-sort="qtySelisih" class="num">QTY SELISIH</th>
+                    <th data-sort="addwho">ADDWHO</th>
+                    <th data-sort="adddateMs">ADDDATE</th>
+                    <th data-sort="suspectReasonText">Alasan Deteksi</th>
+                  </tr>
+                </thead>
+                <tbody id="suspectTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Panel B: Baris Inkonsisten -->
+          <div class="table-card">
+            <div class="table-toolbar">
+              <div class="table-toolbar-left">
+                <h3 class="card-title">Validasi Konsistensi Data (Inkonsisten)</h3>
+                <p class="card-subtitle">Ketidaksesuaian antara STATUS, TYPE, dan QTY SELISIH (mis. TYPE HIT dengan selisih &ne; 0, atau STATUS POSTED dengan TYPE MISS).</p>
+              </div>
+              <div class="table-toolbar-right">
+                <button id="exportInconsistentCsvBtn" class="btn-ghost" type="button">Export CSV</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="inconsistentTable">
+                <thead>
+                  <tr>
+                    <th data-sort="cckey">CCKEY</th>
+                    <th data-sort="loc">LOC</th>
+                    <th data-sort="sku">SKU</th>
+                    <th data-sort="descr">DESCR</th>
+                    <th data-sort="qtySys" class="num">QTY SYS</th>
+                    <th data-sort="qtyFisik" class="num">QTY FISIK</th>
+                    <th data-sort="qtySelisih" class="num">QTY SELISIH</th>
+                    <th data-sort="status">STATUS</th>
+                    <th data-sort="type">TYPE</th>
+                    <th data-sort="inconsistencyText">Masalah Konsistensi</th>
+                  </tr>
+                </thead>
+                <tbody id="inconsistentTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       3. DETAIL DRAWER (Panel Ringkasan SKU / Baris & Riwayat Hitung)
+       ======================================================================= -->
+  <div id="detailDrawer" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <h3 id="drawerTitle" class="drawer-title">Detail SKU / Baris</h3>
+          <p id="drawerSubtitle" class="drawer-subtitle">-</p>
+        </div>
+        <button id="closeDrawerBtn" class="btn-ghost btn-icon-only" type="button" aria-label="Tutup panel detail">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="drawerBody" class="drawer-body"></div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       4. APPLICATION JAVASCRIPT (SINGLE FILE, VANILLA JS)
+       ======================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. CONFIG (Pengaturan utama, sumber data, target & logo)
+         ===================================================================== */
+      const CONFIG = {
+        SHEET_ID: '1PpulL9bkgirfz9897bhrIiUuuVDTSPfMMWlNq23_tLU',
+        SHEET_NAME: 'CYCLE',
+        REFRESH_INTERVAL_MS: 60000,
+        TARGET_HIT_RATE: 95,
+        TIMEZONE: 'Asia/Jakarta',
+
+        // LOGO_SRC: Tempel Data URI base64 logo AZKO asli di bawah ini, contoh:
+        // LOGO_SRC: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA...',
+        // Jika kosong atau gagal dimuat, teks "AZKO" polos ditampilkan otomatis sebagai fallback.
+        LOGO_SRC: ''
+      };
+
+      /* =====================================================================
+         2. APPLICATION STATE
+         ===================================================================== */
+      const state = {
+        rawRows: [],
+        filteredRows: [],
+        skuAggregates: [],
+        lastUpdated: null,
+        isLoading: false,
+        fetchError: null,
+        refreshTimerId: null,
+        activeView: 'overview',
+        mainDonutBasis: 'sku', // 'sku' | 'row'
+        filters: {
+          dateFrom: '',
+          dateTo: '',
+          status: 'ALL',
+          type: 'ALL',
+          zona: 'ALL',
+          addwho: 'ALL',
+          search: '',
+          hideSuspect: false
+        },
+        tables: {
+          sku: { sortKey: 'missCount', sortDir: 'desc', search: '', page: 1, pageSize: 25 },
+          detail: { sortKey: 'adddateMs', sortDir: 'desc', page: 1, pageSize: 25 },
+          followup: { sortKey: 'absSelisih', sortDir: 'desc', reasonFilter: 'ALL', page: 1, pageSize: 25 },
+          suspect: { sortKey: 'absSelisih', sortDir: 'desc' },
+          inconsistent: { sortKey: 'adddateMs', sortDir: 'desc' }
+        },
+        charts: {}
+      };
+
+      /* =====================================================================
+         3. FORMATTERS & HELPERS (id-ID, Asia/Jakarta, Escape HTML)
+         ===================================================================== */
+      const nfInt = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
+      const nfDec1 = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      const nfNum = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 });
+
+      const MONTHS_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+      function fmtInt(n) {
+        const val = Number.isFinite(n) ? n : 0;
+        return nfInt.format(Math.round(val));
+      }
+
+      function fmtNum(n) {
+        const val = Number.isFinite(n) ? n : 0;
+        return nfNum.format(val);
+      }
+
+      function fmtPct(n) {
+        const val = Number.isFinite(n) ? n : 0;
+        return nfDec1.format(val) + '%';
+      }
+
+      function fmtSignedNum(n) {
+        const val = Number.isFinite(n) ? n : 0;
+        if (val > 0) return '+' + nfNum.format(val);
+        return nfNum.format(val);
+      }
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /* =====================================================================
+         4. LOGO & THEME PREFERENCES
+         ===================================================================== */
+      function applyLogo(imgId, fallbackId) {
+        const img = document.getElementById(imgId);
+        const fallback = document.getElementById(fallbackId);
+        if (!img || !fallback) return;
+
+        if (CONFIG.LOGO_SRC && CONFIG.LOGO_SRC.trim() !== '') {
+          img.onerror = function () {
+            img.classList.add('hidden');
+            fallback.classList.remove('hidden');
+          };
+          img.onload = function () {
+            img.classList.remove('hidden');
+            fallback.classList.add('hidden');
+          };
+          img.src = CONFIG.LOGO_SRC.trim();
+        } else {
+          img.classList.add('hidden');
+          fallback.classList.remove('hidden');
+        }
+      }
+
+      function initTheme() {
+        let savedTheme = 'light';
+        try {
+          savedTheme = localStorage.getItem('sdc_theme') || 'light';
+        } catch (e) {
+          savedTheme = 'light';
+        }
+        setTheme(savedTheme, false);
+      }
+
+      function setTheme(mode, persist) {
+        const isDark = mode === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+        const sunIcon = document.getElementById('themeSunIcon');
+        const moonIcon = document.getElementById('themeMoonIcon');
+        if (sunIcon && moonIcon) {
+          sunIcon.classList.toggle('hidden', !isDark);
+          moonIcon.classList.toggle('hidden', isDark);
+        }
+        if (persist) {
+          try {
+            localStorage.setItem('sdc_theme', mode);
+          } catch (e) { /* ignore storage errors */ }
+        }
+        if (state.rawRows.length > 0 && state.activeView === 'overview') {
+          renderCharts();
+        }
+      }
+
+      /* =====================================================================
+         5. AUTO-REFRESH TIMER
+         ===================================================================== */
+      function startAutoRefresh() {
+        stopAutoRefresh();
+        state.refreshTimerId = setInterval(() => {
+          if (!state.isLoading) {
+            fetchSheetData(false);
+          }
+        }, CONFIG.REFRESH_INTERVAL_MS);
+      }
+
+      function stopAutoRefresh() {
+        if (state.refreshTimerId) {
+          clearInterval(state.refreshTimerId);
+          state.refreshTimerId = null;
+        }
+      }
+
+      /* =====================================================================
+         6. FETCH & MANUAL CSV PARSER
+         ===================================================================== */
+      function buildSheetUrls() {
+        const base = 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(CONFIG.SHEET_ID) + '/gviz/tq?tqx=out:csv';
+        return [
+          base + '&sheet=' + encodeURIComponent(CONFIG.SHEET_NAME),
+          base + '&gid=0'
+        ];
+      }
+
+      async function fetchCsvText(url) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 18000);
+        try {
+          const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
+          if (!res.ok) {
+            throw new Error('HTTP ' + res.status);
+          }
+          const text = await res.text();
+          const trimmed = text.trim();
+          if (!trimmed || trimmed.startsWith('<!DOCTYPE') || trimmed.startsWith('<html') || trimmed.startsWith('<HTML')) {
+            throw new Error('Sheet tidak dapat diakses sebagai CSV publik');
+          }
+          return text;
+        } finally {
+          clearTimeout(timeoutId);
+        }
+      }
+
+      async function fetchSheetData(showSkeleton) {
+        state.isLoading = true;
+        state.fetchError = null;
+        updateRefreshButtonUI(true);
+        document.getElementById('fetchErrorBanner').classList.add('hidden');
+
+        if (showSkeleton && state.rawRows.length === 0) {
+          document.getElementById('loadingSkeleton').classList.remove('hidden');
+        }
+
+        const urls = buildSheetUrls();
+        let csvText = null;
+        let lastErr = null;
+
+        for (let i = 0; i < urls.length; i++) {
+          try {
+            csvText = await fetchCsvText(urls[i]);
+            break;
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+
+        state.isLoading = false;
+        updateRefreshButtonUI(false);
+        document.getElementById('loadingSkeleton').classList.add('hidden');
+
+        if (csvText === null) {
+          state.fetchError = lastErr ? lastErr.message : 'Koneksi gagal';
+          document.getElementById('fetchErrorBanner').classList.remove('hidden');
+          document.getElementById('fetchErrorMsg').textContent =
+            "Pastikan Google Sheet di-share 'Anyone with the link - Viewer'.";
+          return;
+        }
+
+        const parsedMatrix = parseCSV(csvText);
+        state.rawRows = normalizeAndDeriveRows(parsedMatrix);
+        state.lastUpdated = new Date();
+        updateLastUpdatedUI();
+        populateFilterOptions();
+        applyFiltersAndRender();
+      }
+
+      function updateRefreshButtonUI(loading) {
+        const btn = document.getElementById('refreshBtn');
+        const txt = document.getElementById('refreshBtnText');
+        if (btn) btn.disabled = loading;
+        if (txt) txt.textContent = loading ? 'Memuat...' : 'Refresh';
+      }
+
+      function updateLastUpdatedUI() {
+        const el = document.getElementById('lastUpdatedText');
+        if (!el || !state.lastUpdated) return;
+        const formatted = new Intl.DateTimeFormat('id-ID', {
+          timeZone: CONFIG.TIMEZONE,
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        }).format(state.lastUpdated);
+        el.textContent = 'Last updated: ' + formatted + ' WIB';
+      }
+
+      // Parser CSV manual RFC-4180 (tangani tanda kutip, koma di dalam sel, baris kosong)
+      function parseCSV(text) {
+        const rows = [];
+        let currentRow = [];
+        let currentField = '';
+        let inQuotes = false;
+
+        // Strip UTF-8 BOM if present
+        const clean = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
+
+        for (let i = 0; i < clean.length; i++) {
+          const ch = clean[i];
+          const next = clean[i + 1];
+
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              currentField += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              currentField += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ',') {
+              currentRow.push(currentField);
+              currentField = '';
+            } else if (ch === '\r' && next === '\n') {
+              currentRow.push(currentField);
+              if (currentRow.some((cell) => cell.trim() !== '')) {
+                rows.push(currentRow);
+              }
+              currentRow = [];
+              currentField = '';
+              i++;
+            } else if (ch === '\n' || ch === '\r') {
+              currentRow.push(currentField);
+              if (currentRow.some((cell) => cell.trim() !== '')) {
+                rows.push(currentRow);
+              }
+              currentRow = [];
+              currentField = '';
+            } else {
+              currentField += ch;
+            }
+          }
+        }
+
+        if (currentField.length > 0 || currentRow.length > 0) {
+          currentRow.push(currentField);
+          if (currentRow.some((cell) => cell.trim() !== '')) {
+            rows.push(currentRow);
+          }
+        }
+
+        return rows;
+      }
+
+      /* =====================================================================
+         7. NORMALISASI, PARSE ANGKA/TANGGAL, VALIDASI & KOLOM TURUNAN
+         ===================================================================== */
+      function parseNumber(raw) {
+        if (raw === null || raw === undefined) return 0;
+        let s = String(raw).trim();
+        if (!s) return 0;
+
+        // Tangani kurung akuntansi (123) -> -123
+        let negative = false;
+        if (s.startsWith('(') && s.endsWith(')')) {
+          negative = true;
+          s = s.slice(1, -1).trim();
+        }
+        s = s.replace(/\s+/g, '');
+        if (s.startsWith('-')) {
+          negative = !negative;
+          s = s.slice(1);
+        } else if (s.startsWith('+')) {
+          s = s.slice(1);
+        }
+
+        if (!s) return 0;
+
+        const hasDot = s.includes('.');
+        const hasComma = s.includes(',');
+
+        if (hasDot && hasComma) {
+          const lastDot = s.lastIndexOf('.');
+          const lastComma = s.lastIndexOf(',');
+          if (lastComma > lastDot) {
+            // Format Indonesia: 1.234,56
+            s = s.replace(/\./g, '').replace(',', '.');
+          } else {
+            // Format US: 1,234.56
+            s = s.replace(/,/g, '');
+          }
+        } else if (hasComma) {
+          const parts = s.split(',');
+          if (parts.length > 2) {
+            // Pemisah ribuan US: 1,234,567
+            s = s.replace(/,/g, '');
+          } else if (parts[1].length === 3 && parts[0].length <= 3 && parts[0] !== '0') {
+            // Misal 1,500 di Sheets US
+            s = s.replace(/,/g, '');
+          } else {
+            // Koma desimal: 12,5
+            s = s.replace(',', '.');
+          }
+        } else if (hasDot) {
+          const parts = s.split('.');
+          if (parts.length > 2) {
+            // Pemisah ribuan ID: 1.234.567
+            s = s.replace(/\./g, '');
+          }
+        }
+
+        const num = Number(s);
+        if (!Number.isFinite(num)) return 0;
+        return negative ? -num : num;
+      }
+
+      // Mendukung M/D/YYYY H:mm, YYYY-MM-DD HH:mm, dan Date(y,m,d,h,mi,s) dari Google
+      function parseDateTime(raw) {
+        const emptyResult = {
+          ms: 0,
+          display: '-',
+          tanggalKey: '',
+          tanggalDisplay: '-',
+          jamHitung: null
+        };
+        if (raw === null || raw === undefined) return emptyResult;
+        const s = String(raw).trim();
+        if (!s) return emptyResult;
+
+        let y, m, d, h = 0, mi = 0, sec = 0;
+        let matched = false;
+
+        // 1. Google gviz Date(y,m,d,h,mi,s) (m is 0-indexed)
+        const gvizMatch = s.match(/^Date\(\s*(\d{4})\s*,\s*(\d{1,2})\s*,\s*(\d{1,2})(?:\s*,\s*(\d{1,2})\s*,\s*(\d{1,2})(?:\s*,\s*(\d{1,2}))?)?\s*\)$/i);
+        if (gvizMatch) {
+          y = parseInt(gvizMatch[1], 10);
+          m = parseInt(gvizMatch[2], 10) + 1;
+          d = parseInt(gvizMatch[3], 10);
+          h = gvizMatch[4] ? parseInt(gvizMatch[4], 10) : 0;
+          mi = gvizMatch[5] ? parseInt(gvizMatch[5], 10) : 0;
+          sec = gvizMatch[6] ? parseInt(gvizMatch[6], 10) : 0;
+          matched = true;
+        }
+
+        // 2. M/D/YYYY H:mm(:ss)
+        if (!matched) {
+          const slashMatch = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/);
+          if (slashMatch) {
+            let p1 = parseInt(slashMatch[1], 10);
+            let p2 = parseInt(slashMatch[2], 10);
+            y = parseInt(slashMatch[3], 10);
+            if (p1 > 12 && p2 <= 12) {
+              d = p1;
+              m = p2;
+            } else {
+              m = p1;
+              d = p2;
+            }
+            h = slashMatch[4] ? parseInt(slashMatch[4], 10) : 0;
+            mi = slashMatch[5] ? parseInt(slashMatch[5], 10) : 0;
+            sec = slashMatch[6] ? parseInt(slashMatch[6], 10) : 0;
+            matched = true;
+          }
+        }
+
+        // 3. YYYY-MM-DD HH:mm(:ss)
+        if (!matched) {
+          const isoMatch = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+          if (isoMatch) {
+            y = parseInt(isoMatch[1], 10);
+            m = parseInt(isoMatch[2], 10);
+            d = parseInt(isoMatch[3], 10);
+            h = isoMatch[4] ? parseInt(isoMatch[4], 10) : 0;
+            mi = isoMatch[5] ? parseInt(isoMatch[5], 10) : 0;
+            sec = isoMatch[6] ? parseInt(isoMatch[6], 10) : 0;
+            matched = true;
+          }
+        }
+
+        if (!matched) {
+          const fallbackTs = Date.parse(s);
+          if (!Number.isFinite(fallbackTs)) return emptyResult;
+          const dtFallback = new Date(fallbackTs);
+          return formatJakartaDateParts(dtFallback);
+        }
+
+        if (m < 1 || m > 12 || d < 1 || d > 31) return emptyResult;
+
+        // Anggap timestamp dari Sheet merupakan waktu gudang Asia/Jakarta (UTC+7)
+        const utcMs = Date.UTC(y, m - 1, d, h - 7, mi, sec);
+        const dt = new Date(utcMs);
+        if (!Number.isFinite(dt.getTime())) return emptyResult;
+
+        return formatJakartaDateParts(dt);
+      }
+
+      function formatJakartaDateParts(dateObj) {
+        const parts = new Intl.DateTimeFormat('en-GB', {
+          timeZone: CONFIG.TIMEZONE,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).formatToParts(dateObj);
+
+        const map = {};
+        parts.forEach((p) => { map[p.type] = p.value; });
+
+        const day = map.day || '01';
+        const monthNum = parseInt(map.month || '1', 10);
+        const year = map.year || '1970';
+        const hour = map.hour === '24' ? '00' : (map.hour || '00');
+        const minute = map.minute || '00';
+        const monName = MONTHS_ID[monthNum - 1] || 'Jan';
+
+        return {
+          ms: dateObj.getTime(),
+          display: day + ' ' + monName + ' ' + year + ' ' + hour + ':' + minute,
+          tanggalKey: year + '-' + String(monthNum).padStart(2, '0') + '-' + day,
+          tanggalDisplay: day + ' ' + monName + ' ' + year,
+          jamHitung: parseInt(hour, 10)
+        };
+      }
+
+      const EXPECTED_HEADERS = [
+        'AREA', 'WHSEID', 'CCKEY', 'LOC', 'ID', 'SKU', 'DESCR',
+        'QTY SYS', 'QTY FISIK', 'QTY SELISIH', 'STATUS', 'TYPE',
+        'ADDDATE', 'ADDWHO', 'CYCLE WMS', 'REASON', 'NOTES'
+      ];
+
+      function buildColumnIndexMap(headerRow) {
+        const normalizedHeader = headerRow.map((h) => String(h || '').trim().toUpperCase().replace(/\s+/g, ' '));
+        const colMap = {};
+        EXPECTED_HEADERS.forEach((name, defaultIdx) => {
+          const foundIdx = normalizedHeader.indexOf(name);
+          colMap[name] = foundIdx !== -1 ? foundIdx : defaultIdx;
+        });
+        return colMap;
+      }
+
+      function normalizeAndDeriveRows(matrix) {
+        if (!Array.isArray(matrix) || matrix.length < 2) return [];
+        const colMap = buildColumnIndexMap(matrix[0]);
+        const getCell = (row, colName) => {
+          const idx = colMap[colName];
+          return idx >= 0 && idx < row.length ? String(row[idx] ?? '').trim() : '';
+        };
+
+        const out = [];
+        for (let r = 1; r < matrix.length; r++) {
+          const row = matrix[r];
+          const cckey = getCell(row, 'CCKEY');
+          const sku = getCell(row, 'SKU'); // SKU selalu dipertahankan sebagai TEKS
+
+          // Hanya proses baris yang memiliki CCKEY atau SKU
+          if (!cckey && !sku) continue;
+
+          const area = getCell(row, 'AREA') || '-';
+          const whseid = getCell(row, 'WHSEID') || '-';
+          const loc = getCell(row, 'LOC');
+          const id = getCell(row, 'ID');
+          const descr = getCell(row, 'DESCR') || '-';
+          const qtySys = parseNumber(getCell(row, 'QTY SYS'));
+          const qtyFisik = parseNumber(getCell(row, 'QTY FISIK'));
+          const qtySelisih = parseNumber(getCell(row, 'QTY SELISIH'));
+          const status = getCell(row, 'STATUS').toUpperCase();
+          const type = getCell(row, 'TYPE').toUpperCase();
+          const adddateRaw = getCell(row, 'ADDDATE');
+          const addwho = getCell(row, 'ADDWHO') || '-';
+          const cycleWms = getCell(row, 'CYCLE WMS');
+          const reason = getCell(row, 'REASON');
+          const notes = getCell(row, 'NOTES');
+
+          const dt = parseDateTime(adddateRaw);
+
+          // Turunan lokasi: segmen 1 = Zona/Aisle, 2 = Bay/Rak, 3 = Level
+          const locParts = loc ? loc.split('.').map((p) => p.trim()) : [];
+          const zona = locParts[0] || 'Tidak Diketahui';
+          const bay = locParts[1] || '-';
+          const level = locParts[2] || '-';
+
+          const absSelisih = Math.abs(qtySelisih);
+
+          // Deteksi Suspect Input
+          const suspectReasons = [];
+          const isNumericSku = /^\d+$/.test(sku);
+          if (isNumericSku && qtyFisik > 0 && qtyFisik === Number(sku)) {
+            suspectReasons.push('QTY FISIK sama persis dengan angka SKU (' + sku + ')');
+          }
+          if (qtySys > 0 && qtyFisik > 100 * qtySys && absSelisih > 1000) {
+            suspectReasons.push('QTY FISIK > 100x QTY SYS dan selisih > 1.000');
+          }
+          if (absSelisih > 100000) {
+            suspectReasons.push('|QTY SELISIH| > 100.000');
+          }
+          const isSuspect = suspectReasons.length > 0;
+
+          // Validasi Konsistensi Data
+          const inconsistencyReasons = [];
+          if (type === 'HIT' && qtySelisih !== 0) {
+            inconsistencyReasons.push('TYPE = HIT tetapi QTY SELISIH tidak nol (' + fmtNum(qtySelisih) + ')');
+          }
+          if (type === 'MISS' && qtySelisih === 0) {
+            inconsistencyReasons.push('TYPE = MISS tetapi QTY SELISIH = 0');
+          }
+          if (status === 'POSTED' && type === 'MISS') {
+            inconsistencyReasons.push('STATUS = POSTED tetapi TYPE = MISS');
+          }
+          if (status === 'DISCREPANCY' && type === 'HIT') {
+            inconsistencyReasons.push('STATUS = DISCREPANCY tetapi TYPE = HIT');
+          }
+          if (type !== 'HIT' && type !== 'MISS') {
+            inconsistencyReasons.push('TYPE tidak standar ("' + (type || 'kosong') + '")');
+          }
+          const isInconsistent = inconsistencyReasons.length > 0;
+
+          // Sumber kebenaran HIT/MISS: kolom TYPE, dengan baris suspect tetap dihitung MISS
+          const effectiveType = isSuspect ? 'MISS' : (type === 'MISS' ? 'MISS' : 'HIT');
+
+          const followupStatus = effectiveType === 'MISS'
+            ? (reason ? 'Sudah ada Reason' : 'Belum ada Reason')
+            : '-';
+
+          out.push({
+            rowIndex: r + 1,
+            area,
+            whseid,
+            cckey,
+            loc: loc || '-',
+            zona,
+            bay,
+            level,
+            id,
+            sku,
+            descr,
+            qtySys,
+            qtyFisik,
+            qtySelisih,
+            absSelisih,
+            status,
+            type,
+            effectiveType,
+            adddateRaw,
+            adddateMs: dt.ms,
+            adddateDisplay: dt.display,
+            tanggalKey: dt.tanggalKey,
+            tanggalDisplay: dt.tanggalDisplay,
+            jamHitung: dt.jamHitung,
+            addwho,
+            cycleWms,
+            reason,
+            notes,
+            followupStatus,
+            isSuspect,
+            suspectReasons,
+            suspectReasonText: suspectReasons.join('; '),
+            isInconsistent,
+            inconsistencyReasons,
+            inconsistencyText: inconsistencyReasons.join('; '),
+            qualityScore: (isSuspect ? 2 : 0) + (isInconsistent ? 1 : 0)
+          });
+        }
+
+        return out;
+      }
+
+      /* =====================================================================
+         8. GLOBAL FILTERS & SINGLE SOURCE OF TRUTH (filteredRows)
+         ===================================================================== */
+      function populateFilterOptions() {
+        const statusSel = document.getElementById('filterStatus');
+        const zonaSel = document.getElementById('filterZona');
+        const addwhoSel = document.getElementById('filterAddwho');
+
+        const prevStatus = state.filters.status;
+        const prevZona = state.filters.zona;
+        const prevAddwho = state.filters.addwho;
+
+        const statuses = Array.from(new Set(state.rawRows.map((r) => r.status).filter(Boolean))).sort();
+        const zonas = Array.from(new Set(state.rawRows.map((r) => r.zona).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'id-ID', { numeric: true }));
+        const addwhos = Array.from(new Set(state.rawRows.map((r) => r.addwho).filter((v) => v && v !== '-'))).sort();
+
+        statusSel.innerHTML = '<option value="ALL">Semua Status</option>' +
+          statuses.map((s) => '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + '</option>').join('');
+        zonaSel.innerHTML = '<option value="ALL">Semua Zona</option>' +
+          zonas.map((z) => '<option value="' + escapeHtml(z) + '">' + escapeHtml(z) + '</option>').join('');
+        addwhoSel.innerHTML = '<option value="ALL">Semua User</option>' +
+          addwhos.map((u) => '<option value="' + escapeHtml(u) + '">' + escapeHtml(u) + '</option>').join('');
+
+        statusSel.value = statuses.includes(prevStatus) ? prevStatus : 'ALL';
+        zonaSel.value = zonas.includes(prevZona) ? prevZona : 'ALL';
+        addwhoSel.value = addwhos.includes(prevAddwho) ? prevAddwho : 'ALL';
+
+        state.filters.status = statusSel.value;
+        state.filters.zona = zonaSel.value;
+        state.filters.addwho = addwhoSel.value;
+      }
+
+      function computeFilteredData() {
+        const f = state.filters;
+        const q = f.search.trim().toLowerCase();
+
+        state.filteredRows = state.rawRows.filter((row) => {
+          if (f.hideSuspect && row.isSuspect) return false;
+          if (f.dateFrom && (!row.tanggalKey || row.tanggalKey < f.dateFrom)) return false;
+          if (f.dateTo && (!row.tanggalKey || row.tanggalKey > f.dateTo)) return false;
+          if (f.status !== 'ALL' && row.status !== f.status) return false;
+          if (f.type !== 'ALL' && row.effectiveType !== f.type) return false;
+          if (f.zona !== 'ALL' && row.zona !== f.zona) return false;
+          if (f.addwho !== 'ALL' && row.addwho !== f.addwho) return false;
+          if (q) {
+            const hay = (row.sku + ' ' + row.descr + ' ' + row.loc + ' ' + row.cckey).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        state.skuAggregates = buildSkuAggregates(state.filteredRows);
+      }
+
+      function buildSkuAggregates(rows) {
+        const map = new Map();
+        rows.forEach((row) => {
+          const key = row.sku || ('CCKEY:' + row.cckey);
+          if (!map.has(key)) {
+            map.set(key, {
+              sku: row.sku || row.cckey,
+              descr: row.descr,
+              totalCount: 0,
+              hitCount: 0,
+              missCount: 0,
+              hasMiss: false,
+              totalAbsSelisih: 0,
+              totalNetSelisih: 0,
+              nonSuspectCount: 0
+            });
+          }
+          const agg = map.get(key);
+          if (agg.descr === '-' && row.descr !== '-') agg.descr = row.descr;
+          agg.totalCount += 1;
+          if (row.effectiveType === 'MISS') {
+            agg.missCount += 1;
+            agg.hasMiss = true;
+          } else {
+            agg.hitCount += 1;
+          }
+          if (!row.isSuspect) {
+            agg.totalAbsSelisih += row.absSelisih;
+            agg.totalNetSelisih += row.qtySelisih;
+            agg.nonSuspectCount += 1;
+          }
+        });
+
+        return Array.from(map.values()).map((item) => ({
+          ...item,
+          finalStatus: item.hasMiss ? 'MISS' : 'HIT'
+        }));
+      }
+
+      function renderActiveFilterChips() {
+        const container = document.getElementById('activeFilterChips');
+        const f = state.filters;
+        const chips = [];
+
+        if (f.dateFrom) chips.push({ key: 'dateFrom', label: 'Dari: ' + f.dateFrom });
+        if (f.dateTo) chips.push({ key: 'dateTo', label: 'Sampai: ' + f.dateTo });
+        if (f.status !== 'ALL') chips.push({ key: 'status', label: 'STATUS: ' + f.status });
+        if (f.type !== 'ALL') chips.push({ key: 'type', label: 'TYPE: ' + f.type });
+        if (f.zona !== 'ALL') chips.push({ key: 'zona', label: 'Zona: ' + f.zona });
+        if (f.addwho !== 'ALL') chips.push({ key: 'addwho', label: 'ADDWHO: ' + f.addwho });
+        if (f.search.trim()) chips.push({ key: 'search', label: 'Cari: "' + f.search.trim() + '"' });
+        if (f.hideSuspect) chips.push({ key: 'hideSuspect', label: 'Suspect disembunyikan' });
+
+        if (chips.length === 0) {
+          container.innerHTML = '<span style="font-size:12px;color:var(--text-muted);">Tidak ada filter aktif</span>';
+          return;
+        }
+
+        container.innerHTML = chips.map((c) => (
+          '<span class="filter-chip">' +
+            '<span>' + escapeHtml(c.label) + '</span>' +
+            '<button type="button" data-clear-filter="' + c.key + '" aria-label="Hapus filter">&times;</button>' +
+          '</span>'
+        )).join('');
+      }
+
+      function resetAllFilters() {
+        state.filters = {
+          dateFrom: '',
+          dateTo: '',
+          status: 'ALL',
+          type: 'ALL',
+          zona: 'ALL',
+          addwho: 'ALL',
+          search: '',
+          hideSuspect: false
+        };
+        document.getElementById('filterDateFrom').value = '';
+        document.getElementById('filterDateTo').value = '';
+        document.getElementById('filterStatus').value = 'ALL';
+        document.getElementById('filterType').value = 'ALL';
+        document.getElementById('filterZona').value = 'ALL';
+        document.getElementById('filterAddwho').value = 'ALL';
+        document.getElementById('filterSearch').value = '';
+        document.getElementById('filterHideSuspect').checked = false;
+        applyFiltersAndRender();
+      }
+
+      /* =====================================================================
+         9. HIT / MISS & KPI CALCULATIONS
+         ===================================================================== */
+      function computeMetrics() {
+        const rows = state.filteredRows;
+        const skus = state.skuAggregates;
+
+        const totalUniqueSku = skus.length;
+        const skuHitCount = skus.filter((s) => s.finalStatus === 'HIT').length;
+        const skuMissCount = totalUniqueSku - skuHitCount;
+        const pctHitSku = totalUniqueSku > 0 ? (skuHitCount / totalUniqueSku) * 100 : 0;
+        const pctMissSku = totalUniqueSku > 0 ? (skuMissCount / totalUniqueSku) * 100 : 0;
+
+        const totalRows = rows.length;
+        const rowHitCount = rows.filter((r) => r.effectiveType === 'HIT').length;
+        const rowMissCount = totalRows - rowHitCount;
+        const pctHitRow = totalRows > 0 ? (rowHitCount / totalRows) * 100 : 0;
+        const pctMissRow = totalRows > 0 ? (rowMissCount / totalRows) * 100 : 0;
+
+        const suspectRows = rows.filter((r) => r.isSuspect);
+        const suspectCount = suspectRows.length;
+        const nonSuspectRows = rows.filter((r) => !r.isSuspect);
+
+        let totalQtySysNonSuspect = 0;
+        let totalAbsSelisihNonSuspect = 0;
+        let totalNetSelisihNonSuspect = 0;
+        nonSuspectRows.forEach((r) => {
+          totalQtySysNonSuspect += r.qtySys;
+          totalAbsSelisihNonSuspect += r.absSelisih;
+          totalNetSelisihNonSuspect += r.qtySelisih;
+        });
+
+        let qtyAccuracy = 0;
+        if (nonSuspectRows.length > 0) {
+          if (totalQtySysNonSuspect > 0) {
+            qtyAccuracy = Math.max(0, (1 - totalAbsSelisihNonSuspect / totalQtySysNonSuspect) * 100);
+          } else {
+            qtyAccuracy = totalAbsSelisihNonSuspect === 0 ? 100 : 0;
+          }
+        }
+
+        const missNoReasonCount = rows.filter((r) => r.effectiveType === 'MISS' && !r.reason).length;
+        const uniqueLocCount = new Set(rows.map((r) => r.loc).filter((l) => l && l !== '-')).size;
+        const inconsistentCount = rows.filter((r) => r.isInconsistent).length;
+
+        return {
+          totalUniqueSku, skuHitCount, skuMissCount, pctHitSku, pctMissSku,
+          totalRows, rowHitCount, rowMissCount, pctHitRow, pctMissRow,
+          suspectCount, totalQtySysNonSuspect, totalAbsSelisihNonSuspect, totalNetSelisihNonSuspect,
+          qtyAccuracy, missNoReasonCount, uniqueLocCount, inconsistentCount
+        };
+      }
+
+      /* =====================================================================
+         10. RENDER OVERVIEW (KPIs + DUAL COMPARISON + 9 VISUALISASI)
+         ===================================================================== */
+      function renderKPIs(m) {
+        const isAboveTarget = m.pctHitSku >= CONFIG.TARGET_HIT_RATE;
+        const targetBadge = m.totalUniqueSku > 0
+          ? '<span class="target-status ' + (isAboveTarget ? 'above' : 'below') + '">' +
+              (isAboveTarget ? 'Di Atas Target' : 'Di Bawah Target') + '</span>'
+          : '';
+
+        const suspectNote = m.suspectCount > 0
+          ? ' (' + fmtInt(m.suspectCount) + ' baris suspect dikecualikan)'
+          : '';
+
+        const cards = [
+          {
+            focal: true,
+            label: '% HIT SKU (Utama)',
+            value: fmtPct(m.pctHitSku),
+            extraRight: targetBadge,
+            sub: 'MISS: ' + fmtPct(m.pctMissSku) + ' · ' + fmtInt(m.skuHitCount) + ' HIT / ' + fmtInt(m.skuMissCount) + ' MISS',
+            colorStyle: m.totalUniqueSku === 0 ? '' : (isAboveTarget ? 'color: var(--hit-color)' : 'color: var(--miss-color)'),
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>'
+          },
+          {
+            label: 'Total SKU Unik Dihitung',
+            value: fmtInt(m.totalUniqueSku),
+            sub: fmtInt(m.skuHitCount) + ' SKU HIT · ' + fmtInt(m.skuMissCount) + ' SKU MISS',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>'
+          },
+          {
+            label: 'Total Baris Hitung (CCKEY)',
+            value: fmtInt(m.totalRows),
+            sub: 'HIT ' + fmtInt(m.rowHitCount) + ' (' + fmtPct(m.pctHitRow) + ') · MISS ' + fmtInt(m.rowMissCount) + ' (' + fmtPct(m.pctMissRow) + ')',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>'
+          },
+          {
+            label: 'Akurasi Qty (%)',
+            value: fmtPct(m.qtyAccuracy),
+            sub: 'Basis QTY SYS ' + fmtNum(m.totalQtySysNonSuspect) + ' unit' + suspectNote,
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>'
+          },
+          {
+            label: 'Total Selisih Absolut',
+            value: fmtNum(m.totalAbsSelisihNonSuspect),
+            sub: 'Net Selisih: ' + fmtSignedNum(m.totalNetSelisihNonSuspect) + ' unit' + suspectNote,
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"></path><path d="M18 20V4"></path><path d="M6 20v-4"></path></svg>'
+          },
+          {
+            label: 'Jumlah Suspect Input',
+            value: fmtInt(m.suspectCount),
+            colorStyle: m.suspectCount > 0 ? 'color: var(--suspect-color)' : '',
+            sub: m.suspectCount > 0 ? fmtInt(m.suspectCount) + ' baris suspect dikecualikan dari selisih qty' : 'Tidak ada input mencurigakan',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>'
+          },
+          {
+            label: 'MISS Belum Ada Reason',
+            value: fmtInt(m.missNoReasonCount),
+            colorStyle: m.missNoReasonCount > 0 ? 'color: var(--miss-color)' : '',
+            sub: 'Dari total ' + fmtInt(m.rowMissCount) + ' baris MISS terfilter',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>'
+          },
+          {
+            label: 'Lokasi (LOC) Unik',
+            value: fmtInt(m.uniqueLocCount),
+            sub: 'Lokasi rak/bin yang telah dihitung',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>'
+          }
+        ];
+
+        document.getElementById('kpiGrid').innerHTML = cards.map((c) => (
+          '<article class="kpi-card ' + (c.focal ? 'kpi-focal' : '') + '">' +
+            '<div class="kpi-top">' +
+              '<span class="kpi-label">' + escapeHtml(c.label) + '</span>' +
+              '<span class="kpi-icon" aria-hidden="true">' + c.icon + '</span>' +
+            '</div>' +
+            '<div class="kpi-value-row">' +
+              '<span class="kpi-value" style="' + (c.colorStyle || '') + '">' + escapeHtml(c.value) + '</span>' +
+              (c.extraRight || '') +
+            '</div>' +
+            '<div class="kpi-sub">' + escapeHtml(c.sub) + '</div>' +
+          '</article>'
+        )).join('');
+
+        // Update Dual Comparison Strip
+        document.getElementById('compSkuNote').textContent = fmtInt(m.totalUniqueSku) + ' SKU unik';
+        document.getElementById('compSkuHitPct').textContent = fmtPct(m.pctHitSku);
+        document.getElementById('compSkuHitCnt').textContent = fmtInt(m.skuHitCount);
+        document.getElementById('compSkuMissPct').textContent = fmtPct(m.pctMissSku);
+        document.getElementById('compSkuMissCnt').textContent = fmtInt(m.skuMissCount);
+
+        document.getElementById('compRowNote').textContent = fmtInt(m.totalRows) + ' baris hitung';
+        document.getElementById('compRowHitPct').textContent = fmtPct(m.pctHitRow);
+        document.getElementById('compRowHitCnt').textContent = fmtInt(m.rowHitCount);
+        document.getElementById('compRowMissPct').textContent = fmtPct(m.pctMissRow);
+        document.getElementById('compRowMissCnt').textContent = fmtInt(m.rowMissCount);
+      }
+
+      /* =====================================================================
+         11. CHART.JS RENDERING & HEATMAP
+         ===================================================================== */
+      function getCssVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      }
+
+      function destroyAllCharts() {
+        Object.keys(state.charts).forEach((key) => {
+          if (state.charts[key]) {
+            state.charts[key].destroy();
+            delete state.charts[key];
+          }
+        });
+      }
+
+      function setChartEmpty(canvasId, emptyId, overlayId, isEmpty) {
+        const canvas = document.getElementById(canvasId);
+        const empty = document.getElementById(emptyId);
+        const overlay = overlayId ? document.getElementById(overlayId) : null;
+        if (canvas) canvas.classList.toggle('hidden', isEmpty);
+        if (empty) empty.classList.toggle('hidden', !isEmpty);
+        if (overlay) overlay.classList.toggle('hidden', isEmpty);
+      }
+
+      function renderCharts() {
+        if (typeof Chart === 'undefined') return;
+
+        const m = computeMetrics();
+        const rows = state.filteredRows;
+        const gridColor = getCssVar('--chart-grid');
+        const tickColor = getCssVar('--chart-tick');
+        const hitColor = '#16a34a';
+        const missColor = '#dc2626';
+        const accentColor = getCssVar('--accent') || '#c8102e';
+        const surfaceColor = getCssVar('--bg-surface');
+
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = tickColor;
+
+        // 1. Main Donut (Toggle SKU Unik / Baris Hitung)
+        const useSku = state.mainDonutBasis === 'sku';
+        const mainHit = useSku ? m.skuHitCount : m.rowHitCount;
+        const mainMiss = useSku ? m.skuMissCount : m.rowMissCount;
+        const mainTotal = mainHit + mainMiss;
+        const mainPctHit = useSku ? m.pctHitSku : m.pctHitRow;
+
+        document.getElementById('mainDonutSub').textContent = useSku ? 'Basis: % per SKU unik' : 'Basis: % per baris hitung';
+        document.getElementById('mainDonutCenterVal').textContent = fmtPct(mainPctHit);
+        document.getElementById('mainDonutCenterLbl').textContent = useSku ? 'HIT SKU' : 'HIT Baris';
+
+        setChartEmpty('chartMainDonut', 'emptyMainDonut', 'mainDonutOverlay', mainTotal === 0);
+        if (state.charts.mainDonut) state.charts.mainDonut.destroy();
+        if (mainTotal > 0) {
+          state.charts.mainDonut = new Chart(document.getElementById('chartMainDonut'), {
+            type: 'doughnut',
+            data: {
+              labels: ['HIT', 'MISS'],
+              datasets: [{
+                data: [mainHit, mainMiss],
+                backgroundColor: [hitColor, missColor],
+                borderColor: surfaceColor,
+                borderWidth: 2
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '68%',
+              plugins: {
+                legend: { position: 'bottom', labels: { usePointStyle: true, padding: 14 } },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => {
+                      const val = ctx.parsed || 0;
+                      const pct = mainTotal > 0 ? (val / mainTotal) * 100 : 0;
+                      return ctx.label + ': ' + fmtInt(val) + (useSku ? ' SKU' : ' baris') + ' (' + fmtPct(pct) + ')';
+                    }
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        // 2. Donut HIT vs MISS per Baris Hitung
+        setChartEmpty('chartRowDonut', 'emptyRowDonut', 'rowDonutOverlay', m.totalRows === 0);
+        document.getElementById('rowDonutCenterVal').textContent = fmtPct(m.pctHitRow);
+        if (state.charts.rowDonut) state.charts.rowDonut.destroy();
+        if (m.totalRows > 0) {
+          state.charts.rowDonut = new Chart(document.getElementById('chartRowDonut'), {
+            type: 'doughnut',
+            data: {
+              labels: ['HIT', 'MISS'],
+              datasets: [{
+                data: [m.rowHitCount, m.rowMissCount],
+                backgroundColor: [hitColor, missColor],
+                borderColor: surfaceColor,
+                borderWidth: 2
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '68%',
+              plugins: {
+                legend: { position: 'bottom', labels: { usePointStyle: true, padding: 14 } },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => {
+                      const val = ctx.parsed || 0;
+                      const pct = m.totalRows > 0 ? (val / m.totalRows) * 100 : 0;
+                      return ctx.label + ': ' + fmtInt(val) + ' baris (' + fmtPct(pct) + ')';
+                    }
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        // 3. Target Gauge (% HIT SKU vs CONFIG.TARGET_HIT_RATE)
+        const above = m.pctHitSku >= CONFIG.TARGET_HIT_RATE;
+        const gaugeColor = above ? hitColor : missColor;
+        const gaugeBadge = document.getElementById('gaugeBadge');
+        gaugeBadge.textContent = m.totalUniqueSku === 0 ? 'Belum ada data' : (above ? 'Di Atas Target' : 'Di Bawah Target');
+        gaugeBadge.className = 'target-status ' + (above ? 'above' : 'below');
+
+        const gaugePctEl = document.getElementById('gaugePctVal');
+        gaugePctEl.textContent = fmtPct(m.pctHitSku);
+        gaugePctEl.style.color = m.totalUniqueSku === 0 ? tickColor : gaugeColor;
+
+        const barFill = document.getElementById('gaugeBarFill');
+        barFill.style.width = Math.min(100, Math.max(0, m.pctHitSku)) + '%';
+        barFill.style.backgroundColor = gaugeColor;
+        document.getElementById('gaugeTargetMarker').style.left = Math.min(100, Math.max(0, CONFIG.TARGET_HIT_RATE)) + '%';
+
+        const delta = m.pctHitSku - CONFIG.TARGET_HIT_RATE;
+        document.getElementById('gaugeMetaText').textContent =
+          m.totalUniqueSku === 0
+            ? 'Belum ada data terfilter'
+            : 'Selisih terhadap target (' + fmtPct(CONFIG.TARGET_HIT_RATE) + '): ' + (delta >= 0 ? '+' : '') + fmtPct(delta);
+
+        if (state.charts.targetGauge) state.charts.targetGauge.destroy();
+        state.charts.targetGauge = new Chart(document.getElementById('chartTargetGauge'), {
+          type: 'doughnut',
+          data: {
+            labels: ['% HIT SKU', 'Sisa'],
+            datasets: [{
+              data: [Math.min(100, m.pctHitSku), Math.max(0, 100 - m.pctHitSku)],
+              backgroundColor: [m.totalUniqueSku > 0 ? gaugeColor : gridColor, gridColor],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            rotation: -90,
+            circumference: 180,
+            cutout: '76%',
+            plugins: {
+              legend: { display: false },
+              tooltip: { enabled: false }
+            }
+          }
+        });
+
+        // 4. Tren Harian (Jumlah Hitung & % HIT per Tanggal Hitung)
+        const dailyMap = new Map();
+        rows.forEach((r) => {
+          if (!r.tanggalKey) return;
+          if (!dailyMap.has(r.tanggalKey)) {
+            dailyMap.set(r.tanggalKey, { key: r.tanggalKey, label: r.tanggalDisplay, total: 0, hit: 0 });
+          }
+          const d = dailyMap.get(r.tanggalKey);
+          d.total += 1;
+          if (r.effectiveType === 'HIT') d.hit += 1;
+        });
+        const dailyList = Array.from(dailyMap.values()).sort((a, b) => a.key.localeCompare(b.key));
+        setChartEmpty('chartDailyTrend', 'emptyDailyTrend', null, dailyList.length === 0);
+        if (state.charts.dailyTrend) state.charts.dailyTrend.destroy();
+        if (dailyList.length > 0) {
+          state.charts.dailyTrend = new Chart(document.getElementById('chartDailyTrend'), {
+            type: 'bar',
+            data: {
+              labels: dailyList.map((d) => d.label),
+              datasets: [
+                {
+                  type: 'bar',
+                  label: 'Jumlah Baris Hitung',
+                  data: dailyList.map((d) => d.total),
+                  backgroundColor: 'rgba(100, 116, 139, 0.35)',
+                  borderColor: 'rgba(100, 116, 139, 0.7)',
+                  borderWidth: 1,
+                  borderRadius: 4,
+                  yAxisID: 'y'
+                },
+                {
+                  type: 'line',
+                  label: '% HIT Harian',
+                  data: dailyList.map((d) => (d.total > 0 ? (d.hit / d.total) * 100 : 0)),
+                  borderColor: accentColor,
+                  backgroundColor: accentColor,
+                  tension: 0.25,
+                  pointRadius: 4,
+                  yAxisID: 'y1'
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              scales: {
+                x: { grid: { display: false } },
+                y: {
+                  type: 'linear',
+                  position: 'left',
+                  beginAtZero: true,
+                  grid: { color: gridColor },
+                  title: { display: true, text: 'Jumlah Hitung' },
+                  ticks: { callback: (v) => fmtInt(v) }
+                },
+                y1: {
+                  type: 'linear',
+                  position: 'right',
+                  min: 0,
+                  max: 100,
+                  grid: { drawOnChartArea: false },
+                  title: { display: true, text: '% HIT' },
+                  ticks: { callback: (v) => fmtInt(v) + '%' }
+                }
+              },
+              plugins: {
+                legend: { position: 'bottom' },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => {
+                      if (ctx.datasetIndex === 1) return ctx.dataset.label + ': ' + fmtPct(ctx.parsed.y);
+                      return ctx.dataset.label + ': ' + fmtInt(ctx.parsed.y);
+                    }
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        // 5. Bar Bertumpuk HIT / MISS per Zona/Aisle
+        const zonaMap = new Map();
+        rows.forEach((r) => {
+          const z = r.zona || 'Tidak Diketahui';
+          if (!zonaMap.has(z)) zonaMap.set(z, { zona: z, hit: 0, miss: 0 });
+          const item = zonaMap.get(z);
+          if (r.effectiveType === 'HIT') item.hit += 1;
+          else item.miss += 1;
+        });
+        const zonaList = Array.from(zonaMap.values()).sort((a, b) => a.zona.localeCompare(b.zona, 'id-ID', { numeric: true }));
+        setChartEmpty('chartZonaStacked', 'emptyZonaStacked', null, zonaList.length === 0);
+        if (state.charts.zonaStacked) state.charts.zonaStacked.destroy();
+        if (zonaList.length > 0) {
+          state.charts.zonaStacked = new Chart(document.getElementById('chartZonaStacked'), {
+            type: 'bar',
+            data: {
+              labels: zonaList.map((z) => 'Zona ' + z.zona),
+              datasets: [
+                { label: 'HIT', data: zonaList.map((z) => z.hit), backgroundColor: hitColor, borderRadius: 3 },
+                { label: 'MISS', data: zonaList.map((z) => z.miss), backgroundColor: missColor, borderRadius: 3 }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                x: { stacked: true, grid: { display: false } },
+                y: { stacked: true, beginAtZero: true, grid: { color: gridColor }, ticks: { callback: (v) => fmtInt(v) } }
+              },
+              plugins: {
+                legend: { position: 'bottom' },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => ctx.dataset.label + ': ' + fmtInt(ctx.parsed.y) + ' baris'
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        // 6. Horizontal Bar Performa ADDWHO
+        const whoMap = new Map();
+        rows.forEach((r) => {
+          const w = r.addwho || '-';
+          if (!whoMap.has(w)) whoMap.set(w, { user: w, total: 0, hit: 0, miss: 0 });
+          const item = whoMap.get(w);
+          item.total += 1;
+          if (r.effectiveType === 'HIT') item.hit += 1;
+          else item.miss += 1;
+        });
+        const whoList = Array.from(whoMap.values()).sort((a, b) => b.total - a.total).slice(0, 15);
+        setChartEmpty('chartAddwhoPerf', 'emptyAddwhoPerf', null, whoList.length === 0);
+        if (state.charts.addwhoPerf) state.charts.addwhoPerf.destroy();
+        if (whoList.length > 0) {
+          state.charts.addwhoPerf = new Chart(document.getElementById('chartAddwhoPerf'), {
+            type: 'bar',
+            data: {
+              labels: whoList.map((w) => w.user),
+              datasets: [
+                { label: 'HIT', data: whoList.map((w) => w.hit), backgroundColor: hitColor, borderRadius: 3 },
+                { label: 'MISS', data: whoList.map((w) => w.miss), backgroundColor: missColor, borderRadius: 3 }
+              ]
+            },
+            options: {
+              indexAxis: 'y',
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                x: { stacked: true, beginAtZero: true, grid: { color: gridColor }, ticks: { callback: (v) => fmtInt(v) } },
+                y: { stacked: true, grid: { display: false } }
+              },
+              plugins: {
+                legend: { position: 'bottom' },
+                tooltip: {
+                  callbacks: {
+                    afterBody: (items) => {
+                      if (!items.length) return '';
+                      const idx = items[0].dataIndex;
+                      const w = whoList[idx];
+                      const pct = w.total > 0 ? (w.hit / w.total) * 100 : 0;
+                      return 'Total Hitung: ' + fmtInt(w.total) + ' | % HIT: ' + fmtPct(pct);
+                    },
+                    label: (ctx) => ctx.dataset.label + ': ' + fmtInt(ctx.parsed.x) + ' baris'
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        // 7. Horizontal Bar Top 10 SKU Selisih Absolut Terbesar (non-suspect)
+        const topSkus = state.skuAggregates
+          .filter((s) => s.totalAbsSelisih > 0)
+          .sort((a, b) => b.totalAbsSelisih - a.totalAbsSelisih)
+          .slice(0, 10);
+        setChartEmpty('chartTopSkuVariance', 'emptyTopSkuVariance', null, topSkus.length === 0);
+        if (state.charts.topSkuVariance) state.charts.topSkuVariance.destroy();
+        if (topSkus.length > 0) {
+          state.charts.topSkuVariance = new Chart(document.getElementById('chartTopSkuVariance'), {
+            type: 'bar',
+            data: {
+              labels: topSkus.map((s) => s.sku),
+              datasets: [{
+                label: 'Selisih Absolut (unit)',
+                data: topSkus.map((s) => s.totalAbsSelisih),
+                backgroundColor: accentColor,
+                borderRadius: 4
+              }]
+            },
+            options: {
+              indexAxis: 'y',
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                x: { beginAtZero: true, grid: { color: gridColor }, ticks: { callback: (v) => fmtNum(v) } },
+                y: { grid: { display: false } }
+              },
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    title: (items) => {
+                      const s = topSkus[items[0].dataIndex];
+                      return s.sku + ' — ' + s.descr;
+                    },
+                    label: (ctx) => 'Selisih Absolut: ' + fmtNum(ctx.parsed.x) + ' unit'
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        // 8. Distribusi Selisih (0, 1-2, 3-10, 11-100, >100) di luar suspect
+        const nonSuspectRows = rows.filter((r) => !r.isSuspect);
+        const buckets = [
+          { label: '0', count: 0 },
+          { label: '1-2', count: 0 },
+          { label: '3-10', count: 0 },
+          { label: '11-100', count: 0 },
+          { label: '>100', count: 0 }
+        ];
+        nonSuspectRows.forEach((r) => {
+          const v = r.absSelisih;
+          if (v === 0) buckets[0].count++;
+          else if (v <= 2) buckets[1].count++;
+          else if (v <= 10) buckets[2].count++;
+          else if (v <= 100) buckets[3].count++;
+          else buckets[4].count++;
+        });
+        setChartEmpty('chartVarianceDist', 'emptyVarianceDist', null, nonSuspectRows.length === 0);
+        if (state.charts.varianceDist) state.charts.varianceDist.destroy();
+        if (nonSuspectRows.length > 0) {
+          state.charts.varianceDist = new Chart(document.getElementById('chartVarianceDist'), {
+            type: 'bar',
+            data: {
+              labels: buckets.map((b) => b.label + ' unit'),
+              datasets: [{
+                label: 'Jumlah Baris',
+                data: buckets.map((b) => b.count),
+                backgroundColor: [hitColor, '#3b82f6', '#f59e0b', '#f97316', missColor],
+                borderRadius: 4
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                x: { grid: { display: false } },
+                y: { beginAtZero: true, grid: { color: gridColor }, ticks: { callback: (v) => fmtInt(v) } }
+              },
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => fmtInt(ctx.parsed.y) + ' baris'
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        // 9. Heatmap Zona x Level (% MISS)
+        renderHeatmap(rows);
+      }
+
+      function renderHeatmap(rows) {
+        const container = document.getElementById('heatmapContainer');
+        if (rows.length === 0) {
+          container.innerHTML = '<div style="padding:48px 16px;text-align:center;color:var(--text-muted);font-size:13px;">Belum ada data</div>';
+          return;
+        }
+
+        const cellMap = new Map();
+        const zonaSet = new Set();
+        const levelSet = new Set();
+
+        rows.forEach((r) => {
+          const z = r.zona || '-';
+          const l = r.level || '-';
+          zonaSet.add(z);
+          levelSet.add(l);
+          const k = z + '||' + l;
+          if (!cellMap.has(k)) cellMap.set(k, { total: 0, miss: 0 });
+          const c = cellMap.get(k);
+          c.total += 1;
+          if (r.effectiveType === 'MISS') c.miss += 1;
+        });
+
+        const zonas = Array.from(zonaSet).sort((a, b) => a.localeCompare(b, 'id-ID', { numeric: true }));
+        const levels = Array.from(levelSet).sort((a, b) => a.localeCompare(b, 'id-ID', { numeric: true }));
+
+        let html = '<table class="heatmap-table"><thead><tr><th class="row-head">Zona \\ Level</th>';
+        levels.forEach((l) => {
+          html += '<th>Lvl ' + escapeHtml(l) + '</th>';
+        });
+        html += '</tr></thead><tbody>';
+
+        zonas.forEach((z) => {
+          html += '<tr><th class="row-head">Zona ' + escapeHtml(z) + '</th>';
+          levels.forEach((l) => {
+            const c = cellMap.get(z + '||' + l);
+            if (!c) {
+              html += '<td class="heatmap-cell" style="background:var(--bg-surface-alt);color:var(--text-muted);">-</td>';
+            } else {
+              const pctMiss = (c.miss / c.total) * 100;
+              let bg, color;
+              if (pctMiss === 0) {
+                bg = 'var(--hit-bg)';
+                color = 'var(--hit-color)';
+              } else if (pctMiss <= 15) {
+                bg = 'var(--disc-bg)';
+                color = 'var(--disc-color)';
+              } else {
+                const alpha = Math.min(0.45, 0.14 + (pctMiss / 100) * 0.35);
+                bg = 'rgba(220, 38, 38, ' + alpha.toFixed(2) + ')';
+                color = 'var(--text-primary)';
+              }
+              html += '<td class="heatmap-cell" style="background:' + bg + ';color:' + color + ';" title="Zona ' + escapeHtml(z) + ' Level ' + escapeHtml(l) + ': ' + fmtInt(c.miss) + ' MISS dari ' + fmtInt(c.total) + ' baris">' +
+                '<span class="hm-pct">' + fmtPct(pctMiss) + '</span>' +
+                '<span class="hm-cnt">' + fmtInt(c.miss) + '/' + fmtInt(c.total) + '</span>' +
+              '</td>';
+            }
+          });
+          html += '</tr>';
+        });
+        html += '</tbody></table>';
+        container.innerHTML = html;
+      }
+
+      /* =====================================================================
+         12. TABEL, SORTING, PAGINATION & EXPORT CSV
+         ===================================================================== */
+      function sortArray(arr, key, dir) {
+        const mult = dir === 'asc' ? 1 : -1;
+        return arr.slice().sort((a, b) => {
+          const va = a[key];
+          const vb = b[key];
+          if (typeof va === 'number' && typeof vb === 'number') {
+            return (va - vb) * mult;
+          }
+          return String(va ?? '').localeCompare(String(vb ?? ''), 'id-ID', { numeric: true }) * mult;
+        });
+      }
+
+      function renderPagination(containerId, totalItems, page, pageSize, onPageChange, onSizeChange) {
+        const el = document.getElementById(containerId);
+        const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+        const safePage = Math.min(Math.max(1, page), totalPages);
+        const start = totalItems === 0 ? 0 : (safePage - 1) * pageSize + 1;
+        const end = Math.min(totalItems, safePage * pageSize);
+
+        el.innerHTML =
+          '<div class="tabular-nums">Menampilkan <strong>' + fmtInt(start) + '&ndash;' + fmtInt(end) + '</strong> dari <strong>' + fmtInt(totalItems) + '</strong> data</div>' +
+          '<div class="pagination-controls">' +
+            '<label style="font-size:12px;">Baris:' +
+              '<select class="page-size-select" style="margin-left:6px;">' +
+                [10, 25, 50, 100].map((sz) => '<option value="' + sz + '"' + (sz === pageSize ? ' selected' : '') + '>' + sz + '</option>').join('') +
+              '</select>' +
+            '</label>' +
+            '<button type="button" class="btn-ghost" data-pg="prev"' + (safePage <= 1 ? ' disabled' : '') + '>Prev</button>' +
+            '<span class="tabular-nums">Hal ' + fmtInt(safePage) + ' / ' + fmtInt(totalPages) + '</span>' +
+            '<button type="button" class="btn-ghost" data-pg="next"' + (safePage >= totalPages ? ' disabled' : '') + '>Next</button>' +
+          '</div>';
+
+        el.querySelector('.page-size-select').addEventListener('change', (e) => {
+          onSizeChange(parseInt(e.target.value, 10));
+        });
+        el.querySelector('[data-pg="prev"]').addEventListener('click', () => onPageChange(safePage - 1));
+        el.querySelector('[data-pg="next"]').addEventListener('click', () => onPageChange(safePage + 1));
+      }
+
+      function updateSortHeaderIndicators(tableId, sortKey, sortDir) {
+        const ths = document.querySelectorAll('#' + tableId + ' thead th[data-sort]');
+        ths.forEach((th) => {
+          const base = th.dataset.baseLabel || th.textContent.replace(/ [▲▼]$/, '');
+          th.dataset.baseLabel = base;
+          if (th.dataset.sort === sortKey) {
+            th.textContent = base + (sortDir === 'asc' ? ' ▲' : ' ▼');
+          } else {
+            th.textContent = base;
+          }
+        });
+      }
+
+      // View 2: Hit vs Miss SKU Table
+      function getSkuTableRows() {
+        const cfg = state.tables.sku;
+        const q = cfg.search.trim().toLowerCase();
+        const filtered = q
+          ? state.skuAggregates.filter((s) => (s.sku + ' ' + s.descr).toLowerCase().includes(q))
+          : state.skuAggregates;
+        return sortArray(filtered, cfg.sortKey, cfg.sortDir);
+      }
+
+      function renderSkuTable() {
+        const cfg = state.tables.sku;
+        const sorted = getSkuTableRows();
+        const totalPages = Math.max(1, Math.ceil(sorted.length / cfg.pageSize));
+        if (cfg.page > totalPages) cfg.page = totalPages;
+        const slice = sorted.slice((cfg.page - 1) * cfg.pageSize, cfg.page * cfg.pageSize);
+
+        updateSortHeaderIndicators('skuTable', cfg.sortKey, cfg.sortDir);
+
+        const tbody = document.getElementById('skuTableBody');
+        if (slice.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text-muted);">Belum ada data SKU sesuai filter</td></tr>';
+        } else {
+          tbody.innerHTML = slice.map((item) => (
+            '<tr data-open-sku="' + escapeHtml(item.sku) + '">' +
+              '<td class="mono">' + escapeHtml(item.sku) + '</td>' +
+              '<td class="cell-truncate" title="' + escapeHtml(item.descr) + '">' + escapeHtml(item.descr) + '</td>' +
+              '<td class="num">' + fmtInt(item.totalCount) + '</td>' +
+              '<td class="num" style="color:var(--hit-color);font-weight:600;">' + fmtInt(item.hitCount) + '</td>' +
+              '<td class="num" style="color:var(--miss-color);font-weight:600;">' + fmtInt(item.missCount) + '</td>' +
+              '<td><span class="badge ' + (item.finalStatus === 'HIT' ? 'badge-hit' : 'badge-miss') + '">' + item.finalStatus + '</span></td>' +
+              '<td class="num">' + fmtNum(item.totalAbsSelisih) + '</td>' +
+              '<td class="num">' + fmtSignedNum(item.totalNetSelisih) + '</td>' +
+            '</tr>'
+          )).join('');
+        }
+
+        renderPagination(
+          'skuPagination',
+          sorted.length,
+          cfg.page,
+          cfg.pageSize,
+          (p) => { cfg.page = p; renderSkuTable(); },
+          (sz) => { cfg.pageSize = sz; cfg.page = 1; renderSkuTable(); }
+        );
+      }
+
+      // View 3: Detail Cycle Count Table
+      function renderDetailTable() {
+        const cfg = state.tables.detail;
+        const sorted = sortArray(state.filteredRows, cfg.sortKey, cfg.sortDir);
+        const totalPages = Math.max(1, Math.ceil(sorted.length / cfg.pageSize));
+        if (cfg.page > totalPages) cfg.page = totalPages;
+        const slice = sorted.slice((cfg.page - 1) * cfg.pageSize, cfg.page * cfg.pageSize);
+
+        updateSortHeaderIndicators('detailTable', cfg.sortKey, cfg.sortDir);
+
+        const tbody = document.getElementById('detailTableBody');
+        if (slice.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="20" style="text-align:center;padding:32px;color:var(--text-muted);">Belum ada data baris sesuai filter</td></tr>';
+        } else {
+          tbody.innerHTML = slice.map((r) => {
+            const statusClass = r.status === 'POSTED' ? 'badge-posted' : (r.status === 'DISCREPANCY' ? 'badge-disc' : 'badge-neutral');
+            const typeClass = r.effectiveType === 'HIT' ? 'badge-hit' : 'badge-miss';
+            const qualityBadges = [];
+            if (r.isSuspect) qualityBadges.push('<span class="badge badge-suspect">Suspect</span>');
+            if (r.isInconsistent) qualityBadges.push('<span class="badge badge-disc">Inkonsisten</span>');
+            if (!qualityBadges.length) qualityBadges.push('<span style="color:var(--text-muted);font-size:12px;">Normal</span>');
+
+            return '<tr data-open-row="' + r.rowIndex + '">' +
+              '<td>' + escapeHtml(r.area) + '</td>' +
+              '<td>' + escapeHtml(r.whseid) + '</td>' +
+              '<td class="mono">' + escapeHtml(r.cckey) + '</td>' +
+              '<td class="mono">' + escapeHtml(r.loc) + '</td>' +
+              '<td>' + escapeHtml(r.zona) + '</td>' +
+              '<td>' + escapeHtml(r.id || '-') + '</td>' +
+              '<td class="mono">' + escapeHtml(r.sku) + '</td>' +
+              '<td class="cell-truncate" title="' + escapeHtml(r.descr) + '">' + escapeHtml(r.descr) + '</td>' +
+              '<td class="num">' + fmtNum(r.qtySys) + '</td>' +
+              '<td class="num">' + fmtNum(r.qtyFisik) + '</td>' +
+              '<td class="num">' + fmtSignedNum(r.qtySelisih) + '</td>' +
+              '<td class="num">' + fmtNum(r.absSelisih) + '</td>' +
+              '<td><span class="badge ' + statusClass + '">' + escapeHtml(r.status || '-') + '</span></td>' +
+              '<td><span class="badge ' + typeClass + '">' + escapeHtml(r.effectiveType) + '</span></td>' +
+              '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.adddateDisplay) + '</td>' +
+              '<td class="mono">' + escapeHtml(r.addwho) + '</td>' +
+              '<td>' + escapeHtml(r.cycleWms || '-') + '</td>' +
+              '<td class="cell-truncate" title="' + escapeHtml(r.reason) + '">' + escapeHtml(r.reason || '-') + '</td>' +
+              '<td class="cell-truncate" title="' + escapeHtml(r.notes) + '">' + escapeHtml(r.notes || '-') + '</td>' +
+              '<td style="white-space:nowrap;">' + qualityBadges.join(' ') + '</td>' +
+            '</tr>';
+          }).join('');
+        }
+
+        // Footer Totals (di luar suspect untuk selisih & akurasi, plus catatan)
+        let sumSys = 0, sumFisik = 0, sumSelisih = 0, sumAbs = 0;
+        sorted.forEach((r) => {
+          if (!r.isSuspect) {
+            sumSys += r.qtySys;
+            sumFisik += r.qtyFisik;
+            sumSelisih += r.qtySelisih;
+            sumAbs += r.absSelisih;
+          }
+        });
+        const suspectInList = sorted.filter((r) => r.isSuspect).length;
+
+        document.getElementById('detailTableFoot').innerHTML =
+          '<tr>' +
+            '<td colspan="8">Total Terfilter (' + fmtInt(sorted.length) + ' baris' + (suspectInList > 0 ? ', ' + fmtInt(suspectInList) + ' suspect dikecualikan dari total qty' : '') + ')</td>' +
+            '<td class="num">' + fmtNum(sumSys) + '</td>' +
+            '<td class="num">' + fmtNum(sumFisik) + '</td>' +
+            '<td class="num">' + fmtSignedNum(sumSelisih) + '</td>' +
+            '<td class="num">' + fmtNum(sumAbs) + '</td>' +
+            '<td colspan="8"></td>' +
+          '</tr>';
+
+        renderPagination(
+          'detailPagination',
+          sorted.length,
+          cfg.page,
+          cfg.pageSize,
+          (p) => { cfg.page = p; renderDetailTable(); },
+          (sz) => { cfg.pageSize = sz; cfg.page = 1; renderDetailTable(); }
+        );
+      }
+
+      // View 4: Tindak Lanjut MISS
+      function getFollowupRows() {
+        const cfg = state.tables.followup;
+        let list = state.filteredRows.filter((r) => r.effectiveType === 'MISS');
+        if (cfg.reasonFilter === 'EMPTY') list = list.filter((r) => !r.reason);
+        else if (cfg.reasonFilter === 'FILLED') list = list.filter((r) => !!r.reason);
+        return sortArray(list, cfg.sortKey, cfg.sortDir);
+      }
+
+      function renderFollowupTable() {
+        const cfg = state.tables.followup;
+        const sorted = getFollowupRows();
+        const totalPages = Math.max(1, Math.ceil(sorted.length / cfg.pageSize));
+        if (cfg.page > totalPages) cfg.page = totalPages;
+        const slice = sorted.slice((cfg.page - 1) * cfg.pageSize, cfg.page * cfg.pageSize);
+
+        updateSortHeaderIndicators('followupTable', cfg.sortKey, cfg.sortDir);
+
+        const tbody = document.getElementById('followupTableBody');
+        if (slice.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="13" style="text-align:center;padding:32px;color:var(--text-muted);">Tidak ada baris MISS pada filter ini</td></tr>';
+        } else {
+          tbody.innerHTML = slice.map((r) => {
+            const hasReason = !!r.reason;
+            return '<tr data-open-row="' + r.rowIndex + '">' +
+              '<td class="mono">' + escapeHtml(r.cckey) + '</td>' +
+              '<td class="mono">' + escapeHtml(r.loc) + '</td>' +
+              '<td class="mono">' + escapeHtml(r.sku) + '</td>' +
+              '<td class="cell-truncate" title="' + escapeHtml(r.descr) + '">' + escapeHtml(r.descr) + '</td>' +
+              '<td class="num">' + fmtNum(r.qtySys) + '</td>' +
+              '<td class="num">' + fmtNum(r.qtyFisik) + '</td>' +
+              '<td class="num">' + fmtSignedNum(r.qtySelisih) + '</td>' +
+              '<td class="num" style="font-weight:700;">' + fmtNum(r.absSelisih) + '</td>' +
+              '<td class="mono">' + escapeHtml(r.addwho) + '</td>' +
+              '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.adddateDisplay) + '</td>' +
+              '<td class="cell-truncate" title="' + escapeHtml(r.reason) + '">' + escapeHtml(r.reason || '-') + '</td>' +
+              '<td class="cell-truncate" title="' + escapeHtml(r.notes) + '">' + escapeHtml(r.notes || '-') + '</td>' +
+              '<td><span class="badge ' + (hasReason ? 'badge-hit' : 'badge-miss') + '">' + escapeHtml(r.followupStatus) + '</span></td>' +
+            '</tr>';
+          }).join('');
+        }
+
+        renderPagination(
+          'followupPagination',
+          sorted.length,
+          cfg.page,
+          cfg.pageSize,
+          (p) => { cfg.page = p; renderFollowupTable(); },
+          (sz) => { cfg.pageSize = sz; cfg.page = 1; renderFollowupTable(); }
+        );
+      }
+
+      // View 5: Suspect Input & Data Quality
+      function renderQualityTables() {
+        const suspectCfg = state.tables.suspect;
+        const suspectSorted = sortArray(state.filteredRows.filter((r) => r.isSuspect), suspectCfg.sortKey, suspectCfg.sortDir);
+        updateSortHeaderIndicators('suspectTable', suspectCfg.sortKey, suspectCfg.sortDir);
+
+        const suspectBody = document.getElementById('suspectTableBody');
+        if (suspectSorted.length === 0) {
+          suspectBody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:28px;color:var(--text-muted);">Tidak ada Suspect Input terdeteksi pada data terfilter</td></tr>';
+        } else {
+          suspectBody.innerHTML = suspectSorted.map((r) => (
+            '<tr data-open-row="' + r.rowIndex + '">' +
+              '<td class="mono">' + escapeHtml(r.cckey) + '</td>' +
+              '<td class="mono">' + escapeHtml(r.loc) + '</td>' +
+              '<td class="mono">' + escapeHtml(r.sku) + '</td>' +
+              '<td class="cell-truncate" title="' + escapeHtml(r.descr) + '">' + escapeHtml(r.descr) + '</td>' +
+              '<td class="num">' + fmtNum(r.qtySys) + '</td>' +
+              '<td class="num" style="color:var(--suspect-color);font-weight:700;">' + fmtNum(r.qtyFisik) + '</td>' +
+              '<td class="num">' + fmtSignedNum(r.qtySelisih) + '</td>' +
+              '<td class="mono">' + escapeHtml(r.addwho) + '</td>' +
+              '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.adddateDisplay) + '</td>' +
+              '<td><span class="badge badge-suspect">' + escapeHtml(r.suspectReasonText) + '</span></td>' +
+            '</tr>'
+          )).join('');
+        }
+
+        const incCfg = state.tables.inconsistent;
+        const incSorted = sortArray(state.filteredRows.filter((r) => r.isInconsistent), incCfg.sortKey, incCfg.sortDir);
+        updateSortHeaderIndicators('inconsistentTable', incCfg.sortKey, incCfg.sortDir);
+
+        const incBody = document.getElementById('inconsistentTableBody');
+        if (incSorted.length === 0) {
+          incBody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:28px;color:var(--text-muted);">Tidak ada baris inkonsisten pada data terfilter</td></tr>';
+        } else {
+          incBody.innerHTML = incSorted.map((r) => (
+            '<tr data-open-row="' + r.rowIndex + '">' +
+              '<td class="mono">' + escapeHtml(r.cckey) + '</td>' +
+              '<td class="mono">' + escapeHtml(r.loc) + '</td>' +
+              '<td class="mono">' + escapeHtml(r.sku) + '</td>' +
+              '<td class="cell-truncate" title="' + escapeHtml(r.descr) + '">' + escapeHtml(r.descr) + '</td>' +
+              '<td class="num">' + fmtNum(r.qtySys) + '</td>' +
+              '<td class="num">' + fmtNum(r.qtyFisik) + '</td>' +
+              '<td class="num">' + fmtSignedNum(r.qtySelisih) + '</td>' +
+              '<td>' + escapeHtml(r.status || '-') + '</td>' +
+              '<td>' + escapeHtml(r.type || '-') + '</td>' +
+              '<td><span class="badge badge-disc">' + escapeHtml(r.inconsistencyText) + '</span></td>' +
+            '</tr>'
+          )).join('');
+        }
+      }
+
+      function exportCsv(filename, headers, rowsMatrix) {
+        const escapeCsvCell = (val) => {
+          const str = String(val ?? '');
+          if (/[",\r\n]/.test(str)) {
+            return '"' + str.replace(/"/g, '""') + '"';
+          }
+          return str;
+        };
+        const lines = [headers.map(escapeCsvCell).join(',')];
+        rowsMatrix.forEach((r) => lines.push(r.map(escapeCsvCell).join(',')));
+        const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      /* =====================================================================
+         13. DETAIL DRAWER (KLIK BARIS -> RINGKASAN & RIWAYAT SKU)
+         ===================================================================== */
+      function openDetailDrawerForRow(row) {
+        if (!row) return;
+        const skuKey = row.sku || row.cckey;
+        const history = state.rawRows
+          .filter((r) => (row.sku ? r.sku === row.sku : r.cckey === row.cckey))
+          .sort((a, b) => b.adddateMs - a.adddateMs);
+
+        renderDrawerContent(skuKey, row.descr, row, history);
+      }
+
+      function openDetailDrawerForSku(skuCode) {
+        const history = state.rawRows
+          .filter((r) => r.sku === skuCode || r.cckey === skuCode)
+          .sort((a, b) => b.adddateMs - a.adddateMs);
+        const latest = history[0] || null;
+        renderDrawerContent(skuCode, latest ? latest.descr : '-', latest, history);
+      }
+
+      function renderDrawerContent(skuCode, descr, selectedRow, history) {
+        document.getElementById('drawerTitle').textContent = 'SKU: ' + skuCode;
+        document.getElementById('drawerSubtitle').textContent = descr || '-';
+
+        let html = '';
+
+        if (selectedRow) {
+          if (selectedRow.isSuspect) {
+            html += '<div class="alert-box suspect"><strong>Suspect Input:</strong> ' + escapeHtml(selectedRow.suspectReasonText) + '</div>';
+          }
+          if (selectedRow.isInconsistent) {
+            html += '<div class="alert-box inconsistent"><strong>Data Inkonsisten:</strong> ' + escapeHtml(selectedRow.inconsistencyText) + '</div>';
+          }
+
+          html += '<div>' +
+            '<h4 style="margin:0 0 10px;font-size:13.5px;">Ringkasan Baris Terpilih</h4>' +
+            '<div class="detail-kv-grid">' +
+              kvItem('CCKEY', selectedRow.cckey || '-', true) +
+              kvItem('LOC (Zona / Bay / Lvl)', selectedRow.loc + ' (' + selectedRow.zona + ' / ' + selectedRow.bay + ' / ' + selectedRow.level + ')', true) +
+              kvItem('AREA / WHSEID', selectedRow.area + ' / ' + selectedRow.whseid) +
+              kvItem('STATUS / TYPE', (selectedRow.status || '-') + ' / ' + selectedRow.effectiveType) +
+              kvItem('QTY SYS', fmtNum(selectedRow.qtySys), true) +
+              kvItem('QTY FISIK', fmtNum(selectedRow.qtyFisik), true) +
+              kvItem('QTY SELISIH', fmtSignedNum(selectedRow.qtySelisih), true) +
+              kvItem('Selisih Absolut', fmtNum(selectedRow.absSelisih), true) +
+              kvItem('ADDDATE', selectedRow.adddateDisplay, true) +
+              kvItem('ADDWHO', selectedRow.addwho, true) +
+              kvItem('CYCLE WMS', selectedRow.cycleWms || '-') +
+              kvItem('ID', selectedRow.id || '-') +
+              kvItem('REASON', selectedRow.reason || '-') +
+              kvItem('NOTES', selectedRow.notes || '-') +
+            '</div>' +
+          '</div>';
+        }
+
+        html += '<div>' +
+          '<h4 style="margin:0 0 10px;font-size:13.5px;">Riwayat Hitung SKU yang Sama (' + fmtInt(history.length) + ' baris)</h4>' +
+          '<div style="border:1px solid var(--border-hairline);border-radius:8px;overflow:auto;">' +
+            '<table class="data-table">' +
+              '<thead><tr>' +
+                '<th>ADDDATE</th><th>CCKEY</th><th>LOC</th><th class="num">SYS</th><th class="num">FISIK</th><th class="num">SELISIH</th><th>TYPE</th><th>ADDWHO</th>' +
+              '</tr></thead><tbody>' +
+              history.map((h) => (
+                '<tr>' +
+                  '<td class="mono" style="white-space:nowrap;">' + escapeHtml(h.adddateDisplay) + '</td>' +
+                  '<td class="mono">' + escapeHtml(h.cckey) + '</td>' +
+                  '<td class="mono">' + escapeHtml(h.loc) + '</td>' +
+                  '<td class="num">' + fmtNum(h.qtySys) + '</td>' +
+                  '<td class="num">' + fmtNum(h.qtyFisik) + '</td>' +
+                  '<td class="num">' + fmtSignedNum(h.qtySelisih) + '</td>' +
+                  '<td><span class="badge ' + (h.effectiveType === 'HIT' ? 'badge-hit' : 'badge-miss') + '">' + h.effectiveType + '</span></td>' +
+                  '<td class="mono">' + escapeHtml(h.addwho) + '</td>' +
+                '</tr>'
+              )).join('') +
+            '</tbody></table>' +
+          '</div>' +
+        '</div>';
+
+        document.getElementById('drawerBody').innerHTML = html;
+        document.getElementById('detailDrawer').classList.remove('hidden');
+      }
+
+      function kvItem(label, val, isMono) {
+        return '<div class="detail-kv-item">' +
+          '<span class="detail-kv-label">' + escapeHtml(label) + '</span>' +
+          '<span class="detail-kv-val' + (isMono ? ' mono' : '') + '">' + escapeHtml(val) + '</span>' +
+        '</div>';
+      }
+
+      function closeDrawer() {
+        document.getElementById('detailDrawer').classList.add('hidden');
+      }
+
+      /* =====================================================================
+         14. RENDER ORCHESTRATION & NAVIGATION
+         ===================================================================== */
+      const VIEW_CONFIG = {
+        overview: { id: 'viewOverview', title: 'Overview' },
+        sku: { id: 'viewSku', title: 'Hit vs Miss SKU' },
+        detail: { id: 'viewDetail', title: 'Detail Cycle Count' },
+        followup: { id: 'viewFollowup', title: 'Tindak Lanjut MISS' },
+        quality: { id: 'viewQuality', title: 'Suspect Input & Data Quality' }
+      };
+
+      function switchView(viewKey) {
+        if (!VIEW_CONFIG[viewKey]) return;
+        state.activeView = viewKey;
+        document.getElementById('pageTitle').textContent = VIEW_CONFIG[viewKey].title;
+
+        Object.keys(VIEW_CONFIG).forEach((k) => {
+          document.getElementById(VIEW_CONFIG[k].id).classList.toggle('hidden', k !== viewKey);
+        });
+        document.querySelectorAll('#sidebarNav .nav-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.view === viewKey);
+        });
+
+        // Close mobile sidebar
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('sidebarBackdrop').classList.remove('open');
+
+        renderActiveView();
+      }
+
+      function applyFiltersAndRender() {
+        computeFilteredData();
+        renderActiveFilterChips();
+
+        const m = computeMetrics();
+        document.getElementById('filteredRowsSummary').textContent =
+          fmtInt(m.totalRows) + ' baris · ' + fmtInt(m.totalUniqueSku) + ' SKU unik';
+
+        // Update sidebar counts
+        document.getElementById('navCountSku').textContent = fmtInt(m.totalUniqueSku);
+        document.getElementById('navCountDetail').textContent = fmtInt(m.totalRows);
+        document.getElementById('navCountFollowup').textContent = fmtInt(m.rowMissCount);
+        document.getElementById('navCountQuality').textContent = fmtInt(m.suspectCount + m.inconsistentCount);
+
+        renderActiveView();
+      }
+
+      function renderActiveView() {
+        if (state.activeView === 'overview') {
+          const m = computeMetrics();
+          renderKPIs(m);
+          renderCharts();
+        } else if (state.activeView === 'sku') {
+          renderSkuTable();
+        } else if (state.activeView === 'detail') {
+          renderDetailTable();
+        } else if (state.activeView === 'followup') {
+          renderFollowupTable();
+        } else if (state.activeView === 'quality') {
+          renderQualityTables();
+        }
+      }
+
+      /* =====================================================================
+         15. EVENT BINDINGS & INITIALIZATION
+         ===================================================================== */
+      function bindEvents() {
+        // Header Actions
+        document.getElementById('refreshBtn').addEventListener('click', () => fetchSheetData(false));
+        document.getElementById('retryFetchBtn').addEventListener('click', () => fetchSheetData(true));
+        document.getElementById('themeToggleBtn').addEventListener('click', () => {
+          const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+          setTheme(next, true);
+        });
+
+        // Mobile Sidebar Drawer
+        const toggleMobileNav = (open) => {
+          document.getElementById('sidebar').classList.toggle('open', open);
+          document.getElementById('sidebarBackdrop').classList.toggle('open', open);
+        };
+        document.getElementById('menuToggleBtn').addEventListener('click', () => toggleMobileNav(true));
+        document.getElementById('sidebarBackdrop').addEventListener('click', () => toggleMobileNav(false));
+
+        // Sidebar Navigation
+        document.querySelectorAll('#sidebarNav .nav-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchView(btn.dataset.view));
+        });
+
+        // Main Donut Basis Toggle
+        document.querySelectorAll('.segmented-ctrl .seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.segmented-ctrl .seg-btn').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.mainDonutBasis = btn.dataset.basis;
+            renderCharts();
+          });
+        });
+
+        // Global Filters
+        const bindFilter = (id, key, prop) => {
+          document.getElementById(id).addEventListener('input', (e) => {
+            state.filters[key] = prop === 'checked' ? e.target.checked : e.target.value;
+            state.tables.sku.page = 1;
+            state.tables.detail.page = 1;
+            state.tables.followup.page = 1;
+            applyFiltersAndRender();
+          });
+        };
+        bindFilter('filterDateFrom', 'dateFrom', 'value');
+        bindFilter('filterDateTo', 'dateTo', 'value');
+        bindFilter('filterStatus', 'status', 'value');
+        bindFilter('filterType', 'type', 'value');
+        bindFilter('filterZona', 'zona', 'value');
+        bindFilter('filterAddwho', 'addwho', 'value');
+        bindFilter('filterSearch', 'search', 'value');
+        bindFilter('filterHideSuspect', 'hideSuspect', 'checked');
+
+        document.getElementById('resetFiltersBtn').addEventListener('click', resetAllFilters);
+
+        // Remove individual filter chip
+        document.getElementById('activeFilterChips').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-clear-filter]');
+          if (!btn) return;
+          const k = btn.dataset.clearFilter;
+          if (k === 'dateFrom') { state.filters.dateFrom = ''; document.getElementById('filterDateFrom').value = ''; }
+          else if (k === 'dateTo') { state.filters.dateTo = ''; document.getElementById('filterDateTo').value = ''; }
+          else if (k === 'status') { state.filters.status = 'ALL'; document.getElementById('filterStatus').value = 'ALL'; }
+          else if (k === 'type') { state.filters.type = 'ALL'; document.getElementById('filterType').value = 'ALL'; }
+          else if (k === 'zona') { state.filters.zona = 'ALL'; document.getElementById('filterZona').value = 'ALL'; }
+          else if (k === 'addwho') { state.filters.addwho = 'ALL'; document.getElementById('filterAddwho').value = 'ALL'; }
+          else if (k === 'search') { state.filters.search = ''; document.getElementById('filterSearch').value = ''; }
+          else if (k === 'hideSuspect') { state.filters.hideSuspect = false; document.getElementById('filterHideSuspect').checked = false; }
+          applyFiltersAndRender();
+        });
+
+        // Table-specific controls
+        document.getElementById('skuSearchInput').addEventListener('input', (e) => {
+          state.tables.sku.search = e.target.value;
+          state.tables.sku.page = 1;
+          renderSkuTable();
+        });
+        document.getElementById('followupReasonFilter').addEventListener('change', (e) => {
+          state.tables.followup.reasonFilter = e.target.value;
+          state.tables.followup.page = 1;
+          renderFollowupTable();
+        });
+
+        // Table column sorting
+        const bindTableSort = (tableId, tableKey, renderFn) => {
+          document.querySelector('#' + tableId + ' thead').addEventListener('click', (e) => {
+            const th = e.target.closest('th[data-sort]');
+            if (!th) return;
+            const key = th.dataset.sort;
+            const cfg = state.tables[tableKey];
+            if (cfg.sortKey === key) {
+              cfg.sortDir = cfg.sortDir === 'asc' ? 'desc' : 'asc';
+            } else {
+              cfg.sortKey = key;
+              cfg.sortDir = 'desc';
+            }
+            if (cfg.page !== undefined) cfg.page = 1;
+            renderFn();
+          });
+        };
+        bindTableSort('skuTable', 'sku', renderSkuTable);
+        bindTableSort('detailTable', 'detail', renderDetailTable);
+        bindTableSort('followupTable', 'followup', renderFollowupTable);
+        bindTableSort('suspectTable', 'suspect', renderQualityTables);
+        bindTableSort('inconsistentTable', 'inconsistent', renderQualityTables);
+
+        // Row Click -> Open Detail Drawer
+        document.getElementById('skuTableBody').addEventListener('click', (e) => {
+          const tr = e.target.closest('tr[data-open-sku]');
+          if (tr) openDetailDrawerForSku(tr.dataset.openSku);
+        });
+        ['detailTableBody', 'followupTableBody', 'suspectTableBody', 'inconsistentTableBody'].forEach((bodyId) => {
+          document.getElementById(bodyId).addEventListener('click', (e) => {
+            const tr = e.target.closest('tr[data-open-row]');
+            if (!tr) return;
+            const idx = parseInt(tr.dataset.openRow, 10);
+            const row = state.rawRows.find((r) => r.rowIndex === idx);
+            openDetailDrawerForRow(row);
+          });
+        });
+
+        // Drawer close
+        document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+        document.getElementById('detailDrawer').addEventListener('click', (e) => {
+          if (e.target.id === 'detailDrawer') closeDrawer();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeDrawer();
+        });
+
+        // Export CSV Buttons
+        document.getElementById('exportSkuCsvBtn').addEventListener('click', () => {
+          const rows = getSkuTableRows().map((s) => [
+            s.sku, s.descr, s.totalCount, s.hitCount, s.missCount, s.finalStatus, s.totalAbsSelisih, s.totalNetSelisih
+          ]);
+          exportCsv('sdc_batam_nagoya_hit_miss_sku.csv',
+            ['SKU', 'DESCR', 'JML_HITUNG', 'HIT', 'MISS', 'HASIL_AKHIR', 'TOTAL_SELISIH_ABSOLUT', 'NET_SELISIH'],
+            rows
+          );
+        });
+
+        document.getElementById('exportDetailCsvBtn').addEventListener('click', () => {
+          const cfg = state.tables.detail;
+          const rows = sortArray(state.filteredRows, cfg.sortKey, cfg.sortDir).map((r) => [
+            r.area, r.whseid, r.cckey, r.loc, r.zona, r.id, r.sku, r.descr,
+            r.qtySys, r.qtyFisik, r.qtySelisih, r.absSelisih, r.status, r.effectiveType,
+            r.adddateDisplay, r.addwho, r.cycleWms, r.reason, r.notes,
+            r.isSuspect ? 'Suspect' : (r.isInconsistent ? 'Inkonsisten' : 'Normal')
+          ]);
+          exportCsv('sdc_batam_nagoya_detail_cycle_count.csv',
+            ['AREA', 'WHSEID', 'CCKEY', 'LOC', 'ZONA', 'ID', 'SKU', 'DESCR', 'QTY SYS', 'QTY FISIK', 'QTY SELISIH', 'SELISIH_ABSOLUT', 'STATUS', 'TYPE', 'ADDDATE', 'ADDWHO', 'CYCLE WMS', 'REASON', 'NOTES', 'KUALITAS'],
+            rows
+          );
+        });
+
+        document.getElementById('exportFollowupCsvBtn').addEventListener('click', () => {
+          const rows = getFollowupRows().map((r) => [
+            r.cckey, r.loc, r.sku, r.descr, r.qtySys, r.qtyFisik, r.qtySelisih, r.absSelisih,
+            r.addwho, r.adddateDisplay, r.reason, r.notes, r.followupStatus
+          ]);
+          exportCsv('sdc_batam_nagoya_tindak_lanjut_miss.csv',
+            ['CCKEY', 'LOC', 'SKU', 'DESCR', 'QTY SYS', 'QTY FISIK', 'QTY SELISIH', 'SELISIH_ABSOLUT', 'ADDWHO', 'ADDDATE', 'REASON', 'NOTES', 'STATUS_TINDAK_LANJUT'],
+            rows
+          );
+        });
+
+        document.getElementById('exportSuspectCsvBtn').addEventListener('click', () => {
+          const rows = sortArray(state.filteredRows.filter((r) => r.isSuspect), state.tables.suspect.sortKey, state.tables.suspect.sortDir)
+            .map((r) => [r.cckey, r.loc, r.sku, r.descr, r.qtySys, r.qtyFisik, r.qtySelisih, r.addwho, r.adddateDisplay, r.suspectReasonText]);
+          exportCsv('sdc_batam_nagoya_suspect_input.csv',
+            ['CCKEY', 'LOC', 'SKU', 'DESCR', 'QTY SYS', 'QTY FISIK', 'QTY SELISIH', 'ADDWHO', 'ADDDATE', 'ALASAN_SUSPECT'],
+            rows
+          );
+        });
+
+        document.getElementById('exportInconsistentCsvBtn').addEventListener('click', () => {
+          const rows = sortArray(state.filteredRows.filter((r) => r.isInconsistent), state.tables.inconsistent.sortKey, state.tables.inconsistent.sortDir)
+            .map((r) => [r.cckey, r.loc, r.sku, r.descr, r.qtySys, r.qtyFisik, r.qtySelisih, r.status, r.type, r.inconsistencyText]);
+          exportCsv('sdc_batam_nagoya_data_inkonsisten.csv',
+            ['CCKEY', 'LOC', 'SKU', 'DESCR', 'QTY SYS', 'QTY FISIK', 'QTY SELISIH', 'STATUS', 'TYPE', 'MASALAH_KONSISTENSI'],
+            rows
+          );
+        });
+      }
+
+      // Bootstrap langsung ke dashboard
+      applyLogo('sidebarLogoImg', 'sidebarLogoFallback');
+      initTheme();
+      bindEvents();
+      document.getElementById('sidebarTargetVal').textContent = fmtPct(CONFIG.TARGET_HIT_RATE);
+      document.getElementById('gaugeTargetSub').textContent = 'Target minimal: ' + fmtPct(CONFIG.TARGET_HIT_RATE);
+      fetchSheetData(true);
+      startAutoRefresh();
+    })();
+  </script>
+</body>
+</html>
