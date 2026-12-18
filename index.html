@@ -1652,6 +1652,17 @@
           <span class="nav-count" id="navCountQuality">0</span>
         </button>
 
+        <button type="button" class="nav-btn" data-view="productivity">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span class="nav-label">Produktivitas User</span>
+          <span class="nav-count" id="navCountUser">0</span>
+        </button>
+
         <button type="button" class="nav-btn" data-view="container">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="2" y="7" width="20" height="10" rx="1"></rect>
@@ -1764,7 +1775,7 @@
               </select>
             </div>
             <div class="filter-field">
-              <label class="filter-label" for="filterAddwho">ADDWHO (Penghitung)</label>
+              <label class="filter-label" for="filterAddwho">User (Penghitung)</label>
               <select id="filterAddwho" class="filter-control">
                 <option value="ALL">Semua User</option>
               </select>
@@ -1945,12 +1956,12 @@
               </div>
             </div>
 
-            <!-- 6. Horizontal Bar Performa ADDWHO -->
+            <!-- 6. Horizontal Bar Performa USER -->
             <div class="chart-card col-span-6">
               <div class="card-header">
                 <div>
-                  <h3 class="card-title">Performa per Penghitung (ADDWHO)</h3>
-                  <p class="card-subtitle">Jumlah baris hitung dan % HIT per user ID</p>
+                  <h3 class="card-title">Performa &amp; Produktivitas per User</h3>
+                  <p class="card-subtitle">Jumlah baris hitung (HIT vs MISS) dan rata-rata harian per user</p>
                 </div>
               </div>
               <div class="chart-box tall">
@@ -2056,6 +2067,7 @@
                     <th data-sort="effectiveType">TYPE</th>
                     <th data-sort="adddateMs">ADDDATE</th>
                     <th data-sort="addwho">ADDWHO</th>
+                    <th data-sort="userDisplay">USER</th>
                     <th data-sort="cycleWms">CYCLE WMS</th>
                     <th data-sort="reason">REASON</th>
                     <th data-sort="notes">NOTES</th>
@@ -2102,6 +2114,7 @@
                     <th data-sort="qtySelisih" class="num">QTY SELISIH</th>
                     <th data-sort="absSelisih" class="num">Selisih Absolut</th>
                     <th data-sort="addwho">ADDWHO</th>
+                    <th data-sort="userDisplay">USER</th>
                     <th data-sort="adddateMs">ADDDATE</th>
                     <th data-sort="reason">REASON</th>
                     <th data-sort="notes">NOTES</th>
@@ -2142,6 +2155,7 @@
                     <th data-sort="qtyFisik" class="num">QTY FISIK</th>
                     <th data-sort="qtySelisih" class="num">QTY SELISIH</th>
                     <th data-sort="addwho">ADDWHO</th>
+                    <th data-sort="userDisplay">USER</th>
                     <th data-sort="adddateMs">ADDDATE</th>
                     <th data-sort="suspectReasonText">Alasan Deteksi</th>
                   </tr>
@@ -2185,7 +2199,83 @@
         </section>
 
         <!-- =================================================================
-             VIEW 6: DATA CONTAINER (ORIGIN AHI JABABEKA & LAINNYA)
+             VIEW 6: PRODUKTIVITAS & PERFORMA USER
+             ================================================================= -->
+        <section id="viewProductivity" class="view-section hidden">
+          <!-- KPI Produktivitas User -->
+          <div id="userKpiGrid" class="kpi-grid" style="margin-bottom: 16px;"></div>
+
+          <!-- Grafik Produktivitas & Akurasi per User -->
+          <div class="charts-grid" style="margin-bottom: 16px;">
+            <div class="chart-card col-span-6">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Produktivitas Volume &amp; Rata-rata Harian</h3>
+                  <p class="card-subtitle">Total baris hitung, SKU unik, dan rata-rata baris/hari aktif per user</p>
+                </div>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="chartUserProductivity"></canvas>
+                <div id="emptyUserProductivity" class="empty-state hidden">Belum ada data</div>
+              </div>
+            </div>
+
+            <div class="chart-card col-span-6">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Kualitas Hitung &amp; % HIT per User</h3>
+                  <p class="card-subtitle">Proporsi HIT vs MISS serta persentase akurasi baris per user</p>
+                </div>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="chartUserAccuracy"></canvas>
+                <div id="emptyUserAccuracy" class="empty-state hidden">Belum ada data</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabel Rekap Produktivitas per User -->
+          <div class="table-card">
+            <div class="table-toolbar">
+              <div class="table-toolbar-left">
+                <h3 class="card-title">Rekap Produktivitas &amp; Kinerja per User</h3>
+                <p class="card-subtitle">Klik baris user untuk melihat rincian produktivitas harian dan performa per zona.</p>
+              </div>
+              <div class="table-toolbar-right">
+                <input id="userSearchInput" class="table-search-input" type="search" placeholder="Cari nama user atau ADDWHO..." />
+                <button id="exportUserCsvBtn" class="btn-ghost" type="button">Export CSV</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="userProductivityTable">
+                <thead>
+                  <tr>
+                    <th data-sort="user">USER</th>
+                    <th data-sort="addwhoText">ADDWHO</th>
+                    <th data-sort="activeDays" class="num">Hari Aktif</th>
+                    <th data-sort="totalRows" class="num">Total Baris</th>
+                    <th data-sort="rowsPerDay" class="num">Baris / Hari</th>
+                    <th data-sort="rowsPerHourSort" class="num">Est. Baris / Jam</th>
+                    <th data-sort="uniqueSkus" class="num">SKU Unik</th>
+                    <th data-sort="uniqueLocs" class="num">Lokasi Unik</th>
+                    <th data-sort="totalQtyFisik" class="num">Total Qty Fisik</th>
+                    <th data-sort="hitCount" class="num">HIT</th>
+                    <th data-sort="missCount" class="num">MISS</th>
+                    <th data-sort="pctHitRow" class="num">% HIT</th>
+                    <th data-sort="totalAbsSelisih" class="num">Selisih Absolut</th>
+                    <th data-sort="suspectCount" class="num">Suspect</th>
+                    <th data-sort="missNoReasonCount" class="num">MISS No Reason</th>
+                  </tr>
+                </thead>
+                <tbody id="userProductivityBody"></tbody>
+                <tfoot id="userProductivityFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             VIEW 7: DATA CONTAINER (ORIGIN AHI JABABEKA & LAINNYA)
              ================================================================= -->
         <section id="viewContainer" class="view-section hidden">
           <div id="containerErrorBanner" class="error-banner hidden" role="alert" style="margin-bottom: 16px;">
@@ -2394,6 +2484,7 @@
         rawRows: [],
         filteredRows: [],
         skuAggregates: [],
+        userProductivityStats: [],
         containerRawRows: [],
         containerFilteredRows: [],
         containerOriginInitialized: false,
@@ -2431,6 +2522,7 @@
           followup: { sortKey: 'absSelisih', sortDir: 'desc', reasonFilter: 'ALL', page: 1, pageSize: 25 },
           suspect: { sortKey: 'absSelisih', sortDir: 'desc' },
           inconsistent: { sortKey: 'adddateMs', sortDir: 'desc' },
+          productivity: { sortKey: 'totalRows', sortDir: 'desc', search: '' },
           container: { sortKey: 'deliveryMs', sortDir: 'desc', page: 1, pageSize: 25 }
         },
         charts: {}
@@ -2526,6 +2618,8 @@
         }
         if (state.rawRows.length > 0 && state.activeView === 'overview') {
           renderCharts();
+        } else if (state.rawRows.length > 0 && state.activeView === 'productivity') {
+          renderUserProductivityCharts();
         } else if (state.activeView === 'container') {
           renderContainerCharts();
         }
@@ -2900,7 +2994,7 @@
       const EXPECTED_HEADERS = [
         'AREA', 'WHSEID', 'CCKEY', 'LOC', 'ID', 'SKU', 'DESCR',
         'QTY SYS', 'QTY FISIK', 'QTY SELISIH', 'STATUS', 'TYPE',
-        'ADDDATE', 'ADDWHO', 'CYCLE WMS', 'REASON', 'NOTES'
+        'ADDDATE', 'ADDWHO', 'CYCLE WMS', 'REASON', 'NOTES', 'USER'
       ];
 
       function buildColumnIndexMap(headerRow) {
@@ -2920,6 +3014,17 @@
           const idx = colMap[colName];
           return idx >= 0 && idx < row.length ? String(row[idx] ?? '').trim() : '';
         };
+
+        // Peta ADDWHO -> USER untuk fallback jika ada baris dengan ADDWHO sama tetapi kolom USER kosong
+        const addwhoToUser = new Map();
+        for (let r = 1; r < matrix.length; r++) {
+          const row = matrix[r];
+          const w = getCell(row, 'ADDWHO');
+          const u = getCell(row, 'USER');
+          if (w && w !== '-' && u && u !== '-' && !addwhoToUser.has(w)) {
+            addwhoToUser.set(w, u);
+          }
+        }
 
         const out = [];
         for (let r = 1; r < matrix.length; r++) {
@@ -2942,6 +3047,10 @@
           const type = getCell(row, 'TYPE').toUpperCase();
           const adddateRaw = getCell(row, 'ADDDATE');
           const addwho = getCell(row, 'ADDWHO') || '-';
+          const userRaw = getCell(row, 'USER');
+          const resolvedUser = (userRaw && userRaw !== '-') ? userRaw : (addwhoToUser.get(addwho) || '');
+          const user = resolvedUser || '-';
+          const userDisplay = resolvedUser || (addwho !== '-' ? 'ID ' + addwho : 'Tidak Diketahui');
           const cycleWms = getCell(row, 'CYCLE WMS');
           const reason = getCell(row, 'REASON');
           const notes = getCell(row, 'NOTES');
@@ -3022,6 +3131,8 @@
             tanggalDisplay: dt.tanggalDisplay,
             jamHitung: dt.jamHitung,
             addwho,
+            user,
+            userDisplay,
             cycleWms,
             reason,
             notes,
@@ -3053,18 +3164,30 @@
 
         const statuses = Array.from(new Set(state.rawRows.map((r) => r.status).filter(Boolean))).sort();
         const zonas = Array.from(new Set(state.rawRows.map((r) => r.zona).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'id-ID', { numeric: true }));
-        const addwhos = Array.from(new Set(state.rawRows.map((r) => r.addwho).filter((v) => v && v !== '-'))).sort();
+
+        const userIdsMap = new Map();
+        state.rawRows.forEach((r) => {
+          const key = r.userDisplay;
+          if (!key || key === 'Tidak Diketahui') return;
+          if (!userIdsMap.has(key)) userIdsMap.set(key, new Set());
+          if (r.addwho && r.addwho !== '-') userIdsMap.get(key).add(r.addwho);
+        });
+        const usersList = Array.from(userIdsMap.keys()).sort((a, b) => a.localeCompare(b, 'id-ID'));
 
         statusSel.innerHTML = '<option value="ALL">Semua Status</option>' +
           statuses.map((s) => '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + '</option>').join('');
         zonaSel.innerHTML = '<option value="ALL">Semua Zona</option>' +
           zonas.map((z) => '<option value="' + escapeHtml(z) + '">' + escapeHtml(z) + '</option>').join('');
         addwhoSel.innerHTML = '<option value="ALL">Semua User</option>' +
-          addwhos.map((u) => '<option value="' + escapeHtml(u) + '">' + escapeHtml(u) + '</option>').join('');
+          usersList.map((u) => {
+            const ids = Array.from(userIdsMap.get(u) || []).sort();
+            const label = ids.length > 0 && !u.startsWith('ID ') ? (u + ' (' + ids.join(', ') + ')') : u;
+            return '<option value="' + escapeHtml(u) + '">' + escapeHtml(label) + '</option>';
+          }).join('');
 
         statusSel.value = statuses.includes(prevStatus) ? prevStatus : 'ALL';
         zonaSel.value = zonas.includes(prevZona) ? prevZona : 'ALL';
-        addwhoSel.value = addwhos.includes(prevAddwho) ? prevAddwho : 'ALL';
+        addwhoSel.value = usersList.includes(prevAddwho) ? prevAddwho : 'ALL';
 
         state.filters.status = statusSel.value;
         state.filters.zona = zonaSel.value;
@@ -3082,15 +3205,16 @@
           if (f.status !== 'ALL' && row.status !== f.status) return false;
           if (f.type !== 'ALL' && row.effectiveType !== f.type) return false;
           if (f.zona !== 'ALL' && row.zona !== f.zona) return false;
-          if (f.addwho !== 'ALL' && row.addwho !== f.addwho) return false;
+          if (f.addwho !== 'ALL' && row.userDisplay !== f.addwho) return false;
           if (q) {
-            const hay = (row.sku + ' ' + row.descr + ' ' + row.loc + ' ' + row.cckey).toLowerCase();
+            const hay = (row.sku + ' ' + row.descr + ' ' + row.loc + ' ' + row.cckey + ' ' + row.userDisplay + ' ' + row.addwho).toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
         });
 
         state.skuAggregates = buildSkuAggregates(state.filteredRows);
+        state.userProductivityStats = buildUserProductivityStats(state.filteredRows);
       }
 
       function buildSkuAggregates(rows) {
@@ -3132,6 +3256,175 @@
         }));
       }
 
+      function formatDurationMs(ms) {
+        if (!Number.isFinite(ms) || ms <= 0) return '-';
+        const totalMin = Math.round(ms / 60000);
+        if (totalMin < 1) return '<1 mnt';
+        const h = Math.floor(totalMin / 60);
+        const m = totalMin % 60;
+        if (h === 0) return fmtInt(m) + ' mnt';
+        if (m === 0) return fmtInt(h) + ' jam';
+        return fmtInt(h) + 'j ' + fmtInt(m) + 'm';
+      }
+
+      function formatJakartaTimeOnly(ms) {
+        if (!Number.isFinite(ms) || ms <= 0) return '-';
+        return new Intl.DateTimeFormat('en-GB', {
+          timeZone: CONFIG.TIMEZONE,
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).format(new Date(ms));
+      }
+
+      function buildUserProductivityStats(rows) {
+        const map = new Map();
+
+        rows.forEach((r) => {
+          const key = r.userDisplay || 'Tidak Diketahui';
+          if (!map.has(key)) {
+            map.set(key, {
+              user: key,
+              addwhoSet: new Set(),
+              totalRows: 0,
+              hitCount: 0,
+              missCount: 0,
+              skuSet: new Set(),
+              locSet: new Set(),
+              totalQtyFisik: 0,
+              totalAbsSelisih: 0,
+              suspectCount: 0,
+              missNoReasonCount: 0,
+              dayMap: new Map(),
+              zonaMap: new Map()
+            });
+          }
+
+          const u = map.get(key);
+          if (r.addwho && r.addwho !== '-') u.addwhoSet.add(r.addwho);
+          u.totalRows += 1;
+          if (r.effectiveType === 'HIT') u.hitCount += 1;
+          else u.missCount += 1;
+
+          if (r.sku) u.skuSet.add(r.sku);
+          else if (r.cckey) u.skuSet.add('CCKEY:' + r.cckey);
+
+          if (r.loc && r.loc !== '-') u.locSet.add(r.loc);
+
+          if (r.isSuspect) {
+            u.suspectCount += 1;
+          } else {
+            u.totalQtyFisik += r.qtyFisik;
+            u.totalAbsSelisih += r.absSelisih;
+          }
+          if (r.effectiveType === 'MISS' && !r.reason) {
+            u.missNoReasonCount += 1;
+          }
+
+          if (r.tanggalKey) {
+            if (!u.dayMap.has(r.tanggalKey)) {
+              u.dayMap.set(r.tanggalKey, {
+                key: r.tanggalKey,
+                display: r.tanggalDisplay,
+                rows: 0,
+                hit: 0,
+                miss: 0,
+                skus: new Set(),
+                minMs: 0,
+                maxMs: 0
+              });
+            }
+            const d = u.dayMap.get(r.tanggalKey);
+            d.rows += 1;
+            if (r.effectiveType === 'HIT') d.hit += 1;
+            else d.miss += 1;
+            if (r.sku) d.skus.add(r.sku);
+            if (r.adddateMs > 0) {
+              if (d.minMs === 0 || r.adddateMs < d.minMs) d.minMs = r.adddateMs;
+              if (r.adddateMs > d.maxMs) d.maxMs = r.adddateMs;
+            }
+          }
+
+          const zKey = r.zona || 'Tidak Diketahui';
+          if (!u.zonaMap.has(zKey)) {
+            u.zonaMap.set(zKey, { zona: zKey, rows: 0, hit: 0, miss: 0, skus: new Set() });
+          }
+          const z = u.zonaMap.get(zKey);
+          z.rows += 1;
+          if (r.effectiveType === 'HIT') z.hit += 1;
+          else z.miss += 1;
+          if (r.sku) z.skus.add(r.sku);
+        });
+
+        return Array.from(map.values()).map((u) => {
+          const addwhoList = Array.from(u.addwhoSet).sort();
+          const activeDays = u.dayMap.size;
+          const uniqueSkus = u.skuSet.size;
+          const uniqueLocs = u.locSet.size;
+          const pctHitRow = u.totalRows > 0 ? (u.hitCount / u.totalRows) * 100 : 0;
+          const rowsPerDay = activeDays > 0 ? u.totalRows / activeDays : 0;
+
+          let totalSpanMs = 0;
+          let rowsInTimedDays = 0;
+          const dailyList = Array.from(u.dayMap.values())
+            .sort((a, b) => b.key.localeCompare(a.key))
+            .map((d) => {
+              const spanMs = d.rows >= 2 && d.minMs > 0 && d.maxMs > d.minMs ? (d.maxMs - d.minMs) : 0;
+              if (spanMs >= 300000) { // >= 5 menit agar laju per jam realistis
+                totalSpanMs += spanMs;
+                rowsInTimedDays += d.rows;
+              }
+              return {
+                key: d.key,
+                display: d.display,
+                rows: d.rows,
+                hit: d.hit,
+                miss: d.miss,
+                pctHit: d.rows > 0 ? (d.hit / d.rows) * 100 : 0,
+                uniqueSkus: d.skus.size,
+                startTime: formatJakartaTimeOnly(d.minMs),
+                endTime: formatJakartaTimeOnly(d.maxMs),
+                durationDisplay: formatDurationMs(spanMs)
+              };
+            });
+
+          const totalActiveHours = totalSpanMs / 3600000;
+          const rowsPerHour = totalActiveHours >= 0.0833 ? (rowsInTimedDays / totalActiveHours) : null;
+
+          const zonaList = Array.from(u.zonaMap.values())
+            .map((z) => ({
+              zona: z.zona,
+              rows: z.rows,
+              hit: z.hit,
+              miss: z.miss,
+              uniqueSkus: z.skus.size,
+              pctHit: z.rows > 0 ? (z.hit / z.rows) * 100 : 0
+            }))
+            .sort((a, b) => b.rows - a.rows);
+
+          return {
+            user: u.user,
+            addwhoText: addwhoList.length > 0 ? addwhoList.join(', ') : '-',
+            activeDays,
+            totalRows: u.totalRows,
+            rowsPerDay,
+            rowsPerHour,
+            rowsPerHourSort: rowsPerHour !== null ? rowsPerHour : -1,
+            uniqueSkus,
+            uniqueLocs,
+            totalQtyFisik: u.totalQtyFisik,
+            hitCount: u.hitCount,
+            missCount: u.missCount,
+            pctHitRow,
+            totalAbsSelisih: u.totalAbsSelisih,
+            suspectCount: u.suspectCount,
+            missNoReasonCount: u.missNoReasonCount,
+            dailyList,
+            zonaList
+          };
+        });
+      }
+
       function renderActiveFilterChips() {
         const container = document.getElementById('activeFilterChips');
         const f = state.filters;
@@ -3142,7 +3435,7 @@
         if (f.status !== 'ALL') chips.push({ key: 'status', label: 'STATUS: ' + f.status });
         if (f.type !== 'ALL') chips.push({ key: 'type', label: 'TYPE: ' + f.type });
         if (f.zona !== 'ALL') chips.push({ key: 'zona', label: 'Zona: ' + f.zona });
-        if (f.addwho !== 'ALL') chips.push({ key: 'addwho', label: 'ADDWHO: ' + f.addwho });
+        if (f.addwho !== 'ALL') chips.push({ key: 'addwho', label: 'User: ' + f.addwho });
         if (f.search.trim()) chips.push({ key: 'search', label: 'Cari: "' + f.search.trim() + '"' });
         if (f.hideSuspect) chips.push({ key: 'hideSuspect', label: 'Suspect disembunyikan' });
 
@@ -3621,17 +3914,11 @@
           });
         }
 
-        // 6. Horizontal Bar Performa ADDWHO
-        const whoMap = new Map();
-        rows.forEach((r) => {
-          const w = r.addwho || '-';
-          if (!whoMap.has(w)) whoMap.set(w, { user: w, total: 0, hit: 0, miss: 0 });
-          const item = whoMap.get(w);
-          item.total += 1;
-          if (r.effectiveType === 'HIT') item.hit += 1;
-          else item.miss += 1;
-        });
-        const whoList = Array.from(whoMap.values()).sort((a, b) => b.total - a.total).slice(0, 15);
+        // 6. Horizontal Bar Performa USER
+        const whoList = state.userProductivityStats
+          .slice()
+          .sort((a, b) => b.totalRows - a.totalRows)
+          .slice(0, 15);
         setChartEmpty('chartAddwhoPerf', 'emptyAddwhoPerf', null, whoList.length === 0);
         if (state.charts.addwhoPerf) state.charts.addwhoPerf.destroy();
         if (whoList.length > 0) {
@@ -3640,8 +3927,8 @@
             data: {
               labels: whoList.map((w) => w.user),
               datasets: [
-                { label: 'HIT', data: whoList.map((w) => w.hit), backgroundColor: hitColor, borderRadius: 3 },
-                { label: 'MISS', data: whoList.map((w) => w.miss), backgroundColor: missColor, borderRadius: 3 }
+                { label: 'HIT', data: whoList.map((w) => w.hitCount), backgroundColor: hitColor, borderRadius: 3 },
+                { label: 'MISS', data: whoList.map((w) => w.missCount), backgroundColor: missColor, borderRadius: 3 }
               ]
             },
             options: {
@@ -3660,8 +3947,7 @@
                       if (!items.length) return '';
                       const idx = items[0].dataIndex;
                       const w = whoList[idx];
-                      const pct = w.total > 0 ? (w.hit / w.total) * 100 : 0;
-                      return 'Total Hitung: ' + fmtInt(w.total) + ' | % HIT: ' + fmtPct(pct);
+                      return 'ADDWHO: ' + w.addwhoText + ' | Total: ' + fmtInt(w.totalRows) + ' baris | Rata-rata: ' + nfDec1.format(w.rowsPerDay) + '/hari | % HIT: ' + fmtPct(w.pctHitRow);
                     },
                     label: (ctx) => ctx.dataset.label + ': ' + fmtInt(ctx.parsed.x) + ' baris'
                   }
@@ -3946,7 +4232,7 @@
 
         const tbody = document.getElementById('detailTableBody');
         if (slice.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="20" style="text-align:center;padding:32px;color:var(--text-muted);">Belum ada data baris sesuai filter</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="21" style="text-align:center;padding:32px;color:var(--text-muted);">Belum ada data baris sesuai filter</td></tr>';
         } else {
           tbody.innerHTML = slice.map((r) => {
             const statusClass = r.status === 'POSTED' ? 'badge-posted' : (r.status === 'DISCREPANCY' ? 'badge-disc' : 'badge-neutral');
@@ -3973,6 +4259,7 @@
               '<td><span class="badge ' + typeClass + '">' + escapeHtml(r.effectiveType) + '</span></td>' +
               '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.adddateDisplay) + '</td>' +
               '<td class="mono">' + escapeHtml(r.addwho) + '</td>' +
+              '<td style="white-space:nowrap;font-weight:500;">' + escapeHtml(r.userDisplay) + '</td>' +
               '<td>' + escapeHtml(r.cycleWms || '-') + '</td>' +
               '<td class="cell-truncate" title="' + escapeHtml(r.reason) + '">' + escapeHtml(r.reason || '-') + '</td>' +
               '<td class="cell-truncate" title="' + escapeHtml(r.notes) + '">' + escapeHtml(r.notes || '-') + '</td>' +
@@ -4000,7 +4287,7 @@
             '<td class="num">' + fmtNum(sumFisik) + '</td>' +
             '<td class="num">' + fmtSignedNum(sumSelisih) + '</td>' +
             '<td class="num">' + fmtNum(sumAbs) + '</td>' +
-            '<td colspan="8"></td>' +
+            '<td colspan="9"></td>' +
           '</tr>';
 
         renderPagination(
@@ -4033,7 +4320,7 @@
 
         const tbody = document.getElementById('followupTableBody');
         if (slice.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="13" style="text-align:center;padding:32px;color:var(--text-muted);">Tidak ada baris MISS pada filter ini</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="14" style="text-align:center;padding:32px;color:var(--text-muted);">Tidak ada baris MISS pada filter ini</td></tr>';
         } else {
           tbody.innerHTML = slice.map((r) => {
             const hasReason = !!r.reason;
@@ -4047,6 +4334,7 @@
               '<td class="num">' + fmtSignedNum(r.qtySelisih) + '</td>' +
               '<td class="num" style="font-weight:700;">' + fmtNum(r.absSelisih) + '</td>' +
               '<td class="mono">' + escapeHtml(r.addwho) + '</td>' +
+              '<td style="white-space:nowrap;font-weight:500;">' + escapeHtml(r.userDisplay) + '</td>' +
               '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.adddateDisplay) + '</td>' +
               '<td class="cell-truncate" title="' + escapeHtml(r.reason) + '">' + escapeHtml(r.reason || '-') + '</td>' +
               '<td class="cell-truncate" title="' + escapeHtml(r.notes) + '">' + escapeHtml(r.notes || '-') + '</td>' +
@@ -4073,7 +4361,7 @@
 
         const suspectBody = document.getElementById('suspectTableBody');
         if (suspectSorted.length === 0) {
-          suspectBody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:28px;color:var(--text-muted);">Tidak ada Suspect Input terdeteksi pada data terfilter</td></tr>';
+          suspectBody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:28px;color:var(--text-muted);">Tidak ada Suspect Input terdeteksi pada data terfilter</td></tr>';
         } else {
           suspectBody.innerHTML = suspectSorted.map((r) => (
             '<tr data-open-row="' + r.rowIndex + '">' +
@@ -4085,6 +4373,7 @@
               '<td class="num" style="color:var(--suspect-color);font-weight:700;">' + fmtNum(r.qtyFisik) + '</td>' +
               '<td class="num">' + fmtSignedNum(r.qtySelisih) + '</td>' +
               '<td class="mono">' + escapeHtml(r.addwho) + '</td>' +
+              '<td style="white-space:nowrap;font-weight:500;">' + escapeHtml(r.userDisplay) + '</td>' +
               '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.adddateDisplay) + '</td>' +
               '<td><span class="badge badge-suspect">' + escapeHtml(r.suspectReasonText) + '</span></td>' +
             '</tr>'
@@ -4114,6 +4403,402 @@
             '</tr>'
           )).join('');
         }
+      }
+
+      // View 6: Produktivitas & Performa User
+      function getUserProductivityRows() {
+        const cfg = state.tables.productivity;
+        const q = cfg.search.trim().toLowerCase();
+        const filtered = q
+          ? state.userProductivityStats.filter((u) => (u.user + ' ' + u.addwhoText).toLowerCase().includes(q))
+          : state.userProductivityStats;
+        return sortArray(filtered, cfg.sortKey, cfg.sortDir);
+      }
+
+      function renderProductivityView() {
+        renderUserProductivityKPIs();
+        renderUserProductivityCharts();
+        renderUserProductivityTable();
+      }
+
+      function renderUserProductivityKPIs() {
+        const stats = state.userProductivityStats;
+        const totalUsers = stats.length;
+        const totalRows = stats.reduce((a, u) => a + u.totalRows, 0);
+        const totalSkusAll = state.skuAggregates.length;
+        const avgRowsPerUser = totalUsers > 0 ? totalRows / totalUsers : 0;
+        const avgRowsPerDay = totalUsers > 0
+          ? stats.reduce((a, u) => a + u.rowsPerDay, 0) / totalUsers
+          : 0;
+        const avgSkusPerUser = totalUsers > 0
+          ? stats.reduce((a, u) => a + u.uniqueSkus, 0) / totalUsers
+          : 0;
+
+        const topVol = stats.slice().sort((a, b) => b.totalRows - a.totalRows)[0] || null;
+        const bestAcc = stats.slice().sort((a, b) => {
+          if (Math.abs(b.pctHitRow - a.pctHitRow) > 0.05) return b.pctHitRow - a.pctHitRow;
+          return b.totalRows - a.totalRows;
+        })[0] || null;
+
+        const cards = [
+          {
+            focal: true,
+            label: 'Total User Aktif',
+            value: fmtInt(totalUsers),
+            sub: 'Total hitung: ' + fmtInt(totalRows) + ' baris · ' + fmtInt(totalSkusAll) + ' SKU unik',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>'
+          },
+          {
+            label: 'Rata-rata Produktivitas / User',
+            value: totalUsers > 0 ? (nfDec1.format(avgRowsPerDay) + ' brs/hr') : '-',
+            sub: 'Avg ' + nfDec1.format(avgRowsPerUser) + ' baris/user · ' + nfDec1.format(avgSkusPerUser) + ' SKU/user',
+            colorStyle: 'color: var(--posted-color)',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>'
+          },
+          {
+            label: 'Volume Tertinggi (Top User)',
+            value: topVol ? (fmtInt(topVol.totalRows) + ' baris') : '-',
+            sub: topVol ? (topVol.user + ' · ' + nfDec1.format(topVol.rowsPerDay) + ' brs/hr (' + fmtInt(topVol.activeDays) + ' hr aktif)') : 'Belum ada data',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"></path><path d="M18 20V4"></path><path d="M6 20v-4"></path></svg>'
+          },
+          {
+            label: 'Akurasi Terbaik (% HIT Baris)',
+            value: bestAcc ? fmtPct(bestAcc.pctHitRow) : '-',
+            colorStyle: bestAcc ? (bestAcc.pctHitRow >= CONFIG.TARGET_HIT_RATE ? 'color: var(--hit-color)' : 'color: var(--disc-color)') : '',
+            sub: bestAcc ? (bestAcc.user + ' · HIT ' + fmtInt(bestAcc.hitCount) + '/' + fmtInt(bestAcc.totalRows) + ' baris') : 'Belum ada data',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>'
+          }
+        ];
+
+        document.getElementById('userKpiGrid').innerHTML = cards.map((c) => (
+          '<article class="kpi-card ' + (c.focal ? 'kpi-focal' : '') + '">' +
+            '<div class="kpi-top">' +
+              '<span class="kpi-label">' + escapeHtml(c.label) + '</span>' +
+              '<span class="kpi-icon" aria-hidden="true">' + c.icon + '</span>' +
+            '</div>' +
+            '<div class="kpi-value-row">' +
+              '<span class="kpi-value" style="' + (c.colorStyle || '') + '">' + escapeHtml(c.value) + '</span>' +
+            '</div>' +
+            '<div class="kpi-sub">' + escapeHtml(c.sub) + '</div>' +
+          '</article>'
+        )).join('');
+      }
+
+      function renderUserProductivityCharts() {
+        if (typeof Chart === 'undefined') return;
+        const stats = state.userProductivityStats
+          .slice()
+          .sort((a, b) => b.totalRows - a.totalRows)
+          .slice(0, 15);
+
+        const hitColor = getCssVar('--hit-color') || '#15803d';
+        const missColor = getCssVar('--miss-color') || '#dc2626';
+        const postedColor = getCssVar('--posted-color') || '#1d4ed8';
+        const accentColor = getCssVar('--accent') || '#c8102e';
+        const gridColor = getCssVar('--chart-grid');
+        const tickColor = getCssVar('--chart-tick');
+
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = tickColor;
+
+        // Chart 1: Volume (Total Baris & SKU Unik) + Rata-rata Baris/Hari (y1)
+        setChartEmpty('chartUserProductivity', 'emptyUserProductivity', null, stats.length === 0);
+        if (state.charts.userProductivity) state.charts.userProductivity.destroy();
+        if (stats.length > 0) {
+          state.charts.userProductivity = new Chart(document.getElementById('chartUserProductivity'), {
+            type: 'bar',
+            data: {
+              labels: stats.map((u) => u.user),
+              datasets: [
+                {
+                  label: 'Total Baris Hitung',
+                  data: stats.map((u) => u.totalRows),
+                  backgroundColor: postedColor,
+                  borderRadius: 4,
+                  yAxisID: 'y'
+                },
+                {
+                  label: 'SKU Unik',
+                  data: stats.map((u) => u.uniqueSkus),
+                  backgroundColor: '#0ea5e9',
+                  borderRadius: 4,
+                  yAxisID: 'y'
+                },
+                {
+                  type: 'line',
+                  label: 'Baris / Hari Aktif',
+                  data: stats.map((u) => Number(u.rowsPerDay.toFixed(1))),
+                  borderColor: accentColor,
+                  backgroundColor: accentColor,
+                  borderWidth: 2.5,
+                  pointRadius: 4,
+                  tension: 0.25,
+                  yAxisID: 'y1'
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              scales: {
+                x: { grid: { display: false } },
+                y: {
+                  type: 'linear',
+                  position: 'left',
+                  beginAtZero: true,
+                  grid: { color: gridColor },
+                  title: { display: true, text: 'Total Baris / SKU' },
+                  ticks: { callback: (v) => fmtInt(v) }
+                },
+                y1: {
+                  type: 'linear',
+                  position: 'right',
+                  beginAtZero: true,
+                  grid: { drawOnChartArea: false },
+                  title: { display: true, text: 'Baris / Hari' },
+                  ticks: { callback: (v) => nfDec1.format(v) }
+                }
+              },
+              plugins: {
+                legend: { position: 'bottom' },
+                tooltip: {
+                  callbacks: {
+                    afterBody: (items) => {
+                      if (!items.length) return '';
+                      const u = stats[items[0].dataIndex];
+                      return 'ADDWHO: ' + u.addwhoText + ' | Hari Aktif: ' + fmtInt(u.activeDays) + ' | Lokasi Unik: ' + fmtInt(u.uniqueLocs);
+                    },
+                    label: (ctx) => {
+                      if (ctx.datasetIndex === 2) return ctx.dataset.label + ': ' + nfDec1.format(ctx.parsed.y) + ' baris/hari';
+                      return ctx.dataset.label + ': ' + fmtInt(ctx.parsed.y);
+                    }
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        // Chart 2: Kualitas HIT vs MISS & % HIT per User
+        setChartEmpty('chartUserAccuracy', 'emptyUserAccuracy', null, stats.length === 0);
+        if (state.charts.userAccuracy) state.charts.userAccuracy.destroy();
+        if (stats.length > 0) {
+          state.charts.userAccuracy = new Chart(document.getElementById('chartUserAccuracy'), {
+            type: 'bar',
+            data: {
+              labels: stats.map((u) => u.user),
+              datasets: [
+                {
+                  label: 'HIT',
+                  data: stats.map((u) => u.hitCount),
+                  backgroundColor: hitColor,
+                  borderRadius: 3,
+                  stack: 'res',
+                  yAxisID: 'y'
+                },
+                {
+                  label: 'MISS',
+                  data: stats.map((u) => u.missCount),
+                  backgroundColor: missColor,
+                  borderRadius: 3,
+                  stack: 'res',
+                  yAxisID: 'y'
+                },
+                {
+                  type: 'line',
+                  label: '% HIT',
+                  data: stats.map((u) => Number(u.pctHitRow.toFixed(1))),
+                  borderColor: accentColor,
+                  backgroundColor: accentColor,
+                  borderWidth: 2.5,
+                  pointRadius: 4,
+                  tension: 0.25,
+                  yAxisID: 'y1'
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              scales: {
+                x: { stacked: true, grid: { display: false } },
+                y: {
+                  type: 'linear',
+                  position: 'left',
+                  stacked: true,
+                  beginAtZero: true,
+                  grid: { color: gridColor },
+                  title: { display: true, text: 'Jumlah Baris' },
+                  ticks: { callback: (v) => fmtInt(v) }
+                },
+                y1: {
+                  type: 'linear',
+                  position: 'right',
+                  min: 0,
+                  max: 100,
+                  grid: { drawOnChartArea: false },
+                  title: { display: true, text: '% HIT' },
+                  ticks: { callback: (v) => fmtInt(v) + '%' }
+                }
+              },
+              plugins: {
+                legend: { position: 'bottom' },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => {
+                      if (ctx.datasetIndex === 2) return ctx.dataset.label + ': ' + fmtPct(ctx.parsed.y);
+                      return ctx.dataset.label + ': ' + fmtInt(ctx.parsed.y) + ' baris';
+                    }
+                  }
+                }
+              }
+            }
+          });
+        }
+      }
+
+      function renderUserProductivityTable() {
+        const cfg = state.tables.productivity;
+        const sorted = getUserProductivityRows();
+        updateSortHeaderIndicators('userProductivityTable', cfg.sortKey, cfg.sortDir);
+
+        const tbody = document.getElementById('userProductivityBody');
+        if (sorted.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="15" style="text-align:center;padding:32px;color:var(--text-muted);">Belum ada data user sesuai filter</td></tr>';
+        } else {
+          tbody.innerHTML = sorted.map((u) => {
+            const pctBadge = u.pctHitRow >= CONFIG.TARGET_HIT_RATE ? 'badge-hit' : (u.pctHitRow >= 80 ? 'badge-disc' : 'badge-miss');
+            return '<tr data-open-user="' + escapeHtml(u.user) + '">' +
+              '<td style="white-space:nowrap;font-weight:600;">' + escapeHtml(u.user) + '</td>' +
+              '<td class="mono">' + escapeHtml(u.addwhoText) + '</td>' +
+              '<td class="num">' + fmtInt(u.activeDays) + '</td>' +
+              '<td class="num" style="font-weight:700;">' + fmtInt(u.totalRows) + '</td>' +
+              '<td class="num" style="font-weight:600;color:var(--posted-color);">' + nfDec1.format(u.rowsPerDay) + '</td>' +
+              '<td class="num">' + (u.rowsPerHour !== null ? nfDec1.format(u.rowsPerHour) : '-') + '</td>' +
+              '<td class="num">' + fmtInt(u.uniqueSkus) + '</td>' +
+              '<td class="num">' + fmtInt(u.uniqueLocs) + '</td>' +
+              '<td class="num">' + fmtNum(u.totalQtyFisik) + '</td>' +
+              '<td class="num" style="color:var(--hit-color);font-weight:600;">' + fmtInt(u.hitCount) + '</td>' +
+              '<td class="num" style="color:var(--miss-color);font-weight:600;">' + fmtInt(u.missCount) + '</td>' +
+              '<td class="num"><span class="badge ' + pctBadge + '">' + fmtPct(u.pctHitRow) + '</span></td>' +
+              '<td class="num">' + fmtNum(u.totalAbsSelisih) + '</td>' +
+              '<td class="num">' + fmtInt(u.suspectCount) + '</td>' +
+              '<td class="num">' + fmtInt(u.missNoReasonCount) + '</td>' +
+            '</tr>';
+          }).join('');
+        }
+
+        const sumRows = sorted.reduce((a, u) => a + u.totalRows, 0);
+        const sumHit = sorted.reduce((a, u) => a + u.hitCount, 0);
+        const sumMiss = sorted.reduce((a, u) => a + u.missCount, 0);
+        const sumQty = sorted.reduce((a, u) => a + u.totalQtyFisik, 0);
+        const sumAbs = sorted.reduce((a, u) => a + u.totalAbsSelisih, 0);
+        const sumSuspect = sorted.reduce((a, u) => a + u.suspectCount, 0);
+        const sumNoReason = sorted.reduce((a, u) => a + u.missNoReasonCount, 0);
+        const avgDayRate = sorted.length > 0 ? sorted.reduce((a, u) => a + u.rowsPerDay, 0) / sorted.length : 0;
+        const overallPctHit = sumRows > 0 ? (sumHit / sumRows) * 100 : 0;
+
+        document.getElementById('userProductivityFoot').innerHTML =
+          '<tr>' +
+            '<td colspan="3">Total / Rata-rata (' + fmtInt(sorted.length) + ' user)</td>' +
+            '<td class="num">' + fmtInt(sumRows) + '</td>' +
+            '<td class="num">' + (sorted.length > 0 ? nfDec1.format(avgDayRate) : '-') + '</td>' +
+            '<td class="num">-</td>' +
+            '<td class="num">' + fmtInt(state.skuAggregates.length) + '</td>' +
+            '<td class="num">-</td>' +
+            '<td class="num">' + fmtNum(sumQty) + '</td>' +
+            '<td class="num" style="color:var(--hit-color);">' + fmtInt(sumHit) + '</td>' +
+            '<td class="num" style="color:var(--miss-color);">' + fmtInt(sumMiss) + '</td>' +
+            '<td class="num">' + fmtPct(overallPctHit) + '</td>' +
+            '<td class="num">' + fmtNum(sumAbs) + '</td>' +
+            '<td class="num">' + fmtInt(sumSuspect) + '</td>' +
+            '<td class="num">' + fmtInt(sumNoReason) + '</td>' +
+          '</tr>';
+      }
+
+      function openUserDrawer(userName) {
+        const u = state.userProductivityStats.find((item) => item.user === userName);
+        if (!u) return;
+
+        document.getElementById('drawerTitle').textContent = 'User: ' + u.user;
+        document.getElementById('drawerSubtitle').textContent =
+          'ADDWHO: ' + u.addwhoText + ' · ' + fmtInt(u.activeDays) + ' hari aktif · ' + fmtInt(u.totalRows) + ' baris';
+
+        const pctBadge = u.pctHitRow >= CONFIG.TARGET_HIT_RATE ? 'badge-hit' : (u.pctHitRow >= 80 ? 'badge-disc' : 'badge-miss');
+
+        let html =
+          '<div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">' +
+              '<span class="badge ' + pctBadge + '">% HIT: ' + fmtPct(u.pctHitRow) + '</span>' +
+              '<span class="badge badge-posted">Produktivitas: ' + nfDec1.format(u.rowsPerDay) + ' baris/hari</span>' +
+            '</div>' +
+            '<h4 style="margin:0 0 10px;font-size:13.5px;">Ringkasan Produktivitas User</h4>' +
+            '<div class="detail-kv-grid">' +
+              kvItem('USER', u.user) +
+              kvItem('ADDWHO', u.addwhoText, true) +
+              kvItem('Hari Aktif', fmtInt(u.activeDays) + ' hari', true) +
+              kvItem('Total Baris Hitung', fmtInt(u.totalRows), true) +
+              kvItem('Rata-rata Baris / Hari', nfDec1.format(u.rowsPerDay), true) +
+              kvItem('Est. Baris / Jam', u.rowsPerHour !== null ? nfDec1.format(u.rowsPerHour) : '-', true) +
+              kvItem('SKU Unik / Lokasi Unik', fmtInt(u.uniqueSkus) + ' SKU / ' + fmtInt(u.uniqueLocs) + ' LOC', true) +
+              kvItem('Total Qty Fisik (Non-Suspect)', fmtNum(u.totalQtyFisik), true) +
+              kvItem('HIT / MISS', fmtInt(u.hitCount) + ' / ' + fmtInt(u.missCount), true) +
+              kvItem('Selisih Absolut (Non-Suspect)', fmtNum(u.totalAbsSelisih), true) +
+              kvItem('Suspect Input', fmtInt(u.suspectCount), true) +
+              kvItem('MISS Belum Ada Reason', fmtInt(u.missNoReasonCount), true) +
+            '</div>' +
+          '</div>';
+
+        html += '<div>' +
+          '<h4 style="margin:0 0 10px;font-size:13.5px;">Produktivitas Harian (' + fmtInt(u.dailyList.length) + ' hari)</h4>' +
+          '<div style="border:1px solid var(--border-hairline);border-radius:8px;overflow:auto;">' +
+            '<table class="data-table">' +
+              '<thead><tr>' +
+                '<th>Tanggal</th><th>Rentang Jam</th><th>Durasi</th><th class="num">Baris</th><th class="num">SKU Unik</th><th class="num">HIT</th><th class="num">MISS</th><th class="num">% HIT</th>' +
+              '</tr></thead><tbody>' +
+              (u.dailyList.length === 0
+                ? '<tr><td colspan="8" style="text-align:center;padding:18px;color:var(--text-muted);">Tidak ada data tanggal</td></tr>'
+                : u.dailyList.map((d) => (
+                  '<tr>' +
+                    '<td class="mono" style="white-space:nowrap;">' + escapeHtml(d.display) + '</td>' +
+                    '<td class="mono" style="white-space:nowrap;">' + escapeHtml(d.startTime + ' – ' + d.endTime) + '</td>' +
+                    '<td class="mono" style="white-space:nowrap;">' + escapeHtml(d.durationDisplay) + '</td>' +
+                    '<td class="num" style="font-weight:700;">' + fmtInt(d.rows) + '</td>' +
+                    '<td class="num">' + fmtInt(d.uniqueSkus) + '</td>' +
+                    '<td class="num" style="color:var(--hit-color);font-weight:600;">' + fmtInt(d.hit) + '</td>' +
+                    '<td class="num" style="color:var(--miss-color);font-weight:600;">' + fmtInt(d.miss) + '</td>' +
+                    '<td class="num">' + fmtPct(d.pctHit) + '</td>' +
+                  '</tr>'
+                )).join('')) +
+            '</tbody></table>' +
+          '</div>' +
+        '</div>';
+
+        html += '<div>' +
+          '<h4 style="margin:0 0 10px;font-size:13.5px;">Distribusi Performa per Zona (' + fmtInt(u.zonaList.length) + ' zona)</h4>' +
+          '<div style="border:1px solid var(--border-hairline);border-radius:8px;overflow:auto;">' +
+            '<table class="data-table">' +
+              '<thead><tr>' +
+                '<th>Zona / Aisle</th><th class="num">Baris</th><th class="num">SKU Unik</th><th class="num">HIT</th><th class="num">MISS</th><th class="num">% HIT</th>' +
+              '</tr></thead><tbody>' +
+              u.zonaList.map((z) => (
+                '<tr>' +
+                  '<td>Zona ' + escapeHtml(z.zona) + '</td>' +
+                  '<td class="num" style="font-weight:700;">' + fmtInt(z.rows) + '</td>' +
+                  '<td class="num">' + fmtInt(z.uniqueSkus) + '</td>' +
+                  '<td class="num" style="color:var(--hit-color);font-weight:600;">' + fmtInt(z.hit) + '</td>' +
+                  '<td class="num" style="color:var(--miss-color);font-weight:600;">' + fmtInt(z.miss) + '</td>' +
+                  '<td class="num">' + fmtPct(z.pctHit) + '</td>' +
+                '</tr>'
+              )).join('') +
+            '</tbody></table>' +
+          '</div>' +
+        '</div>';
+
+        document.getElementById('drawerBody').innerHTML = html;
+        document.getElementById('detailDrawer').classList.remove('hidden');
       }
 
       function exportCsv(filename, headers, rowsMatrix) {
@@ -4185,6 +4870,7 @@
               kvItem('Selisih Absolut', fmtNum(selectedRow.absSelisih), true) +
               kvItem('ADDDATE', selectedRow.adddateDisplay, true) +
               kvItem('ADDWHO', selectedRow.addwho, true) +
+              kvItem('USER', selectedRow.userDisplay) +
               kvItem('CYCLE WMS', selectedRow.cycleWms || '-') +
               kvItem('ID', selectedRow.id || '-') +
               kvItem('REASON', selectedRow.reason || '-') +
@@ -4198,7 +4884,7 @@
           '<div style="border:1px solid var(--border-hairline);border-radius:8px;overflow:auto;">' +
             '<table class="data-table">' +
               '<thead><tr>' +
-                '<th>ADDDATE</th><th>CCKEY</th><th>LOC</th><th class="num">SYS</th><th class="num">FISIK</th><th class="num">SELISIH</th><th>TYPE</th><th>ADDWHO</th>' +
+                '<th>ADDDATE</th><th>CCKEY</th><th>LOC</th><th class="num">SYS</th><th class="num">FISIK</th><th class="num">SELISIH</th><th>TYPE</th><th>ADDWHO</th><th>USER</th>' +
               '</tr></thead><tbody>' +
               history.map((h) => (
                 '<tr>' +
@@ -4210,6 +4896,7 @@
                   '<td class="num">' + fmtSignedNum(h.qtySelisih) + '</td>' +
                   '<td><span class="badge ' + (h.effectiveType === 'HIT' ? 'badge-hit' : 'badge-miss') + '">' + h.effectiveType + '</span></td>' +
                   '<td class="mono">' + escapeHtml(h.addwho) + '</td>' +
+                  '<td style="white-space:nowrap;">' + escapeHtml(h.userDisplay) + '</td>' +
                 '</tr>'
               )).join('') +
             '</tbody></table>' +
@@ -4860,6 +5547,7 @@
         detail: { id: 'viewDetail', title: 'Detail Cycle Count' },
         followup: { id: 'viewFollowup', title: 'Tindak Lanjut MISS' },
         quality: { id: 'viewQuality', title: 'Suspect Input & Data Quality' },
+        productivity: { id: 'viewProductivity', title: 'Produktivitas User' },
         container: { id: 'viewContainer', title: 'Data Container' }
       };
 
@@ -4905,6 +5593,7 @@
         document.getElementById('navCountDetail').textContent = fmtInt(m.totalRows);
         document.getElementById('navCountFollowup').textContent = fmtInt(m.rowMissCount);
         document.getElementById('navCountQuality').textContent = fmtInt(m.suspectCount + m.inconsistentCount);
+        document.getElementById('navCountUser').textContent = fmtInt(state.userProductivityStats.length);
         document.getElementById('navCountContainer').textContent = fmtInt(state.containerFilteredRows.length);
 
         renderActiveView();
@@ -4923,6 +5612,8 @@
           renderFollowupTable();
         } else if (state.activeView === 'quality') {
           renderQualityTables();
+        } else if (state.activeView === 'productivity') {
+          renderProductivityView();
         } else if (state.activeView === 'container') {
           renderContainerView();
         }
@@ -5101,6 +5792,10 @@
           state.tables.followup.page = 1;
           renderFollowupTable();
         });
+        document.getElementById('userSearchInput').addEventListener('input', (e) => {
+          state.tables.productivity.search = e.target.value;
+          renderUserProductivityTable();
+        });
 
         // Table column sorting
         const bindTableSort = (tableId, tableKey, renderFn) => {
@@ -5124,6 +5819,7 @@
         bindTableSort('followupTable', 'followup', renderFollowupTable);
         bindTableSort('suspectTable', 'suspect', renderQualityTables);
         bindTableSort('inconsistentTable', 'inconsistent', renderQualityTables);
+        bindTableSort('userProductivityTable', 'productivity', renderUserProductivityTable);
         bindTableSort('containerTable', 'container', renderContainerTable);
 
         // Row Click -> Open Detail Drawer
@@ -5139,6 +5835,10 @@
             const row = state.rawRows.find((r) => r.rowIndex === idx);
             openDetailDrawerForRow(row);
           });
+        });
+        document.getElementById('userProductivityBody').addEventListener('click', (e) => {
+          const tr = e.target.closest('tr[data-open-user]');
+          if (tr) openUserDrawer(tr.dataset.openUser);
         });
         document.getElementById('containerTableBody').addEventListener('click', (e) => {
           const tr = e.target.closest('tr[data-open-container]');
@@ -5173,11 +5873,11 @@
           const rows = sortArray(state.filteredRows, cfg.sortKey, cfg.sortDir).map((r) => [
             r.area, r.whseid, r.cckey, r.loc, r.zona, r.id, r.sku, r.descr,
             r.qtySys, r.qtyFisik, r.qtySelisih, r.absSelisih, r.status, r.effectiveType,
-            r.adddateDisplay, r.addwho, r.cycleWms, r.reason, r.notes,
+            r.adddateDisplay, r.addwho, r.userDisplay, r.cycleWms, r.reason, r.notes,
             r.isSuspect ? 'Suspect' : (r.isInconsistent ? 'Inkonsisten' : 'Normal')
           ]);
           exportCsv('sdc_batam_nagoya_detail_cycle_count.csv',
-            ['AREA', 'WHSEID', 'CCKEY', 'LOC', 'ZONA', 'ID', 'SKU', 'DESCR', 'QTY SYS', 'QTY FISIK', 'QTY SELISIH', 'SELISIH_ABSOLUT', 'STATUS', 'TYPE', 'ADDDATE', 'ADDWHO', 'CYCLE WMS', 'REASON', 'NOTES', 'KUALITAS'],
+            ['AREA', 'WHSEID', 'CCKEY', 'LOC', 'ZONA', 'ID', 'SKU', 'DESCR', 'QTY SYS', 'QTY FISIK', 'QTY SELISIH', 'SELISIH_ABSOLUT', 'STATUS', 'TYPE', 'ADDDATE', 'ADDWHO', 'USER', 'CYCLE WMS', 'REASON', 'NOTES', 'KUALITAS'],
             rows
           );
         });
@@ -5185,19 +5885,32 @@
         document.getElementById('exportFollowupCsvBtn').addEventListener('click', () => {
           const rows = getFollowupRows().map((r) => [
             r.cckey, r.loc, r.sku, r.descr, r.qtySys, r.qtyFisik, r.qtySelisih, r.absSelisih,
-            r.addwho, r.adddateDisplay, r.reason, r.notes, r.followupStatus
+            r.addwho, r.userDisplay, r.adddateDisplay, r.reason, r.notes, r.followupStatus
           ]);
           exportCsv('sdc_batam_nagoya_tindak_lanjut_miss.csv',
-            ['CCKEY', 'LOC', 'SKU', 'DESCR', 'QTY SYS', 'QTY FISIK', 'QTY SELISIH', 'SELISIH_ABSOLUT', 'ADDWHO', 'ADDDATE', 'REASON', 'NOTES', 'STATUS_TINDAK_LANJUT'],
+            ['CCKEY', 'LOC', 'SKU', 'DESCR', 'QTY SYS', 'QTY FISIK', 'QTY SELISIH', 'SELISIH_ABSOLUT', 'ADDWHO', 'USER', 'ADDDATE', 'REASON', 'NOTES', 'STATUS_TINDAK_LANJUT'],
             rows
           );
         });
 
         document.getElementById('exportSuspectCsvBtn').addEventListener('click', () => {
           const rows = sortArray(state.filteredRows.filter((r) => r.isSuspect), state.tables.suspect.sortKey, state.tables.suspect.sortDir)
-            .map((r) => [r.cckey, r.loc, r.sku, r.descr, r.qtySys, r.qtyFisik, r.qtySelisih, r.addwho, r.adddateDisplay, r.suspectReasonText]);
+            .map((r) => [r.cckey, r.loc, r.sku, r.descr, r.qtySys, r.qtyFisik, r.qtySelisih, r.addwho, r.userDisplay, r.adddateDisplay, r.suspectReasonText]);
           exportCsv('sdc_batam_nagoya_suspect_input.csv',
-            ['CCKEY', 'LOC', 'SKU', 'DESCR', 'QTY SYS', 'QTY FISIK', 'QTY SELISIH', 'ADDWHO', 'ADDDATE', 'ALASAN_SUSPECT'],
+            ['CCKEY', 'LOC', 'SKU', 'DESCR', 'QTY SYS', 'QTY FISIK', 'QTY SELISIH', 'ADDWHO', 'USER', 'ADDDATE', 'ALASAN_SUSPECT'],
+            rows
+          );
+        });
+
+        document.getElementById('exportUserCsvBtn').addEventListener('click', () => {
+          const rows = getUserProductivityRows().map((u) => [
+            u.user, u.addwhoText, u.activeDays, u.totalRows, Number(u.rowsPerDay.toFixed(1)),
+            u.rowsPerHour !== null ? Number(u.rowsPerHour.toFixed(1)) : '-',
+            u.uniqueSkus, u.uniqueLocs, u.totalQtyFisik, u.hitCount, u.missCount,
+            Number(u.pctHitRow.toFixed(1)) + '%', u.totalAbsSelisih, u.suspectCount, u.missNoReasonCount
+          ]);
+          exportCsv('sdc_batam_nagoya_produktivitas_user.csv',
+            ['USER', 'ADDWHO', 'HARI_AKTIF', 'TOTAL_BARIS', 'BARIS_PER_HARI', 'EST_BARIS_PER_JAM', 'SKU_UNIK', 'LOKASI_UNIK', 'TOTAL_QTY_FISIK', 'HIT', 'MISS', 'PCT_HIT', 'SELISIH_ABSOLUT', 'SUSPECT', 'MISS_TANPA_REASON'],
             rows
           );
         });
