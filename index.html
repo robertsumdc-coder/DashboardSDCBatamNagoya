@@ -975,6 +975,54 @@
       margin-right: 4px;
     }
 
+    .wall-to-wall-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .wtw-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .wtw-stats {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .wtw-pct {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--posted-color);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .wtw-pct.complete {
+      color: var(--hit-color);
+    }
+
+    .wtw-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
     .charts-grid {
       display: grid;
       grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -1569,7 +1617,7 @@
       }
       .app-shell { display: block; }
       .content-container { padding: 0; max-width: 100%; }
-      .kpi-card, .chart-card, .table-card, .comparison-strip {
+      .kpi-card, .chart-card, .table-card, .comparison-strip, .wall-to-wall-card {
         box-shadow: none !important;
         break-inside: avoid;
       }
@@ -1659,7 +1707,7 @@
             <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
             <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
           </svg>
-          <span class="nav-label">Produktivitas User</span>
+          <span class="nav-label">Productivity User Cycle</span>
           <span class="nav-count" id="navCountUser">0</span>
         </button>
 
@@ -1845,6 +1893,27 @@
                 <span class="comp-stat" style="color: var(--hit-color)"><strong id="compRowHitPct">0,0%</strong>HIT (<span id="compRowHitCnt">0</span> baris)</span>
                 <span class="comp-stat" style="color: var(--miss-color)"><strong id="compRowMissPct">0,0%</strong>MISS (<span id="compRowMissCnt">0</span> baris)</span>
               </div>
+            </div>
+          </div>
+
+          <!-- Progress Wall to Wall (Lokasi Unik vs Total 557 Lokasi) -->
+          <div id="wallToWallStrip" class="wall-to-wall-card" style="margin-bottom: 16px;">
+            <div class="wtw-header">
+              <div>
+                <div class="comp-title">Progress Wall to Wall (Lokasi Unik)</div>
+                <div class="comp-sub" id="wtwSubtitle">Basis: Lokasi unik (LOC) terhitung terhadap total 557 lokasi</div>
+              </div>
+              <div class="wtw-stats">
+                <span id="wtwPctVal" class="wtw-pct">0,0%</span>
+                <span id="wtwRatioBadge" class="badge badge-posted tabular-nums">0 / 557 LOC</span>
+              </div>
+            </div>
+            <div class="gauge-bar-track" style="height: 12px;">
+              <div id="wtwBarFill" class="gauge-bar-fill" style="width: 0%; background: var(--posted-color);"></div>
+            </div>
+            <div class="wtw-meta-row">
+              <span id="wtwCountedMeta">Lokasi unik dihitung: <strong>0</strong> lokasi</span>
+              <span id="wtwRemainingMeta">Belum dihitung: <strong>557</strong> lokasi (sisa)</span>
             </div>
           </div>
 
@@ -2199,10 +2268,10 @@
         </section>
 
         <!-- =================================================================
-             VIEW 6: PRODUKTIVITAS & PERFORMA USER
+             VIEW 6: PRODUCTIVITY USER CYCLE
              ================================================================= -->
         <section id="viewProductivity" class="view-section hidden">
-          <!-- KPI Produktivitas User -->
+          <!-- KPI Productivity User Cycle -->
           <div id="userKpiGrid" class="kpi-grid" style="margin-bottom: 16px;"></div>
 
           <!-- Grafik Produktivitas & Akurasi per User -->
@@ -2234,11 +2303,11 @@
             </div>
           </div>
 
-          <!-- Tabel Rekap Produktivitas per User -->
+          <!-- Tabel Rekap Productivity User Cycle -->
           <div class="table-card">
             <div class="table-toolbar">
               <div class="table-toolbar-left">
-                <h3 class="card-title">Rekap Produktivitas &amp; Kinerja per User</h3>
+                <h3 class="card-title">Rekap Productivity User Cycle</h3>
                 <p class="card-subtitle">Klik baris user untuk melihat rincian produktivitas harian dan performa per zona.</p>
               </div>
               <div class="table-toolbar-right">
@@ -2469,6 +2538,7 @@
         DEFAULT_CONTAINER_ORIGIN: 'AHI Jababeka',
         REFRESH_INTERVAL_MS: 60000,
         TARGET_HIT_RATE: 95,
+        TOTAL_WAREHOUSE_LOCATIONS: 557,
         TIMEZONE: 'Asia/Jakarta',
 
         // LOGO_SRC: Tempel Data URI base64 logo AZKO asli di bawah ini, contoh:
@@ -3517,13 +3587,17 @@
 
         const missNoReasonCount = rows.filter((r) => r.effectiveType === 'MISS' && !r.reason).length;
         const uniqueLocCount = new Set(rows.map((r) => r.loc).filter((l) => l && l !== '-')).size;
+        const totalLocationsTarget = CONFIG.TOTAL_WAREHOUSE_LOCATIONS || 557;
+        const wallToWallPct = totalLocationsTarget > 0 ? (uniqueLocCount / totalLocationsTarget) * 100 : 0;
+        const remainingLocCount = Math.max(0, totalLocationsTarget - uniqueLocCount);
         const inconsistentCount = rows.filter((r) => r.isInconsistent).length;
 
         return {
           totalUniqueSku, skuHitCount, skuMissCount, pctHitSku, pctMissSku,
           totalRows, rowHitCount, rowMissCount, pctHitRow, pctMissRow,
           suspectCount, totalQtySysNonSuspect, totalAbsSelisihNonSuspect, totalNetSelisihNonSuspect,
-          qtyAccuracy, missNoReasonCount, uniqueLocCount, inconsistentCount
+          qtyAccuracy, missNoReasonCount, uniqueLocCount, totalLocationsTarget, wallToWallPct, remainingLocCount,
+          inconsistentCount
         };
       }
 
@@ -3590,9 +3664,11 @@
             icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>'
           },
           {
-            label: 'Lokasi (LOC) Unik',
-            value: fmtInt(m.uniqueLocCount),
-            sub: 'Lokasi rak/bin yang telah dihitung',
+            label: 'Wall to Wall (Lokasi Unik)',
+            value: fmtPct(m.wallToWallPct),
+            extraRight: '<span class="badge ' + (m.wallToWallPct >= 100 ? 'badge-hit' : 'badge-posted') + ' tabular-nums">' + fmtInt(m.uniqueLocCount) + ' / ' + fmtInt(m.totalLocationsTarget) + '</span>',
+            colorStyle: m.wallToWallPct >= 100 ? 'color: var(--hit-color)' : 'color: var(--posted-color)',
+            sub: fmtInt(m.uniqueLocCount) + ' dari ' + fmtInt(m.totalLocationsTarget) + ' lokasi unik · Sisa ' + fmtInt(m.remainingLocCount) + ' LOC',
             icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>'
           }
         ];
@@ -3623,6 +3699,38 @@
         document.getElementById('compRowHitCnt').textContent = fmtInt(m.rowHitCount);
         document.getElementById('compRowMissPct').textContent = fmtPct(m.pctMissRow);
         document.getElementById('compRowMissCnt').textContent = fmtInt(m.rowMissCount);
+
+        // Update Progress Wall to Wall (Lokasi Unik vs 557 total lokasi)
+        const wtwClamped = Math.min(100, Math.max(0, m.wallToWallPct));
+        const wtwPctEl = document.getElementById('wtwPctVal');
+        const wtwRatioBadge = document.getElementById('wtwRatioBadge');
+        const wtwBarFill = document.getElementById('wtwBarFill');
+        if (wtwPctEl) {
+          wtwPctEl.textContent = fmtPct(m.wallToWallPct);
+          wtwPctEl.classList.toggle('complete', m.wallToWallPct >= 100);
+        }
+        if (wtwRatioBadge) {
+          wtwRatioBadge.textContent = fmtInt(m.uniqueLocCount) + ' / ' + fmtInt(m.totalLocationsTarget) + ' LOC';
+          wtwRatioBadge.className = 'badge ' + (m.wallToWallPct >= 100 ? 'badge-hit' : 'badge-posted') + ' tabular-nums';
+        }
+        if (wtwBarFill) {
+          wtwBarFill.style.width = wtwClamped.toFixed(2) + '%';
+          wtwBarFill.style.background = m.wallToWallPct >= 100 ? 'var(--hit-color)' : 'var(--posted-color)';
+        }
+        const wtwSub = document.getElementById('wtwSubtitle');
+        if (wtwSub) {
+          wtwSub.textContent = 'Basis: Lokasi unik (LOC) terhitung terhadap total ' + fmtInt(m.totalLocationsTarget) + ' lokasi gudang';
+        }
+        const wtwCountedMeta = document.getElementById('wtwCountedMeta');
+        if (wtwCountedMeta) {
+          wtwCountedMeta.innerHTML = 'Sudah dihitung: <strong>' + fmtInt(m.uniqueLocCount) + '</strong> lokasi unik';
+        }
+        const wtwRemainingMeta = document.getElementById('wtwRemainingMeta');
+        if (wtwRemainingMeta) {
+          wtwRemainingMeta.innerHTML = m.wallToWallPct >= 100
+            ? '<strong style="color:var(--hit-color);">Wall to Wall 100% tercapai</strong>'
+            : 'Belum dihitung: <strong>' + fmtInt(m.remainingLocCount) + '</strong> lokasi (sisa)';
+        }
       }
 
       /* =====================================================================
@@ -5547,7 +5655,7 @@
         detail: { id: 'viewDetail', title: 'Detail Cycle Count' },
         followup: { id: 'viewFollowup', title: 'Tindak Lanjut MISS' },
         quality: { id: 'viewQuality', title: 'Suspect Input & Data Quality' },
-        productivity: { id: 'viewProductivity', title: 'Produktivitas User' },
+        productivity: { id: 'viewProductivity', title: 'Productivity User Cycle' },
         container: { id: 'viewContainer', title: 'Data Container' }
       };
 
