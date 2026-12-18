@@ -1722,6 +1722,15 @@
           <span class="nav-label">Data Container</span>
           <span class="nav-count" id="navCountContainer">0</span>
         </button>
+
+        <button type="button" class="nav-btn" data-view="slaotif">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span class="nav-label">SLA &amp; OTIF</span>
+          <span class="nav-count" id="navCountSlaOtif">0</span>
+        </button>
       </nav>
 
       <div class="sidebar-footer">
@@ -2496,6 +2505,217 @@
             <div class="table-pagination" id="containerPagination"></div>
           </div>
         </section>
+
+        <!-- =================================================================
+             VIEW 8: SLA & OTIF
+             ================================================================= -->
+        <section id="viewSlaOtif" class="view-section hidden">
+          <div id="slaOtifErrorBanner" class="error-banner hidden" role="alert" style="margin-bottom: 16px;">
+            <div class="error-banner-text">
+              <strong>Gagal memuat sheet SLA &amp; OTIF</strong>
+              <span id="slaOtifErrorMsg">Pastikan tab 'SLA &amp; OTIF' ada dan Google Sheet di-share 'Anyone with the link - Viewer'.</span>
+            </div>
+            <button id="retrySlaOtifBtn" class="btn-primary" type="button">Coba lagi</button>
+          </div>
+
+          <!-- Filter Khusus SLA & OTIF -->
+          <div class="filter-panel" style="margin-bottom: 16px;">
+            <div class="filter-grid">
+              <div class="filter-field">
+                <label class="filter-label" for="sfDateFrom">Actual Ship Dari</label>
+                <input id="sfDateFrom" class="filter-control" type="date" />
+              </div>
+              <div class="filter-field">
+                <label class="filter-label" for="sfDateTo">Actual Ship Sampai</label>
+                <input id="sfDateTo" class="filter-control" type="date" />
+              </div>
+              <div class="filter-field">
+                <label class="filter-label" for="sfShipTo">Ship To / Store</label>
+                <select id="sfShipTo" class="filter-control">
+                  <option value="ALL">Semua Store</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label class="filter-label" for="sfType">Type</label>
+                <select id="sfType" class="filter-control">
+                  <option value="ALL">Semua Type</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label class="filter-label" for="sfSlaStatus">SLA (Achievement)</label>
+                <select id="sfSlaStatus" class="filter-control">
+                  <option value="ALL">Semua SLA</option>
+                  <option value="ON_TIME">ON TIME</option>
+                  <option value="DELAY">DELAY</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label class="filter-label" for="sfOtifStatus">Status OTIF</label>
+                <select id="sfOtifStatus" class="filter-control">
+                  <option value="ALL">Semua OTIF</option>
+                  <option value="HIT">HIT (On Time &amp; Qty Sama)</option>
+                  <option value="MISS">MISS (Semua)</option>
+                  <option value="MISS_QTY">MISS - On Time Qty Beda</option>
+                  <option value="MISS_DELAY">MISS - Delay</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label class="filter-label" for="sfCategory">Kategori SLA</label>
+                <select id="sfCategory" class="filter-control">
+                  <option value="ALL">Semua Kategori</option>
+                </select>
+              </div>
+              <div class="filter-field span-3">
+                <label class="filter-label" for="sfSearch">Cari ORDERKEY, EXTERNORDERKEY, Ship To, atau Priority</label>
+                <input id="sfSearch" class="filter-control" type="search" placeholder="Ketik Orderkey, ExternOrderkey, atau Store..." />
+              </div>
+            </div>
+
+            <div class="filter-actions-row">
+              <div class="segmented-ctrl" role="group" aria-label="Filter Cepat SLA & OTIF">
+                <button type="button" class="seg-btn active" id="sfQuickAllBtn">Semua Order</button>
+                <button type="button" class="seg-btn" id="sfQuickDelayBtn">SLA Delay</button>
+                <button type="button" class="seg-btn" id="sfQuickOtifMissBtn">OTIF MISS</button>
+                <button type="button" class="seg-btn" id="sfQuickQtyDiffBtn">On Time Qty Beda</button>
+              </div>
+              <div id="slaOtifActiveChips" class="active-chips"></div>
+              <button id="sfResetBtn" class="btn-ghost" type="button">Reset Filter</button>
+            </div>
+          </div>
+
+          <!-- KPI SLA & OTIF -->
+          <div id="slaOtifKpiGrid" class="kpi-grid" style="margin-bottom: 16px;"></div>
+
+          <!-- Ringkasan Perbandingan SLA vs OTIF -->
+          <div id="slaOtifComparisonStrip" class="comparison-strip" style="margin-bottom: 16px;">
+            <div>
+              <div class="comp-block-head">
+                <span class="comp-title">SLA (Ketepatan Waktu Pengiriman)</span>
+                <span class="comp-sub" id="compSlaTotalNote">0 order</span>
+              </div>
+              <div class="comp-metrics">
+                <span class="comp-stat" style="color: var(--hit-color)"><strong id="compSlaOnTimePct">0,0%</strong>On Time (<span id="compSlaOnTimeCnt">0</span> order)</span>
+                <span class="comp-stat" style="color: var(--miss-color)"><strong id="compSlaDelayPct">0,0%</strong>Delay (<span id="compSlaDelayCnt">0</span> order)</span>
+              </div>
+            </div>
+            <div class="comp-divider"></div>
+            <div>
+              <div class="comp-block-head">
+                <span class="comp-title">OTIF (On Time + QTY = Shipped Qty)</span>
+                <span class="comp-sub" id="compOtifMissBreak">-</span>
+              </div>
+              <div class="comp-metrics">
+                <span class="comp-stat" style="color: var(--hit-color)"><strong id="compOtifHitPct">0,0%</strong>HIT (<span id="compOtifHitCnt">0</span> order)</span>
+                <span class="comp-stat" style="color: var(--miss-color)"><strong id="compOtifMissPct">0,0%</strong>MISS (<span id="compOtifMissCnt">0</span> order)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grafik SLA & OTIF -->
+          <div class="charts-grid" style="margin-bottom: 16px;">
+            <div class="chart-card col-span-4">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Komposisi SLA</h3>
+                  <p class="card-subtitle">Proporsi order ON TIME vs DELAY</p>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="chartSlaDonut"></canvas>
+                <div id="slaDonutOverlay" class="donut-center-overlay">
+                  <span id="slaDonutCenterVal" class="donut-center-val">0,0%</span>
+                  <span class="donut-center-lbl">SLA On Time</span>
+                </div>
+                <div id="emptySlaDonut" class="empty-state hidden">Belum ada data</div>
+              </div>
+            </div>
+
+            <div class="chart-card col-span-4">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Komposisi OTIF</h3>
+                  <p class="card-subtitle">HIT vs MISS (Qty Beda &amp; Delay)</p>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="chartOtifDonut"></canvas>
+                <div id="otifDonutOverlay" class="donut-center-overlay">
+                  <span id="otifDonutCenterVal" class="donut-center-val">0,0%</span>
+                  <span class="donut-center-lbl">OTIF HIT</span>
+                </div>
+                <div id="emptyOtifDonut" class="empty-state hidden">Belum ada data</div>
+              </div>
+            </div>
+
+            <div class="chart-card col-span-4">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">OTIF per Store (Ship To)</h3>
+                  <p class="card-subtitle">Jumlah order HIT vs MISS per tujuan</p>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="chartSlaOtifByStore"></canvas>
+                <div id="emptySlaOtifByStore" class="empty-state hidden">Belum ada data</div>
+              </div>
+            </div>
+
+            <div class="chart-card col-span-12">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Tren Harian Order, % SLA &amp; % OTIF</h3>
+                  <p class="card-subtitle">Berdasarkan Actual Shipdate per hari</p>
+                </div>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="chartSlaOtifTrend"></canvas>
+                <div id="emptySlaOtifTrend" class="empty-state hidden">Belum ada data</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabel Detail Order SLA & OTIF -->
+          <div class="table-card">
+            <div class="table-toolbar">
+              <div class="table-toolbar-left">
+                <h3 class="card-title">Daftar Order SLA &amp; OTIF</h3>
+                <p class="card-subtitle">OTIF HIT jika Achievement = ON TIME dan QTY = SHIPPED QTY. On Time dengan QTY &ne; SHIPPED QTY atau Delay = MISS.</p>
+              </div>
+              <div class="table-toolbar-right">
+                <button id="exportSlaOtifCsvBtn" class="btn-ghost" type="button">Export CSV</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="slaOtifTable">
+                <thead>
+                  <tr>
+                    <th data-sort="orderkey">ORDERKEY</th>
+                    <th data-sort="externOrderkey">EXTERNORDERKEY</th>
+                    <th data-sort="shipTo">SHIP TO</th>
+                    <th data-sort="shipToName">SHIP TO NAME</th>
+                    <th data-sort="type">TYPE</th>
+                    <th data-sort="priority">PRIORITY</th>
+                    <th data-sort="totalSku" class="num">TOTALSKU</th>
+                    <th data-sort="qty" class="num">QTY</th>
+                    <th data-sort="shippedQty" class="num">SHIPPED QTY</th>
+                    <th data-sort="qtyDiff" class="num">SELISIH QTY</th>
+                    <th data-sort="orderDateMs">ORDERDATE</th>
+                    <th data-sort="reqShipMs">REQUESTED SHIPDATE</th>
+                    <th data-sort="actualShipMs">ACTUAL SHIPDATE</th>
+                    <th data-sort="slaDays" class="num">SLA (Hr)</th>
+                    <th data-sort="category">CATEGORY</th>
+                    <th data-sort="slaStatus">SLA (ACHIEVEMENT)</th>
+                    <th data-sort="otifStatus">OTIF</th>
+                    <th data-sort="otifReason">KETERANGAN OTIF</th>
+                  </tr>
+                </thead>
+                <tbody id="slaOtifTableBody"></tbody>
+                <tfoot id="slaOtifTableFoot"></tfoot>
+              </table>
+            </div>
+            <div class="table-pagination" id="slaOtifPagination"></div>
+          </div>
+        </section>
       </main>
     </div>
   </div>
@@ -2535,6 +2755,7 @@
         SHEET_ID: '1PpulL9bkgirfz9897bhrIiUuuVDTSPfMMWlNq23_tLU',
         SHEET_NAME: 'CYCLE',
         CONTAINER_SHEET_NAME: 'Data Container',
+        SLA_OTIF_SHEET_NAME: 'SLA & OTIF',
         DEFAULT_CONTAINER_ORIGIN: 'AHI Jababeka',
         REFRESH_INTERVAL_MS: 60000,
         TARGET_HIT_RATE: 95,
@@ -2559,6 +2780,9 @@
         containerFilteredRows: [],
         containerOriginInitialized: false,
         containerError: null,
+        slaRawRows: [],
+        slaFilteredRows: [],
+        slaError: null,
         lastUpdated: null,
         isLoading: false,
         fetchError: null,
@@ -2586,6 +2810,16 @@
           dateTo: '',
           search: ''
         },
+        slaFilters: {
+          dateFrom: '',
+          dateTo: '',
+          shipTo: 'ALL',
+          type: 'ALL',
+          slaStatus: 'ALL',
+          otifStatus: 'ALL',
+          category: 'ALL',
+          search: ''
+        },
         tables: {
           sku: { sortKey: 'missCount', sortDir: 'desc', search: '', page: 1, pageSize: 25 },
           detail: { sortKey: 'adddateMs', sortDir: 'desc', page: 1, pageSize: 25 },
@@ -2593,7 +2827,8 @@
           suspect: { sortKey: 'absSelisih', sortDir: 'desc' },
           inconsistent: { sortKey: 'adddateMs', sortDir: 'desc' },
           productivity: { sortKey: 'totalRows', sortDir: 'desc', search: '' },
-          container: { sortKey: 'deliveryMs', sortDir: 'desc', page: 1, pageSize: 25 }
+          container: { sortKey: 'deliveryMs', sortDir: 'desc', page: 1, pageSize: 25 },
+          slaOtif: { sortKey: 'actualShipMs', sortDir: 'desc', page: 1, pageSize: 25 }
         },
         charts: {}
       };
@@ -2692,6 +2927,8 @@
           renderUserProductivityCharts();
         } else if (state.activeView === 'container') {
           renderContainerCharts();
+        } else if (state.activeView === 'slaotif') {
+          renderSlaOtifCharts();
         }
       }
 
@@ -2762,17 +2999,20 @@
         state.isLoading = true;
         state.fetchError = null;
         state.containerError = null;
+        state.slaError = null;
         updateRefreshButtonUI(true);
         document.getElementById('fetchErrorBanner').classList.add('hidden');
         document.getElementById('containerErrorBanner').classList.add('hidden');
+        document.getElementById('slaOtifErrorBanner').classList.add('hidden');
 
         if (showSkeleton && state.rawRows.length === 0) {
           document.getElementById('loadingSkeleton').classList.remove('hidden');
         }
 
-        const [cycleRes, containerRes] = await Promise.allSettled([
+        const [cycleRes, containerRes, slaRes] = await Promise.allSettled([
           fetchSheetWithFallback(CONFIG.SHEET_NAME, 0),
-          fetchSheetWithFallback(CONFIG.CONTAINER_SHEET_NAME, null)
+          fetchSheetWithFallback(CONFIG.CONTAINER_SHEET_NAME, null),
+          fetchSheetWithFallback(CONFIG.SLA_OTIF_SHEET_NAME, null)
         ]);
 
         state.isLoading = false;
@@ -2801,7 +3041,18 @@
             "Pastikan tab '" + CONFIG.CONTAINER_SHEET_NAME + "' ada dan Google Sheet di-share 'Anyone with the link - Viewer'.";
         }
 
-        if (cycleRes.status === 'fulfilled' || containerRes.status === 'fulfilled') {
+        if (slaRes.status === 'fulfilled') {
+          const slaMatrix = parseCSV(slaRes.value);
+          state.slaRawRows = normalizeSlaOtifRows(slaMatrix);
+          populateSlaOtifFilterOptions();
+        } else {
+          state.slaError = slaRes.reason ? slaRes.reason.message : 'Gagal memuat sheet SLA & OTIF';
+          document.getElementById('slaOtifErrorBanner').classList.remove('hidden');
+          document.getElementById('slaOtifErrorMsg').textContent =
+            "Pastikan tab '" + CONFIG.SLA_OTIF_SHEET_NAME + "' ada dan Google Sheet di-share 'Anyone with the link - Viewer'.";
+        }
+
+        if (cycleRes.status === 'fulfilled' || containerRes.status === 'fulfilled' || slaRes.status === 'fulfilled') {
           state.lastUpdated = new Date();
           updateLastUpdatedUI();
         }
@@ -2979,9 +3230,9 @@
           matched = true;
         }
 
-        // 2. M/D/YYYY H:mm(:ss)
+        // 2. M/D/YYYY H:mm(:ss) (opsional AM/PM)
         if (!matched) {
-          const slashMatch = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/);
+          const slashMatch = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?(?:\s*(AM|PM))?)?$/i);
           if (slashMatch) {
             let p1 = parseInt(slashMatch[1], 10);
             let p2 = parseInt(slashMatch[2], 10);
@@ -2996,6 +3247,9 @@
             h = slashMatch[4] ? parseInt(slashMatch[4], 10) : 0;
             mi = slashMatch[5] ? parseInt(slashMatch[5], 10) : 0;
             sec = slashMatch[6] ? parseInt(slashMatch[6], 10) : 0;
+            const ampm = slashMatch[7] ? slashMatch[7].toUpperCase() : '';
+            if (ampm === 'AM' && h === 12) h = 0;
+            else if (ampm === 'PM' && h < 12) h += 12;
             matched = true;
           }
         }
@@ -5647,6 +5901,731 @@
       }
 
       /* =====================================================================
+         13C. SLA & OTIF: PARSING, FILTER, KPI, CHARTS, TABEL & DRAWER
+         ===================================================================== */
+      function normalizeSlaOtifRows(matrix) {
+        if (!Array.isArray(matrix) || matrix.length < 2) return [];
+        const headers = matrix[0].map((h) => String(h || '').trim().toUpperCase().replace(/\s+/g, ' '));
+
+        const findCol = (exactList, defaultIdx) => {
+          for (let i = 0; i < exactList.length; i++) {
+            const idx = headers.indexOf(exactList[i]);
+            if (idx !== -1) return idx;
+          }
+          return defaultIdx;
+        };
+
+        const idxMap = {
+          whseid: findCol(['WHSEID'], 0),
+          owner: findCol(['OWNER'], 1),
+          shipTo: findCol(['SHIP TO'], 2),
+          shipToName: findCol(['SHIP TO NAME'], 3),
+          orderkey: findCol(['ORDERKEY'], 4),
+          externOrderkey: findCol(['EXTERNORDERKEY'], 5),
+          status: findCol(['STATUS'], 6),
+          area: findCol(['AREA'], 7),
+          totalSku: findCol(['TOTALSKU', 'TOTAL SKU'], 8),
+          qty: findCol(['QTY'], 9),
+          shippedQty: findCol(['SHIPPED QTY', 'SHIPPEDQTY'], 10),
+          type: findCol(['TYPE'], 11),
+          priority: findCol(['PRIORITY'], 12),
+          cube: findCol(['CUBE'], 13),
+          orderDate: findCol(['ORDERDATE'], 14),
+          addDate: findCol(['ADDDATE'], 15),
+          allocated: findCol(['ALLOCATED'], 16),
+          stagedDate: findCol(['STAGED DATE'], 17),
+          reqShipDate: findCol(['REQUESTED SHIPDATE'], 18),
+          refAddDate: findCol(['REFERENCE ADDDATE'], 19),
+          actualShipDate: findCol(['ACTUAL SHIPDATE'], 20),
+          leadTime: findCol(['LEAD TIME'], 21),
+          weekendDay: findCol(['WEEKEND DAY'], 22),
+          holiday: findCol(['HOLIDAY'], 23),
+          storeOff: findCol(['STORE OFF'], 24),
+          sla: findCol(['SLA'], 25),
+          category: findCol(['CATEGORY'], 26),
+          achievement: findCol(['ACHIEVEMENT'], 27)
+        };
+
+        const getCell = (row, idx) => (idx >= 0 && idx < row.length ? String(row[idx] ?? '').trim() : '');
+        const rows = [];
+
+        for (let r = 1; r < matrix.length; r++) {
+          const row = matrix[r];
+          const orderkey = getCell(row, idxMap.orderkey);
+          const externOrderkey = getCell(row, idxMap.externOrderkey);
+          if (!orderkey && !externOrderkey) continue;
+
+          const whseid = getCell(row, idxMap.whseid) || '-';
+          const owner = getCell(row, idxMap.owner) || '-';
+          const shipTo = getCell(row, idxMap.shipTo) || '-';
+          const shipToName = getCell(row, idxMap.shipToName) || '-';
+          const status = getCell(row, idxMap.status) || '-';
+          const area = getCell(row, idxMap.area) || '-';
+          const totalSku = parseNumber(getCell(row, idxMap.totalSku));
+          const qty = parseNumber(getCell(row, idxMap.qty));
+          const shippedQty = parseNumber(getCell(row, idxMap.shippedQty));
+          const qtyDiff = shippedQty - qty;
+          const isQtyExact = qty === shippedQty;
+
+          const type = getCell(row, idxMap.type) || '-';
+          const priority = getCell(row, idxMap.priority) || '-';
+          const cube = parseNumber(getCell(row, idxMap.cube));
+
+          const orderDt = parseDateTime(getCell(row, idxMap.orderDate));
+          const addDt = parseDateTime(getCell(row, idxMap.addDate));
+          const allocatedDt = parseDateTime(getCell(row, idxMap.allocated));
+          const stagedDt = parseDateTime(getCell(row, idxMap.stagedDate));
+          const reqShipDt = parseDateTime(getCell(row, idxMap.reqShipDate));
+          const refAddDt = parseDateTime(getCell(row, idxMap.refAddDate));
+          const actualShipDt = parseDateTime(getCell(row, idxMap.actualShipDate));
+
+          const leadTime = parseNumber(getCell(row, idxMap.leadTime));
+          const weekendDay = parseNumber(getCell(row, idxMap.weekendDay));
+          const holiday = parseNumber(getCell(row, idxMap.holiday));
+          const storeOff = parseNumber(getCell(row, idxMap.storeOff));
+          const slaDays = parseNumber(getCell(row, idxMap.sla));
+          const category = getCell(row, idxMap.category) || '-';
+
+          const achievementRaw = getCell(row, idxMap.achievement).toUpperCase();
+          const isOnTime = achievementRaw === 'ON TIME' || achievementRaw === 'ONTIME';
+          const slaStatus = isOnTime ? 'ON TIME' : 'DELAY';
+
+          // Aturan OTIF:
+          // - On Time + QTY == SHIPPED QTY => HIT
+          // - On Time + QTY != SHIPPED QTY => MISS (MISS_QTY)
+          // - Delay => sudah pasti MISS (MISS_DELAY)
+          const otifStatus = (isOnTime && isQtyExact) ? 'HIT' : 'MISS';
+          let otifSubType = 'HIT';
+          let otifReason = 'On Time & Qty Sama';
+          if (!isOnTime) {
+            otifSubType = 'MISS_DELAY';
+            otifReason = isQtyExact ? 'Delay (SLA Terlambat)' : 'Delay & Qty Tidak Sama';
+          } else if (!isQtyExact) {
+            otifSubType = 'MISS_QTY';
+            otifReason = 'On Time, Qty Tidak Sama (' + fmtNum(shippedQty) + ' / ' + fmtNum(qty) + ')';
+          }
+
+          const shipToLabel = shipToName !== '-' ? (shipTo + ' - ' + shipToName) : shipTo;
+          const filterDateKey = actualShipDt.tanggalKey || orderDt.tanggalKey;
+
+          rows.push({
+            rowIndex: r + 1,
+            whseid,
+            owner,
+            shipTo,
+            shipToName,
+            shipToLabel,
+            orderkey: orderkey || '-',
+            externOrderkey: externOrderkey || '-',
+            status,
+            area,
+            totalSku,
+            qty,
+            shippedQty,
+            qtyDiff,
+            isQtyExact,
+            type,
+            priority,
+            cube,
+            orderDateMs: orderDt.ms,
+            orderDateDisplay: orderDt.tanggalDisplay,
+            addDateDisplay: addDt.tanggalDisplay,
+            allocatedDisplay: allocatedDt.tanggalDisplay,
+            stagedDateDisplay: stagedDt.tanggalDisplay,
+            reqShipMs: reqShipDt.ms,
+            reqShipDisplay: reqShipDt.tanggalDisplay,
+            refAddDateDisplay: refAddDt.tanggalDisplay,
+            actualShipMs: actualShipDt.ms,
+            actualShipDisplay: actualShipDt.tanggalDisplay,
+            actualShipKey: actualShipDt.tanggalKey,
+            filterDateKey,
+            leadTime,
+            weekendDay,
+            holiday,
+            storeOff,
+            slaDays,
+            category,
+            achievementRaw: achievementRaw || '-',
+            isOnTime,
+            slaStatus,
+            otifStatus,
+            otifSubType,
+            otifReason
+          });
+        }
+
+        return rows;
+      }
+
+      function populateSlaOtifFilterOptions() {
+        const shipToSel = document.getElementById('sfShipTo');
+        const typeSel = document.getElementById('sfType');
+        const catSel = document.getElementById('sfCategory');
+
+        const prevShipTo = state.slaFilters.shipTo;
+        const prevType = state.slaFilters.type;
+        const prevCat = state.slaFilters.category;
+
+        const shipTos = Array.from(new Set(state.slaRawRows.map((r) => r.shipToLabel).filter((v) => v && v !== '-'))).sort((a, b) => a.localeCompare(b, 'id-ID'));
+        const types = Array.from(new Set(state.slaRawRows.map((r) => r.type).filter((v) => v && v !== '-'))).sort((a, b) => a.localeCompare(b, 'id-ID'));
+        const categories = Array.from(new Set(state.slaRawRows.map((r) => r.category).filter((v) => v && v !== '-'))).sort((a, b) => a.localeCompare(b, 'id-ID', { numeric: true }));
+
+        shipToSel.innerHTML = '<option value="ALL">Semua Store</option>' +
+          shipTos.map((s) => '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + '</option>').join('');
+        typeSel.innerHTML = '<option value="ALL">Semua Type</option>' +
+          types.map((t) => '<option value="' + escapeHtml(t) + '">' + escapeHtml(t) + '</option>').join('');
+        catSel.innerHTML = '<option value="ALL">Semua Kategori</option>' +
+          categories.map((c) => '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>').join('');
+
+        shipToSel.value = shipTos.includes(prevShipTo) ? prevShipTo : 'ALL';
+        typeSel.value = types.includes(prevType) ? prevType : 'ALL';
+        catSel.value = categories.includes(prevCat) ? prevCat : 'ALL';
+
+        state.slaFilters.shipTo = shipToSel.value;
+        state.slaFilters.type = typeSel.value;
+        state.slaFilters.category = catSel.value;
+      }
+
+      function computeFilteredSlaOtifData() {
+        const f = state.slaFilters;
+        const q = f.search.trim().toLowerCase();
+
+        state.slaFilteredRows = state.slaRawRows.filter((r) => {
+          if (f.dateFrom && (!r.filterDateKey || r.filterDateKey < f.dateFrom)) return false;
+          if (f.dateTo && (!r.filterDateKey || r.filterDateKey > f.dateTo)) return false;
+          if (f.shipTo !== 'ALL' && r.shipToLabel !== f.shipTo) return false;
+          if (f.type !== 'ALL' && r.type !== f.type) return false;
+          if (f.category !== 'ALL' && r.category !== f.category) return false;
+          if (f.slaStatus === 'ON_TIME' && !r.isOnTime) return false;
+          if (f.slaStatus === 'DELAY' && r.isOnTime) return false;
+          if (f.otifStatus === 'HIT' && r.otifStatus !== 'HIT') return false;
+          if (f.otifStatus === 'MISS' && r.otifStatus !== 'MISS') return false;
+          if (f.otifStatus === 'MISS_QTY' && r.otifSubType !== 'MISS_QTY') return false;
+          if (f.otifStatus === 'MISS_DELAY' && r.otifSubType !== 'MISS_DELAY') return false;
+          if (q) {
+            const hay = (r.orderkey + ' ' + r.externOrderkey + ' ' + r.shipTo + ' ' + r.shipToName + ' ' + r.priority + ' ' + r.type).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function computeSlaOtifMetrics(rows) {
+        const totalOrders = rows.length;
+        const slaOnTime = rows.filter((r) => r.isOnTime).length;
+        const slaDelay = totalOrders - slaOnTime;
+        const slaOnTimePct = totalOrders > 0 ? (slaOnTime / totalOrders) * 100 : 0;
+        const slaDelayPct = totalOrders > 0 ? (slaDelay / totalOrders) * 100 : 0;
+
+        const otifHit = rows.filter((r) => r.otifStatus === 'HIT').length;
+        const otifMissQtyDiff = rows.filter((r) => r.otifSubType === 'MISS_QTY').length;
+        const otifMissDelay = rows.filter((r) => r.otifSubType === 'MISS_DELAY').length;
+        const otifMiss = otifMissQtyDiff + otifMissDelay;
+        const otifHitPct = totalOrders > 0 ? (otifHit / totalOrders) * 100 : 0;
+        const otifMissPct = totalOrders > 0 ? (otifMiss / totalOrders) * 100 : 0;
+
+        let totalQty = 0;
+        let totalShippedQty = 0;
+        rows.forEach((r) => {
+          totalQty += r.qty;
+          totalShippedQty += r.shippedQty;
+        });
+        const totalQtyDiff = totalShippedQty - totalQty;
+        const qtyFillRate = totalQty > 0 ? (totalShippedQty / totalQty) * 100 : (totalOrders > 0 ? 100 : 0);
+
+        return {
+          totalOrders,
+          slaOnTime,
+          slaDelay,
+          slaOnTimePct,
+          slaDelayPct,
+          otifHit,
+          otifMiss,
+          otifMissQtyDiff,
+          otifMissDelay,
+          otifHitPct,
+          otifMissPct,
+          totalQty,
+          totalShippedQty,
+          totalQtyDiff,
+          qtyFillRate
+        };
+      }
+
+      function renderSlaOtifView() {
+        computeFilteredSlaOtifData();
+        const f = state.slaFilters;
+        const m = computeSlaOtifMetrics(state.slaFilteredRows);
+
+        // Quick buttons active state
+        const isAllQuick = f.slaStatus === 'ALL' && f.otifStatus === 'ALL';
+        document.getElementById('sfQuickAllBtn').classList.toggle('active', isAllQuick);
+        document.getElementById('sfQuickDelayBtn').classList.toggle('active', f.slaStatus === 'DELAY' && f.otifStatus === 'ALL');
+        document.getElementById('sfQuickOtifMissBtn').classList.toggle('active', f.otifStatus === 'MISS' && f.slaStatus === 'ALL');
+        document.getElementById('sfQuickQtyDiffBtn').classList.toggle('active', f.otifStatus === 'MISS_QTY');
+
+        // Active filter chips
+        const chips = [];
+        if (f.dateFrom) chips.push({ key: 'dateFrom', label: 'Dari: ' + f.dateFrom });
+        if (f.dateTo) chips.push({ key: 'dateTo', label: 'Sampai: ' + f.dateTo });
+        if (f.shipTo !== 'ALL') chips.push({ key: 'shipTo', label: 'Store: ' + f.shipTo });
+        if (f.type !== 'ALL') chips.push({ key: 'type', label: 'Type: ' + f.type });
+        if (f.slaStatus !== 'ALL') chips.push({ key: 'slaStatus', label: 'SLA: ' + (f.slaStatus === 'ON_TIME' ? 'ON TIME' : 'DELAY') });
+        if (f.otifStatus !== 'ALL') {
+          const otifLbl = f.otifStatus === 'MISS_QTY' ? 'On Time Qty Beda' : (f.otifStatus === 'MISS_DELAY' ? 'Delay' : f.otifStatus);
+          chips.push({ key: 'otifStatus', label: 'OTIF: ' + otifLbl });
+        }
+        if (f.category !== 'ALL') chips.push({ key: 'category', label: 'Kategori: ' + f.category });
+        if (f.search.trim()) chips.push({ key: 'search', label: 'Cari: "' + f.search.trim() + '"' });
+
+        const chipsEl = document.getElementById('slaOtifActiveChips');
+        chipsEl.innerHTML = chips.length === 0
+          ? '<span style="font-size:12px;color:var(--text-muted);">Menampilkan semua order SLA &amp; OTIF</span>'
+          : chips.map((c) => (
+              '<span class="filter-chip"><span>' + escapeHtml(c.label) + '</span>' +
+              '<button type="button" data-clear-sf="' + c.key + '" aria-label="Hapus filter">&times;</button></span>'
+            )).join('');
+
+        if (state.activeView === 'slaotif') {
+          document.getElementById('filteredRowsSummary').textContent =
+            fmtInt(m.totalOrders) + ' order · SLA ' + fmtPct(m.slaOnTimePct) + ' · OTIF ' + fmtPct(m.otifHitPct);
+        }
+
+        renderSlaOtifKPIs(m);
+        renderSlaOtifCharts(m);
+        renderSlaOtifTable();
+      }
+
+      function renderSlaOtifKPIs(m) {
+        const cards = [
+          {
+            focal: true,
+            label: 'SLA (% On Time)',
+            value: fmtPct(m.slaOnTimePct),
+            extraRight: m.totalOrders > 0
+              ? '<span class="badge ' + (m.slaOnTimePct >= CONFIG.TARGET_HIT_RATE ? 'badge-hit' : 'badge-disc') + ' tabular-nums">' + fmtInt(m.slaOnTime) + ' / ' + fmtInt(m.totalOrders) + '</span>'
+              : '',
+            colorStyle: m.totalOrders === 0 ? '' : (m.slaOnTimePct >= CONFIG.TARGET_HIT_RATE ? 'color: var(--hit-color)' : 'color: var(--disc-color)'),
+            sub: 'On Time: ' + fmtInt(m.slaOnTime) + ' (' + fmtPct(m.slaOnTimePct) + ') · Delay: ' + fmtInt(m.slaDelay) + ' (' + fmtPct(m.slaDelayPct) + ')',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>'
+          },
+          {
+            focal: true,
+            label: 'OTIF (% HIT)',
+            value: fmtPct(m.otifHitPct),
+            extraRight: m.totalOrders > 0
+              ? '<span class="badge ' + (m.otifHitPct >= CONFIG.TARGET_HIT_RATE ? 'badge-hit' : 'badge-miss') + ' tabular-nums">' + fmtInt(m.otifHit) + ' HIT</span>'
+              : '',
+            colorStyle: m.totalOrders === 0 ? '' : (m.otifHitPct >= CONFIG.TARGET_HIT_RATE ? 'color: var(--hit-color)' : 'color: var(--posted-color)'),
+            sub: 'On Time & Qty Sama: ' + fmtInt(m.otifHit) + ' (' + fmtPct(m.otifHitPct) + ') · MISS: ' + fmtInt(m.otifMiss) + ' (' + fmtPct(m.otifMissPct) + ')',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>'
+          },
+          {
+            label: 'Total OTIF MISS',
+            value: fmtInt(m.otifMiss),
+            colorStyle: m.otifMiss > 0 ? 'color: var(--miss-color)' : '',
+            sub: 'On Time Qty Beda: ' + fmtInt(m.otifMissQtyDiff) + ' order · Delay: ' + fmtInt(m.otifMissDelay) + ' order',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>'
+          },
+          {
+            label: 'Fulfillment Qty (Shipped / Qty)',
+            value: fmtPct(m.qtyFillRate),
+            colorStyle: m.qtyFillRate >= 99 ? 'color: var(--hit-color)' : 'color: var(--posted-color)',
+            sub: 'Order: ' + fmtNum(m.totalQty) + ' · Shipped: ' + fmtNum(m.totalShippedQty) + ' (' + fmtSignedNum(m.totalQtyDiff) + ')',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>'
+          }
+        ];
+
+        document.getElementById('slaOtifKpiGrid').innerHTML = cards.map((c) => (
+          '<article class="kpi-card ' + (c.focal ? 'kpi-focal' : '') + '">' +
+            '<div class="kpi-top">' +
+              '<span class="kpi-label">' + escapeHtml(c.label) + '</span>' +
+              '<span class="kpi-icon" aria-hidden="true">' + c.icon + '</span>' +
+            '</div>' +
+            '<div class="kpi-value-row">' +
+              '<span class="kpi-value" style="' + (c.colorStyle || '') + '">' + escapeHtml(c.value) + '</span>' +
+              (c.extraRight || '') +
+            '</div>' +
+            '<div class="kpi-sub">' + escapeHtml(c.sub) + '</div>' +
+          '</article>'
+        )).join('');
+
+        // Update comparison strip
+        document.getElementById('compSlaTotalNote').textContent = fmtInt(m.totalOrders) + ' total order';
+        document.getElementById('compSlaOnTimePct').textContent = fmtPct(m.slaOnTimePct);
+        document.getElementById('compSlaOnTimeCnt').textContent = fmtInt(m.slaOnTime);
+        document.getElementById('compSlaDelayPct').textContent = fmtPct(m.slaDelayPct);
+        document.getElementById('compSlaDelayCnt').textContent = fmtInt(m.slaDelay);
+
+        document.getElementById('compOtifMissBreak').textContent =
+          'MISS: ' + fmtInt(m.otifMissQtyDiff) + ' Qty Beda + ' + fmtInt(m.otifMissDelay) + ' Delay';
+        document.getElementById('compOtifHitPct').textContent = fmtPct(m.otifHitPct);
+        document.getElementById('compOtifHitCnt').textContent = fmtInt(m.otifHit);
+        document.getElementById('compOtifMissPct').textContent = fmtPct(m.otifMissPct);
+        document.getElementById('compOtifMissCnt').textContent = fmtInt(m.otifMiss);
+      }
+
+      function renderSlaOtifCharts(metricsOpt) {
+        if (typeof Chart === 'undefined') return;
+        const rows = state.slaFilteredRows;
+        const m = metricsOpt || computeSlaOtifMetrics(rows);
+        const gridColor = getCssVar('--chart-grid');
+        const tickColor = getCssVar('--chart-tick');
+        const surfaceColor = getCssVar('--bg-surface');
+        const hitColor = '#16a34a';
+        const missColor = '#dc2626';
+        const warnColor = '#d97706';
+        const accentColor = getCssVar('--accent') || '#c8102e';
+        const postedColor = getCssVar('--posted-color') || '#1d4ed8';
+
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = tickColor;
+
+        // 1. Donut SLA (On Time vs Delay)
+        setChartEmpty('chartSlaDonut', 'emptySlaDonut', 'slaDonutOverlay', m.totalOrders === 0);
+        document.getElementById('slaDonutCenterVal').textContent = fmtPct(m.slaOnTimePct);
+        if (state.charts.slaDonut) state.charts.slaDonut.destroy();
+        if (m.totalOrders > 0) {
+          state.charts.slaDonut = new Chart(document.getElementById('chartSlaDonut'), {
+            type: 'doughnut',
+            data: {
+              labels: ['ON TIME', 'DELAY'],
+              datasets: [{
+                data: [m.slaOnTime, m.slaDelay],
+                backgroundColor: [hitColor, missColor],
+                borderColor: surfaceColor,
+                borderWidth: 2
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '68%',
+              plugins: {
+                legend: { position: 'bottom', labels: { usePointStyle: true, padding: 14 } },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => {
+                      const val = ctx.parsed || 0;
+                      const pct = m.totalOrders > 0 ? (val / m.totalOrders) * 100 : 0;
+                      return ctx.label + ': ' + fmtInt(val) + ' order (' + fmtPct(pct) + ')';
+                    }
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        // 2. Donut OTIF (HIT vs MISS Qty Beda vs MISS Delay)
+        setChartEmpty('chartOtifDonut', 'emptyOtifDonut', 'otifDonutOverlay', m.totalOrders === 0);
+        document.getElementById('otifDonutCenterVal').textContent = fmtPct(m.otifHitPct);
+        if (state.charts.otifDonut) state.charts.otifDonut.destroy();
+        if (m.totalOrders > 0) {
+          state.charts.otifDonut = new Chart(document.getElementById('chartOtifDonut'), {
+            type: 'doughnut',
+            data: {
+              labels: ['HIT (On Time & Qty Sama)', 'MISS - On Time Qty Beda', 'MISS - Delay'],
+              datasets: [{
+                data: [m.otifHit, m.otifMissQtyDiff, m.otifMissDelay],
+                backgroundColor: [hitColor, warnColor, missColor],
+                borderColor: surfaceColor,
+                borderWidth: 2
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '68%',
+              plugins: {
+                legend: { position: 'bottom', labels: { usePointStyle: true, padding: 10, boxWidth: 10 } },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => {
+                      const val = ctx.parsed || 0;
+                      const pct = m.totalOrders > 0 ? (val / m.totalOrders) * 100 : 0;
+                      return ctx.label + ': ' + fmtInt(val) + ' order (' + fmtPct(pct) + ')';
+                    }
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        // 3. OTIF per Store (Ship To)
+        const storeMap = new Map();
+        rows.forEach((r) => {
+          const key = r.shipToName !== '-' ? r.shipToName : r.shipTo;
+          if (!storeMap.has(key)) storeMap.set(key, { name: key, hit: 0, missQty: 0, missDelay: 0, slaOnTime: 0, total: 0 });
+          const st = storeMap.get(key);
+          st.total += 1;
+          if (r.isOnTime) st.slaOnTime += 1;
+          if (r.otifStatus === 'HIT') st.hit += 1;
+          else if (r.otifSubType === 'MISS_QTY') st.missQty += 1;
+          else st.missDelay += 1;
+        });
+        const storeList = Array.from(storeMap.values()).sort((a, b) => b.total - a.total).slice(0, 10);
+
+        setChartEmpty('chartSlaOtifByStore', 'emptySlaOtifByStore', null, storeList.length === 0);
+        if (state.charts.slaOtifByStore) state.charts.slaOtifByStore.destroy();
+        if (storeList.length > 0) {
+          state.charts.slaOtifByStore = new Chart(document.getElementById('chartSlaOtifByStore'), {
+            type: 'bar',
+            data: {
+              labels: storeList.map((s) => s.name.replace(/^ST AZKO\s+/i, '')),
+              datasets: [
+                { label: 'OTIF HIT', data: storeList.map((s) => s.hit), backgroundColor: hitColor, borderRadius: 3 },
+                { label: 'MISS Qty Beda', data: storeList.map((s) => s.missQty), backgroundColor: warnColor, borderRadius: 3 },
+                { label: 'MISS Delay', data: storeList.map((s) => s.missDelay), backgroundColor: missColor, borderRadius: 3 }
+              ]
+            },
+            options: {
+              indexAxis: 'y',
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                x: { stacked: true, beginAtZero: true, grid: { color: gridColor }, ticks: { callback: (v) => fmtInt(v) } },
+                y: { stacked: true, grid: { display: false } }
+              },
+              plugins: {
+                legend: { position: 'bottom', labels: { boxWidth: 10 } },
+                tooltip: {
+                  callbacks: {
+                    afterBody: (items) => {
+                      if (!items.length) return '';
+                      const s = storeList[items[0].dataIndex];
+                      const slaPct = s.total > 0 ? (s.slaOnTime / s.total) * 100 : 0;
+                      const otifPct = s.total > 0 ? (s.hit / s.total) * 100 : 0;
+                      return 'Total: ' + fmtInt(s.total) + ' order | SLA: ' + fmtPct(slaPct) + ' | OTIF: ' + fmtPct(otifPct);
+                    },
+                    label: (ctx) => ctx.dataset.label + ': ' + fmtInt(ctx.parsed.x) + ' order'
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        // 4. Tren Harian Order, % SLA & % OTIF
+        const dayMap = new Map();
+        rows.forEach((r) => {
+          const k = r.filterDateKey;
+          if (!k) return;
+          if (!dayMap.has(k)) {
+            const label = r.actualShipDisplay !== '-' ? r.actualShipDisplay : r.orderDateDisplay;
+            dayMap.set(k, { key: k, label, total: 0, slaOnTime: 0, otifHit: 0 });
+          }
+          const d = dayMap.get(k);
+          d.total += 1;
+          if (r.isOnTime) d.slaOnTime += 1;
+          if (r.otifStatus === 'HIT') d.otifHit += 1;
+        });
+        const dayList = Array.from(dayMap.values()).sort((a, b) => a.key.localeCompare(b.key));
+
+        setChartEmpty('chartSlaOtifTrend', 'emptySlaOtifTrend', null, dayList.length === 0);
+        if (state.charts.slaOtifTrend) state.charts.slaOtifTrend.destroy();
+        if (dayList.length > 0) {
+          state.charts.slaOtifTrend = new Chart(document.getElementById('chartSlaOtifTrend'), {
+            type: 'bar',
+            data: {
+              labels: dayList.map((d) => d.label),
+              datasets: [
+                {
+                  type: 'bar',
+                  label: 'Total Order',
+                  data: dayList.map((d) => d.total),
+                  backgroundColor: 'rgba(100, 116, 139, 0.32)',
+                  borderColor: 'rgba(100, 116, 139, 0.65)',
+                  borderWidth: 1,
+                  borderRadius: 4,
+                  yAxisID: 'y'
+                },
+                {
+                  type: 'line',
+                  label: '% SLA On Time',
+                  data: dayList.map((d) => (d.total > 0 ? (d.slaOnTime / d.total) * 100 : 0)),
+                  borderColor: postedColor,
+                  backgroundColor: postedColor,
+                  tension: 0.25,
+                  pointRadius: 3,
+                  yAxisID: 'y1'
+                },
+                {
+                  type: 'line',
+                  label: '% OTIF HIT',
+                  data: dayList.map((d) => (d.total > 0 ? (d.otifHit / d.total) * 100 : 0)),
+                  borderColor: accentColor,
+                  backgroundColor: accentColor,
+                  tension: 0.25,
+                  pointRadius: 3,
+                  yAxisID: 'y1'
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              scales: {
+                x: { grid: { display: false } },
+                y: {
+                  type: 'linear',
+                  position: 'left',
+                  beginAtZero: true,
+                  grid: { color: gridColor },
+                  title: { display: true, text: 'Jumlah Order' },
+                  ticks: { callback: (v) => fmtInt(v) }
+                },
+                y1: {
+                  type: 'linear',
+                  position: 'right',
+                  min: 0,
+                  max: 100,
+                  grid: { drawOnChartArea: false },
+                  title: { display: true, text: '% SLA / OTIF' },
+                  ticks: { callback: (v) => fmtInt(v) + '%' }
+                }
+              },
+              plugins: {
+                legend: { position: 'bottom' },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => {
+                      if (ctx.datasetIndex === 0) return ctx.dataset.label + ': ' + fmtInt(ctx.parsed.y) + ' order';
+                      return ctx.dataset.label + ': ' + fmtPct(ctx.parsed.y);
+                    }
+                  }
+                }
+              }
+            }
+          });
+        }
+      }
+
+      function renderSlaOtifTable() {
+        const cfg = state.tables.slaOtif;
+        const sorted = sortArray(state.slaFilteredRows, cfg.sortKey, cfg.sortDir);
+        const totalPages = Math.max(1, Math.ceil(sorted.length / cfg.pageSize));
+        if (cfg.page > totalPages) cfg.page = totalPages;
+        const slice = sorted.slice((cfg.page - 1) * cfg.pageSize, cfg.page * cfg.pageSize);
+
+        updateSortHeaderIndicators('slaOtifTable', cfg.sortKey, cfg.sortDir);
+
+        const tbody = document.getElementById('slaOtifTableBody');
+        if (slice.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="18" style="text-align:center;padding:32px;color:var(--text-muted);">Belum ada data order SLA &amp; OTIF sesuai filter</td></tr>';
+        } else {
+          tbody.innerHTML = slice.map((r) => {
+            const slaBadge = r.isOnTime ? 'badge-hit' : 'badge-miss';
+            const otifBadge = r.otifStatus === 'HIT' ? 'badge-hit' : 'badge-miss';
+            const reasonBadge = r.otifSubType === 'HIT'
+              ? 'badge-hit'
+              : (r.otifSubType === 'MISS_QTY' ? 'badge-disc' : 'badge-miss');
+
+            return '<tr data-open-sla="' + r.rowIndex + '">' +
+              '<td class="mono" style="font-weight:600;">' + escapeHtml(r.orderkey) + '</td>' +
+              '<td class="mono">' + escapeHtml(r.externOrderkey) + '</td>' +
+              '<td class="mono">' + escapeHtml(r.shipTo) + '</td>' +
+              '<td class="cell-truncate" title="' + escapeHtml(r.shipToName) + '">' + escapeHtml(r.shipToName) + '</td>' +
+              '<td>' + escapeHtml(r.type) + '</td>' +
+              '<td class="cell-truncate" title="' + escapeHtml(r.priority) + '">' + escapeHtml(r.priority) + '</td>' +
+              '<td class="num">' + fmtInt(r.totalSku) + '</td>' +
+              '<td class="num">' + fmtNum(r.qty) + '</td>' +
+              '<td class="num">' + fmtNum(r.shippedQty) + '</td>' +
+              '<td class="num" style="' + (r.qtyDiff !== 0 ? 'color:var(--disc-color);font-weight:600;' : '') + '">' + fmtSignedNum(r.qtyDiff) + '</td>' +
+              '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.orderDateDisplay) + '</td>' +
+              '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.reqShipDisplay) + '</td>' +
+              '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.actualShipDisplay) + '</td>' +
+              '<td class="num">' + fmtNum(r.slaDays) + '</td>' +
+              '<td>' + escapeHtml(r.category) + '</td>' +
+              '<td><span class="badge ' + slaBadge + '">' + escapeHtml(r.slaStatus) + '</span></td>' +
+              '<td><span class="badge ' + otifBadge + '">' + escapeHtml(r.otifStatus) + '</span></td>' +
+              '<td><span class="badge ' + reasonBadge + '">' + escapeHtml(r.otifReason) + '</span></td>' +
+            '</tr>';
+          }).join('');
+        }
+
+        let sumSku = 0, sumQty = 0, sumShipped = 0;
+        sorted.forEach((r) => {
+          sumSku += r.totalSku;
+          sumQty += r.qty;
+          sumShipped += r.shippedQty;
+        });
+        document.getElementById('slaOtifTableFoot').innerHTML =
+          '<tr>' +
+            '<td colspan="6">Total Terfilter (' + fmtInt(sorted.length) + ' order)</td>' +
+            '<td class="num">' + fmtInt(sumSku) + '</td>' +
+            '<td class="num">' + fmtNum(sumQty) + '</td>' +
+            '<td class="num">' + fmtNum(sumShipped) + '</td>' +
+            '<td class="num">' + fmtSignedNum(sumShipped - sumQty) + '</td>' +
+            '<td colspan="8"></td>' +
+          '</tr>';
+
+        renderPagination(
+          'slaOtifPagination',
+          sorted.length,
+          cfg.page,
+          cfg.pageSize,
+          (p) => { cfg.page = p; renderSlaOtifTable(); },
+          (sz) => { cfg.pageSize = sz; cfg.page = 1; renderSlaOtifTable(); }
+        );
+      }
+
+      function openSlaOtifDrawer(row) {
+        if (!row) return;
+        document.getElementById('drawerTitle').textContent = 'Order: ' + row.orderkey;
+        document.getElementById('drawerSubtitle').textContent = row.externOrderkey + ' · ' + row.shipToLabel;
+
+        const slaBadge = row.isOnTime ? 'badge-hit' : 'badge-miss';
+        const otifBadge = row.otifStatus === 'HIT' ? 'badge-hit' : 'badge-miss';
+        const reasonBadge = row.otifSubType === 'HIT'
+          ? 'badge-hit'
+          : (row.otifSubType === 'MISS_QTY' ? 'badge-disc' : 'badge-miss');
+
+        const html =
+          '<div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">' +
+              '<span class="badge ' + slaBadge + '">SLA: ' + escapeHtml(row.slaStatus) + '</span>' +
+              '<span class="badge ' + otifBadge + '">OTIF: ' + escapeHtml(row.otifStatus) + '</span>' +
+              '<span class="badge ' + reasonBadge + '">' + escapeHtml(row.otifReason) + '</span>' +
+            '</div>' +
+            '<h4 style="margin:0 0 10px;font-size:13.5px;">Informasi Order &amp; Kuantitas</h4>' +
+            '<div class="detail-kv-grid">' +
+              kvItem('ORDERKEY', row.orderkey, true) +
+              kvItem('EXTERNORDERKEY', row.externOrderkey, true) +
+              kvItem('WHSEID / OWNER / AREA', row.whseid + ' / ' + row.owner + ' / ' + row.area) +
+              kvItem('SHIP TO', row.shipToLabel) +
+              kvItem('STATUS', row.status) +
+              kvItem('TYPE / PRIORITY', row.type + ' · ' + row.priority) +
+              kvItem('TOTALSKU', fmtInt(row.totalSku), true) +
+              kvItem('CUBE', fmtNum(row.cube), true) +
+              kvItem('QTY (Order)', fmtNum(row.qty), true) +
+              kvItem('SHIPPED QTY', fmtNum(row.shippedQty), true) +
+              kvItem('SELISIH QTY (Shipped - Order)', fmtSignedNum(row.qtyDiff), true) +
+              kvItem('SLA / CATEGORY', fmtNum(row.slaDays) + ' hari (' + row.category + ')', true) +
+            '</div>' +
+          '</div>' +
+          '<div>' +
+            '<h4 style="margin:0 0 10px;font-size:13.5px;">Timeline &amp; Parameter SLA</h4>' +
+            '<div class="detail-kv-grid">' +
+              kvItem('ORDERDATE', row.orderDateDisplay, true) +
+              kvItem('ADDDATE', row.addDateDisplay, true) +
+              kvItem('ALLOCATED', row.allocatedDisplay, true) +
+              kvItem('STAGED DATE', row.stagedDateDisplay, true) +
+              kvItem('REQUESTED SHIPDATE', row.reqShipDisplay, true) +
+              kvItem('REFERENCE ADDDATE', row.refAddDateDisplay, true) +
+              kvItem('ACTUAL SHIPDATE', row.actualShipDisplay, true) +
+              kvItem('LEAD TIME', fmtNum(row.leadTime) + ' hari', true) +
+              kvItem('WEEKEND DAY / HOLIDAY / STORE OFF', fmtInt(row.weekendDay) + ' / ' + fmtInt(row.holiday) + ' / ' + fmtInt(row.storeOff), true) +
+            '</div>' +
+          '</div>';
+
+        document.getElementById('drawerBody').innerHTML = html;
+        document.getElementById('detailDrawer').classList.remove('hidden');
+      }
+
+      /* =====================================================================
          14. RENDER ORCHESTRATION & NAVIGATION
          ===================================================================== */
       const VIEW_CONFIG = {
@@ -5656,7 +6635,8 @@
         followup: { id: 'viewFollowup', title: 'Tindak Lanjut MISS' },
         quality: { id: 'viewQuality', title: 'Suspect Input & Data Quality' },
         productivity: { id: 'viewProductivity', title: 'Productivity User Cycle' },
-        container: { id: 'viewContainer', title: 'Data Container' }
+        container: { id: 'viewContainer', title: 'Data Container' },
+        slaotif: { id: 'viewSlaOtif', title: 'SLA & OTIF' }
       };
 
       function switchView(viewKey) {
@@ -5665,7 +6645,7 @@
         document.getElementById('pageTitle').textContent = VIEW_CONFIG[viewKey].title;
 
         // Filter Cycle Count hanya tampil di menu Cycle Count
-        document.getElementById('cycleFilterPanel').classList.toggle('hidden', viewKey === 'container');
+        document.getElementById('cycleFilterPanel').classList.toggle('hidden', viewKey === 'container' || viewKey === 'slaotif');
 
         Object.keys(VIEW_CONFIG).forEach((k) => {
           document.getElementById(VIEW_CONFIG[k].id).classList.toggle('hidden', k !== viewKey);
@@ -5685,12 +6665,17 @@
         computeFilteredData();
         renderActiveFilterChips();
         computeFilteredContainerData();
+        computeFilteredSlaOtifData();
 
         const m = computeMetrics();
         if (state.activeView === 'container') {
           const originLbl = state.containerFilters.origin === 'ALL' ? 'Semua Origin' : state.containerFilters.origin;
           document.getElementById('filteredRowsSummary').textContent =
             fmtInt(state.containerFilteredRows.length) + ' container · ' + originLbl;
+        } else if (state.activeView === 'slaotif') {
+          const sm = computeSlaOtifMetrics(state.slaFilteredRows);
+          document.getElementById('filteredRowsSummary').textContent =
+            fmtInt(sm.totalOrders) + ' order · SLA ' + fmtPct(sm.slaOnTimePct) + ' · OTIF ' + fmtPct(sm.otifHitPct);
         } else {
           document.getElementById('filteredRowsSummary').textContent =
             fmtInt(m.totalRows) + ' baris · ' + fmtInt(m.totalUniqueSku) + ' SKU unik';
@@ -5703,6 +6688,7 @@
         document.getElementById('navCountQuality').textContent = fmtInt(m.suspectCount + m.inconsistentCount);
         document.getElementById('navCountUser').textContent = fmtInt(state.userProductivityStats.length);
         document.getElementById('navCountContainer').textContent = fmtInt(state.containerFilteredRows.length);
+        document.getElementById('navCountSlaOtif').textContent = fmtInt(state.slaFilteredRows.length);
 
         renderActiveView();
       }
@@ -5724,6 +6710,8 @@
           renderProductivityView();
         } else if (state.activeView === 'container') {
           renderContainerView();
+        } else if (state.activeView === 'slaotif') {
+          renderSlaOtifView();
         }
       }
 
@@ -5735,6 +6723,7 @@
         document.getElementById('refreshBtn').addEventListener('click', () => fetchSheetData(false));
         document.getElementById('retryFetchBtn').addEventListener('click', () => fetchSheetData(true));
         document.getElementById('retryContainerBtn').addEventListener('click', () => fetchSheetData(false));
+        document.getElementById('retrySlaOtifBtn').addEventListener('click', () => fetchSheetData(false));
         document.getElementById('themeToggleBtn').addEventListener('click', () => {
           const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
           setTheme(next, true);
@@ -5752,7 +6741,7 @@
         document.querySelectorAll('#sidebarNav .nav-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             switchView(btn.dataset.view);
-            if (btn.dataset.view !== 'container') {
+            if (btn.dataset.view !== 'container' && btn.dataset.view !== 'slaotif') {
               const m = computeMetrics();
               document.getElementById('filteredRowsSummary').textContent =
                 fmtInt(m.totalRows) + ' baris · ' + fmtInt(m.totalUniqueSku) + ' SKU unik';
@@ -5873,6 +6862,105 @@
           document.getElementById('navCountContainer').textContent = fmtInt(state.containerFilteredRows.length);
         });
 
+        // SLA & OTIF Filters
+        const bindSf = (id, key) => {
+          document.getElementById(id).addEventListener('input', (e) => {
+            state.slaFilters[key] = e.target.value;
+            state.tables.slaOtif.page = 1;
+            renderSlaOtifView();
+            document.getElementById('navCountSlaOtif').textContent = fmtInt(state.slaFilteredRows.length);
+          });
+        };
+        bindSf('sfDateFrom', 'dateFrom');
+        bindSf('sfDateTo', 'dateTo');
+        bindSf('sfShipTo', 'shipTo');
+        bindSf('sfType', 'type');
+        bindSf('sfSlaStatus', 'slaStatus');
+        bindSf('sfOtifStatus', 'otifStatus');
+        bindSf('sfCategory', 'category');
+        bindSf('sfSearch', 'search');
+
+        document.getElementById('sfQuickAllBtn').addEventListener('click', () => {
+          state.slaFilters.slaStatus = 'ALL';
+          state.slaFilters.otifStatus = 'ALL';
+          document.getElementById('sfSlaStatus').value = 'ALL';
+          document.getElementById('sfOtifStatus').value = 'ALL';
+          state.tables.slaOtif.page = 1;
+          renderSlaOtifView();
+          document.getElementById('navCountSlaOtif').textContent = fmtInt(state.slaFilteredRows.length);
+        });
+
+        document.getElementById('sfQuickDelayBtn').addEventListener('click', () => {
+          state.slaFilters.slaStatus = 'DELAY';
+          state.slaFilters.otifStatus = 'ALL';
+          document.getElementById('sfSlaStatus').value = 'DELAY';
+          document.getElementById('sfOtifStatus').value = 'ALL';
+          state.tables.slaOtif.page = 1;
+          renderSlaOtifView();
+          document.getElementById('navCountSlaOtif').textContent = fmtInt(state.slaFilteredRows.length);
+        });
+
+        document.getElementById('sfQuickOtifMissBtn').addEventListener('click', () => {
+          state.slaFilters.slaStatus = 'ALL';
+          state.slaFilters.otifStatus = 'MISS';
+          document.getElementById('sfSlaStatus').value = 'ALL';
+          document.getElementById('sfOtifStatus').value = 'MISS';
+          state.tables.slaOtif.page = 1;
+          renderSlaOtifView();
+          document.getElementById('navCountSlaOtif').textContent = fmtInt(state.slaFilteredRows.length);
+        });
+
+        document.getElementById('sfQuickQtyDiffBtn').addEventListener('click', () => {
+          state.slaFilters.slaStatus = 'ALL';
+          state.slaFilters.otifStatus = 'MISS_QTY';
+          document.getElementById('sfSlaStatus').value = 'ALL';
+          document.getElementById('sfOtifStatus').value = 'MISS_QTY';
+          state.tables.slaOtif.page = 1;
+          renderSlaOtifView();
+          document.getElementById('navCountSlaOtif').textContent = fmtInt(state.slaFilteredRows.length);
+        });
+
+        document.getElementById('sfResetBtn').addEventListener('click', () => {
+          state.slaFilters = {
+            dateFrom: '',
+            dateTo: '',
+            shipTo: 'ALL',
+            type: 'ALL',
+            slaStatus: 'ALL',
+            otifStatus: 'ALL',
+            category: 'ALL',
+            search: ''
+          };
+          document.getElementById('sfDateFrom').value = '';
+          document.getElementById('sfDateTo').value = '';
+          document.getElementById('sfShipTo').value = 'ALL';
+          document.getElementById('sfType').value = 'ALL';
+          document.getElementById('sfSlaStatus').value = 'ALL';
+          document.getElementById('sfOtifStatus').value = 'ALL';
+          document.getElementById('sfCategory').value = 'ALL';
+          document.getElementById('sfSearch').value = '';
+          state.tables.slaOtif.page = 1;
+          renderSlaOtifView();
+          document.getElementById('navCountSlaOtif').textContent = fmtInt(state.slaFilteredRows.length);
+        });
+
+        document.getElementById('slaOtifActiveChips').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-clear-sf]');
+          if (!btn) return;
+          const k = btn.dataset.clearSf;
+          if (k === 'dateFrom') { state.slaFilters.dateFrom = ''; document.getElementById('sfDateFrom').value = ''; }
+          else if (k === 'dateTo') { state.slaFilters.dateTo = ''; document.getElementById('sfDateTo').value = ''; }
+          else if (k === 'shipTo') { state.slaFilters.shipTo = 'ALL'; document.getElementById('sfShipTo').value = 'ALL'; }
+          else if (k === 'type') { state.slaFilters.type = 'ALL'; document.getElementById('sfType').value = 'ALL'; }
+          else if (k === 'slaStatus') { state.slaFilters.slaStatus = 'ALL'; document.getElementById('sfSlaStatus').value = 'ALL'; }
+          else if (k === 'otifStatus') { state.slaFilters.otifStatus = 'ALL'; document.getElementById('sfOtifStatus').value = 'ALL'; }
+          else if (k === 'category') { state.slaFilters.category = 'ALL'; document.getElementById('sfCategory').value = 'ALL'; }
+          else if (k === 'search') { state.slaFilters.search = ''; document.getElementById('sfSearch').value = ''; }
+          state.tables.slaOtif.page = 1;
+          renderSlaOtifView();
+          document.getElementById('navCountSlaOtif').textContent = fmtInt(state.slaFilteredRows.length);
+        });
+
         // Remove individual filter chip (Cycle Count)
         document.getElementById('activeFilterChips').addEventListener('click', (e) => {
           const btn = e.target.closest('button[data-clear-filter]');
@@ -5929,6 +7017,7 @@
         bindTableSort('inconsistentTable', 'inconsistent', renderQualityTables);
         bindTableSort('userProductivityTable', 'productivity', renderUserProductivityTable);
         bindTableSort('containerTable', 'container', renderContainerTable);
+        bindTableSort('slaOtifTable', 'slaOtif', renderSlaOtifTable);
 
         // Row Click -> Open Detail Drawer
         document.getElementById('skuTableBody').addEventListener('click', (e) => {
@@ -5954,6 +7043,13 @@
           const idx = parseInt(tr.dataset.openContainer, 10);
           const row = state.containerRawRows.find((r) => r.rowIndex === idx);
           openContainerDrawer(row);
+        });
+        document.getElementById('slaOtifTableBody').addEventListener('click', (e) => {
+          const tr = e.target.closest('tr[data-open-sla]');
+          if (!tr) return;
+          const idx = parseInt(tr.dataset.openSla, 10);
+          const row = state.slaRawRows.find((r) => r.rowIndex === idx);
+          openSlaOtifDrawer(row);
         });
 
         // Drawer close
@@ -6041,6 +7137,19 @@
           ]);
           exportCsv('sdc_batam_nagoya_data_container.csv',
             ['ORIGIN', 'SI', 'VENDOR', 'TYPE ARMADA', 'TUJUAN', 'DELIVERY DATE', 'CHECKOUT', 'MODA', 'NO CONTAINER', 'PELAYARAN', 'NAMA KAPAL', 'POO', 'ETD', 'ATD', 'ETA', 'ATA BY DC', 'POSITION', 'STATUS', 'DOCUMENT DITERIMA', 'REQUEST DOORING'],
+            rows
+          );
+        });
+
+        document.getElementById('exportSlaOtifCsvBtn').addEventListener('click', () => {
+          const cfg = state.tables.slaOtif;
+          const rows = sortArray(state.slaFilteredRows, cfg.sortKey, cfg.sortDir).map((r) => [
+            r.orderkey, r.externOrderkey, r.shipTo, r.shipToName, r.type, r.priority,
+            r.totalSku, r.qty, r.shippedQty, r.qtyDiff, r.orderDateDisplay, r.reqShipDisplay,
+            r.actualShipDisplay, r.slaDays, r.category, r.slaStatus, r.otifStatus, r.otifReason
+          ]);
+          exportCsv('sdc_batam_nagoya_sla_otif.csv',
+            ['ORDERKEY', 'EXTERNORDERKEY', 'SHIP TO', 'SHIP TO NAME', 'TYPE', 'PRIORITY', 'TOTALSKU', 'QTY', 'SHIPPED QTY', 'SELISIH QTY', 'ORDERDATE', 'REQUESTED SHIPDATE', 'ACTUAL SHIPDATE', 'SLA', 'CATEGORY', 'ACHIEVEMENT_SLA', 'OTIF', 'KETERANGAN_OTIF'],
             rows
           );
         });
