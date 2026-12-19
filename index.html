@@ -1365,6 +1365,97 @@
       color: var(--text-primary);
     }
 
+    .sla-mode-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .section-heading-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 4px 0 12px;
+    }
+
+    .section-heading-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .section-heading-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .summary-table-scroll {
+      overflow-x: auto;
+      max-height: none;
+      width: 100%;
+    }
+
+    table.summary-table thead th {
+      position: static;
+      text-align: center;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    table.summary-table thead th[data-sort="monthOrder"] {
+      text-align: left;
+    }
+
+    table.summary-table thead th.num {
+      text-align: right;
+    }
+
+    table.summary-table thead tr.group-row th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 7px 12px;
+    }
+
+    table.summary-table th.group-otif,
+    table.summary-table td.group-otif-start {
+      border-left: 1px solid var(--border-hairline);
+    }
+
+    table.summary-table th.group-sla,
+    table.summary-table td.group-sla-start {
+      border-left: 1px solid var(--border-hairline);
+    }
+
+    table.summary-table th.group-gap,
+    table.summary-table td.group-gap-start {
+      border-left: 1px solid var(--border-hairline);
+    }
+
+    table.summary-table tbody tr {
+      cursor: default;
+    }
+
+    table.summary-table tbody tr.is-current-month {
+      background: var(--accent-soft);
+    }
+
+    table.summary-table tfoot td {
+      position: static;
+    }
+
     .cell-truncate {
       max-width: 240px;
       white-space: nowrap;
@@ -2518,202 +2609,319 @@
             <button id="retrySlaOtifBtn" class="btn-primary" type="button">Coba lagi</button>
           </div>
 
-          <!-- Filter Khusus SLA & OTIF -->
-          <div class="filter-panel" style="margin-bottom: 16px;">
-            <div class="filter-grid">
-              <div class="filter-field">
-                <label class="filter-label" for="sfDateFrom">Actual Ship Dari</label>
-                <input id="sfDateFrom" class="filter-control" type="date" />
-              </div>
-              <div class="filter-field">
-                <label class="filter-label" for="sfDateTo">Actual Ship Sampai</label>
-                <input id="sfDateTo" class="filter-control" type="date" />
-              </div>
-              <div class="filter-field">
-                <label class="filter-label" for="sfShipTo">Ship To / Store</label>
-                <select id="sfShipTo" class="filter-control">
-                  <option value="ALL">Semua Store</option>
-                </select>
-              </div>
-              <div class="filter-field">
-                <label class="filter-label" for="sfType">Type</label>
-                <select id="sfType" class="filter-control">
-                  <option value="ALL">Semua Type</option>
-                </select>
-              </div>
-              <div class="filter-field">
-                <label class="filter-label" for="sfSlaStatus">SLA (Achievement)</label>
-                <select id="sfSlaStatus" class="filter-control">
-                  <option value="ALL">Semua SLA</option>
-                  <option value="ON_TIME">ON TIME</option>
-                  <option value="DELAY">DELAY</option>
-                </select>
-              </div>
-              <div class="filter-field">
-                <label class="filter-label" for="sfOtifStatus">Status OTIF</label>
-                <select id="sfOtifStatus" class="filter-control">
-                  <option value="ALL">Semua OTIF</option>
-                  <option value="HIT">HIT (On Time &amp; Qty Sama)</option>
-                  <option value="MISS">MISS (Semua)</option>
-                  <option value="MISS_QTY">MISS - On Time Qty Beda</option>
-                  <option value="MISS_DELAY">MISS - Delay</option>
-                </select>
-              </div>
-              <div class="filter-field">
-                <label class="filter-label" for="sfCategory">Kategori SLA</label>
-                <select id="sfCategory" class="filter-control">
-                  <option value="ALL">Semua Kategori</option>
-                </select>
-              </div>
-              <div class="filter-field span-3">
-                <label class="filter-label" for="sfSearch">Cari ORDERKEY, EXTERNORDERKEY, Ship To, atau Priority</label>
-                <input id="sfSearch" class="filter-control" type="search" placeholder="Ketik Orderkey, ExternOrderkey, atau Store..." />
-              </div>
+          <div id="slaSummaryErrorBanner" class="error-banner hidden" role="alert" style="margin-bottom: 16px;">
+            <div class="error-banner-text">
+              <strong>Gagal memuat sheet SUMMARY SLA &amp; OTIF</strong>
+              <span id="slaSummaryErrorMsg">Pastikan tab 'SUMMARY SLA &amp; OTIF' ada dan Google Sheet di-share 'Anyone with the link - Viewer'.</span>
             </div>
-
-            <div class="filter-actions-row">
-              <div class="segmented-ctrl" role="group" aria-label="Filter Cepat SLA & OTIF">
-                <button type="button" class="seg-btn active" id="sfQuickAllBtn">Semua Order</button>
-                <button type="button" class="seg-btn" id="sfQuickDelayBtn">SLA Delay</button>
-                <button type="button" class="seg-btn" id="sfQuickOtifMissBtn">OTIF MISS</button>
-                <button type="button" class="seg-btn" id="sfQuickQtyDiffBtn">On Time Qty Beda</button>
-              </div>
-              <div id="slaOtifActiveChips" class="active-chips"></div>
-              <button id="sfResetBtn" class="btn-ghost" type="button">Reset Filter</button>
-            </div>
+            <button id="retrySlaSummaryBtn" class="btn-primary" type="button">Coba lagi</button>
           </div>
 
-          <!-- KPI SLA & OTIF -->
-          <div id="slaOtifKpiGrid" class="kpi-grid" style="margin-bottom: 16px;"></div>
-
-          <!-- Ringkasan Perbandingan SLA vs OTIF -->
-          <div id="slaOtifComparisonStrip" class="comparison-strip" style="margin-bottom: 16px;">
+          <!-- Bar Mode Tampilan SLA & OTIF -->
+          <div class="sla-mode-bar" id="slaModeBar">
             <div>
-              <div class="comp-block-head">
-                <span class="comp-title">SLA (Ketepatan Waktu Pengiriman)</span>
-                <span class="comp-sub" id="compSlaTotalNote">0 order</span>
+              <div class="comp-title">Cakupan Tampilan SLA &amp; OTIF</div>
+              <div class="comp-sub" id="slaModeSubtitle">Menampilkan Summary Bulanan (Januari – Desember) dan Detail Order Bulan Berjalan</div>
+            </div>
+            <div class="segmented-ctrl" role="group" aria-label="Pilih tampilan SLA dan OTIF">
+              <button type="button" class="seg-btn active" data-sla-tab="all">Semua</button>
+              <button type="button" class="seg-btn" data-sla-tab="summary">Summary Jan &ndash; Des</button>
+              <button type="button" class="seg-btn" data-sla-tab="current">Bulan Berjalan</button>
+            </div>
+          </div>
+
+          <!-- ===============================================================
+               BAGIAN A: SUMMARY SLA & OTIF BULANAN (JANUARI - DESEMBER)
+               =============================================================== -->
+          <div id="slaSummarySection" style="margin-bottom: 22px;">
+            <div class="section-heading-row">
+              <div>
+                <h3 class="section-heading-title">Summary SLA &amp; OTIF Bulanan (Januari &ndash; Desember)</h3>
+                <p class="section-heading-sub" id="slaSummaryHeaderNote">Rekapitulasi performa bulanan dari sheet SUMMARY SLA &amp; OTIF</p>
               </div>
-              <div class="comp-metrics">
-                <span class="comp-stat" style="color: var(--hit-color)"><strong id="compSlaOnTimePct">0,0%</strong>On Time (<span id="compSlaOnTimeCnt">0</span> order)</span>
-                <span class="comp-stat" style="color: var(--miss-color)"><strong id="compSlaDelayPct">0,0%</strong>Delay (<span id="compSlaDelayCnt">0</span> order)</span>
+              <span class="badge badge-posted" id="slaSummaryYtdBadge">YTD: 0 order</span>
+            </div>
+
+            <!-- 4 KPI YTD Summary -->
+            <div id="slaSummaryKpiGrid" class="kpi-grid" style="margin-bottom: 16px;"></div>
+
+            <!-- Grafik Summary Bulanan -->
+            <div class="charts-grid" style="margin-bottom: 16px;">
+              <div class="chart-card col-span-8">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Tren % SLA vs % OTIF &amp; Volume Order (Jan &ndash; Des)</h3>
+                    <p class="card-subtitle">Perbandingan capaian persentase SLA dan OTIF serta total order setiap bulan</p>
+                  </div>
+                </div>
+                <div class="chart-box tall">
+                  <canvas id="chartSlaSummaryTrend"></canvas>
+                  <div id="emptySlaSummaryTrend" class="empty-state hidden">Belum ada data summary bulanan</div>
+                </div>
+              </div>
+
+              <div class="chart-card col-span-4">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Komposisi Order per Bulan</h3>
+                    <p class="card-subtitle">OTIF HIT vs On Time Qty Beda vs SLA Delay</p>
+                  </div>
+                </div>
+                <div class="chart-box tall">
+                  <canvas id="chartSlaSummaryBreakdown"></canvas>
+                  <div id="emptySlaSummaryBreakdown" class="empty-state hidden">Belum ada data summary bulanan</div>
+                </div>
               </div>
             </div>
-            <div class="comp-divider"></div>
-            <div>
-              <div class="comp-block-head">
-                <span class="comp-title">OTIF (On Time + QTY = Shipped Qty)</span>
-                <span class="comp-sub" id="compOtifMissBreak">-</span>
+
+            <!-- Tabel Summary SLA & OTIF Bulanan -->
+            <div class="table-card">
+              <div class="table-toolbar">
+                <div class="table-toolbar-left">
+                  <h3 class="card-title">Tabel Summary SLA &amp; OTIF (Januari &ndash; Desember)</h3>
+                  <p class="card-subtitle">Data aktual rekapitulasi bulanan OTIF &amp; SLA SDC Batam Nagoya. Klik kolom untuk mengurutkan.</p>
+                </div>
+                <div class="table-toolbar-right">
+                  <button id="exportSlaSummaryCsvBtn" class="btn-ghost" type="button">Export Summary CSV</button>
+                </div>
               </div>
-              <div class="comp-metrics">
-                <span class="comp-stat" style="color: var(--hit-color)"><strong id="compOtifHitPct">0,0%</strong>HIT (<span id="compOtifHitCnt">0</span> order)</span>
-                <span class="comp-stat" style="color: var(--miss-color)"><strong id="compOtifMissPct">0,0%</strong>MISS (<span id="compOtifMissCnt">0</span> order)</span>
+              <div class="summary-table-scroll">
+                <table class="data-table summary-table" id="slaSummaryTable">
+                  <thead>
+                    <tr class="group-row">
+                      <th rowspan="2" data-sort="monthOrder">Bulan</th>
+                      <th colspan="4" class="group-otif">OTIF (On Time In Full)</th>
+                      <th colspan="4" class="group-sla">SLA (Ketepatan Waktu)</th>
+                      <th colspan="2" class="group-gap">Selisih (On Time Qty Beda)</th>
+                    </tr>
+                    <tr>
+                      <th data-sort="otifHit" class="num group-otif">HIT</th>
+                      <th data-sort="otifMiss" class="num">MISS</th>
+                      <th data-sort="otifTotal" class="num">TOTAL</th>
+                      <th data-sort="otifPct" class="num">% OTIF</th>
+                      <th data-sort="slaHit" class="num group-sla">HIT</th>
+                      <th data-sort="slaMiss" class="num">MISS</th>
+                      <th data-sort="slaTotal" class="num">TOTAL</th>
+                      <th data-sort="slaPct" class="num">% SLA</th>
+                      <th data-sort="qtyOnlyMiss" class="num group-gap">Order Qty Beda</th>
+                      <th data-sort="gapPct" class="num">Gap %</th>
+                    </tr>
+                  </thead>
+                  <tbody id="slaSummaryTableBody"></tbody>
+                  <tfoot id="slaSummaryTableFoot"></tfoot>
+                </table>
               </div>
             </div>
           </div>
 
-          <!-- Grafik SLA & OTIF -->
-          <div class="charts-grid" style="margin-bottom: 16px;">
-            <div class="chart-card col-span-4">
-              <div class="card-header">
-                <div>
-                  <h3 class="card-title">Komposisi SLA</h3>
-                  <p class="card-subtitle">Proporsi order ON TIME vs DELAY</p>
-                </div>
-              </div>
-              <div class="chart-box">
-                <canvas id="chartSlaDonut"></canvas>
-                <div id="slaDonutOverlay" class="donut-center-overlay">
-                  <span id="slaDonutCenterVal" class="donut-center-val">0,0%</span>
-                  <span class="donut-center-lbl">SLA On Time</span>
-                </div>
-                <div id="emptySlaDonut" class="empty-state hidden">Belum ada data</div>
+          <!-- ===============================================================
+               BAGIAN B: MONITORING BULAN BERJALAN (DETAIL ORDER SLA & OTIF)
+               =============================================================== -->
+          <div id="slaCurrentSection">
+            <div class="section-heading-row">
+              <div>
+                <h3 class="section-heading-title">Detail SLA &amp; OTIF &mdash; Bulan Berjalan</h3>
+                <p class="section-heading-sub">Rincian order per STORE, TYPE, dan tanggal pengiriman aktual dari tab SLA &amp; OTIF</p>
               </div>
             </div>
 
-            <div class="chart-card col-span-4">
-              <div class="card-header">
-                <div>
-                  <h3 class="card-title">Komposisi OTIF</h3>
-                  <p class="card-subtitle">HIT vs MISS (Qty Beda &amp; Delay)</p>
+            <!-- Filter Khusus SLA & OTIF -->
+            <div class="filter-panel" style="margin-bottom: 16px;">
+              <div class="filter-grid">
+                <div class="filter-field">
+                  <label class="filter-label" for="sfDateFrom">Actual Ship Dari</label>
+                  <input id="sfDateFrom" class="filter-control" type="date" />
+                </div>
+                <div class="filter-field">
+                  <label class="filter-label" for="sfDateTo">Actual Ship Sampai</label>
+                  <input id="sfDateTo" class="filter-control" type="date" />
+                </div>
+                <div class="filter-field">
+                  <label class="filter-label" for="sfShipTo">Ship To / Store</label>
+                  <select id="sfShipTo" class="filter-control">
+                    <option value="ALL">Semua Store</option>
+                  </select>
+                </div>
+                <div class="filter-field">
+                  <label class="filter-label" for="sfType">Type</label>
+                  <select id="sfType" class="filter-control">
+                    <option value="ALL">Semua Type</option>
+                  </select>
+                </div>
+                <div class="filter-field">
+                  <label class="filter-label" for="sfSlaStatus">SLA (Achievement)</label>
+                  <select id="sfSlaStatus" class="filter-control">
+                    <option value="ALL">Semua SLA</option>
+                    <option value="ON_TIME">ON TIME</option>
+                    <option value="DELAY">DELAY</option>
+                  </select>
+                </div>
+                <div class="filter-field">
+                  <label class="filter-label" for="sfOtifStatus">Status OTIF</label>
+                  <select id="sfOtifStatus" class="filter-control">
+                    <option value="ALL">Semua OTIF</option>
+                    <option value="HIT">HIT (On Time &amp; Qty Sama)</option>
+                    <option value="MISS">MISS (Semua)</option>
+                    <option value="MISS_QTY">MISS - On Time Qty Beda</option>
+                    <option value="MISS_DELAY">MISS - Delay</option>
+                  </select>
+                </div>
+                <div class="filter-field">
+                  <label class="filter-label" for="sfCategory">Kategori SLA</label>
+                  <select id="sfCategory" class="filter-control">
+                    <option value="ALL">Semua Kategori</option>
+                  </select>
+                </div>
+                <div class="filter-field span-3">
+                  <label class="filter-label" for="sfSearch">Cari ORDERKEY, EXTERNORDERKEY, Ship To, atau Priority</label>
+                  <input id="sfSearch" class="filter-control" type="search" placeholder="Ketik Orderkey, ExternOrderkey, atau Store..." />
                 </div>
               </div>
-              <div class="chart-box">
-                <canvas id="chartOtifDonut"></canvas>
-                <div id="otifDonutOverlay" class="donut-center-overlay">
-                  <span id="otifDonutCenterVal" class="donut-center-val">0,0%</span>
-                  <span class="donut-center-lbl">OTIF HIT</span>
+
+              <div class="filter-actions-row">
+                <div class="segmented-ctrl" role="group" aria-label="Filter Cepat SLA & OTIF">
+                  <button type="button" class="seg-btn active" id="sfQuickAllBtn">Semua Order</button>
+                  <button type="button" class="seg-btn" id="sfQuickDelayBtn">SLA Delay</button>
+                  <button type="button" class="seg-btn" id="sfQuickOtifMissBtn">OTIF MISS</button>
+                  <button type="button" class="seg-btn" id="sfQuickQtyDiffBtn">On Time Qty Beda</button>
                 </div>
-                <div id="emptyOtifDonut" class="empty-state hidden">Belum ada data</div>
+                <div id="slaOtifActiveChips" class="active-chips"></div>
+                <button id="sfResetBtn" class="btn-ghost" type="button">Reset Filter</button>
               </div>
             </div>
 
-            <div class="chart-card col-span-4">
-              <div class="card-header">
-                <div>
-                  <h3 class="card-title">OTIF per Store (Ship To)</h3>
-                  <p class="card-subtitle">Jumlah order HIT vs MISS per tujuan</p>
+            <!-- KPI SLA & OTIF -->
+            <div id="slaOtifKpiGrid" class="kpi-grid" style="margin-bottom: 16px;"></div>
+
+            <!-- Ringkasan Perbandingan SLA vs OTIF -->
+            <div id="slaOtifComparisonStrip" class="comparison-strip" style="margin-bottom: 16px;">
+              <div>
+                <div class="comp-block-head">
+                  <span class="comp-title">SLA (Ketepatan Waktu Pengiriman)</span>
+                  <span class="comp-sub" id="compSlaTotalNote">0 order</span>
+                </div>
+                <div class="comp-metrics">
+                  <span class="comp-stat" style="color: var(--hit-color)"><strong id="compSlaOnTimePct">0,0%</strong>On Time (<span id="compSlaOnTimeCnt">0</span> order)</span>
+                  <span class="comp-stat" style="color: var(--miss-color)"><strong id="compSlaDelayPct">0,0%</strong>Delay (<span id="compSlaDelayCnt">0</span> order)</span>
                 </div>
               </div>
-              <div class="chart-box">
-                <canvas id="chartSlaOtifByStore"></canvas>
-                <div id="emptySlaOtifByStore" class="empty-state hidden">Belum ada data</div>
+              <div class="comp-divider"></div>
+              <div>
+                <div class="comp-block-head">
+                  <span class="comp-title">OTIF (On Time + QTY = Shipped Qty)</span>
+                  <span class="comp-sub" id="compOtifMissBreak">-</span>
+                </div>
+                <div class="comp-metrics">
+                  <span class="comp-stat" style="color: var(--hit-color)"><strong id="compOtifHitPct">0,0%</strong>HIT (<span id="compOtifHitCnt">0</span> order)</span>
+                  <span class="comp-stat" style="color: var(--miss-color)"><strong id="compOtifMissPct">0,0%</strong>MISS (<span id="compOtifMissCnt">0</span> order)</span>
+                </div>
               </div>
             </div>
 
-            <div class="chart-card col-span-12">
-              <div class="card-header">
-                <div>
-                  <h3 class="card-title">Tren Harian Order, % SLA &amp; % OTIF</h3>
-                  <p class="card-subtitle">Berdasarkan Actual Shipdate per hari</p>
+            <!-- Grafik SLA & OTIF -->
+            <div class="charts-grid" style="margin-bottom: 16px;">
+              <div class="chart-card col-span-4">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Komposisi SLA</h3>
+                    <p class="card-subtitle">Proporsi order ON TIME vs DELAY</p>
+                  </div>
+                </div>
+                <div class="chart-box">
+                  <canvas id="chartSlaDonut"></canvas>
+                  <div id="slaDonutOverlay" class="donut-center-overlay">
+                    <span id="slaDonutCenterVal" class="donut-center-val">0,0%</span>
+                    <span class="donut-center-lbl">SLA On Time</span>
+                  </div>
+                  <div id="emptySlaDonut" class="empty-state hidden">Belum ada data</div>
                 </div>
               </div>
-              <div class="chart-box tall">
-                <canvas id="chartSlaOtifTrend"></canvas>
-                <div id="emptySlaOtifTrend" class="empty-state hidden">Belum ada data</div>
-              </div>
-            </div>
-          </div>
 
-          <!-- Tabel Detail Order SLA & OTIF -->
-          <div class="table-card">
-            <div class="table-toolbar">
-              <div class="table-toolbar-left">
-                <h3 class="card-title">Daftar Order SLA &amp; OTIF</h3>
-                <p class="card-subtitle">OTIF HIT jika Achievement = ON TIME dan QTY = SHIPPED QTY. On Time dengan QTY &ne; SHIPPED QTY atau Delay = MISS.</p>
+              <div class="chart-card col-span-4">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Komposisi OTIF</h3>
+                    <p class="card-subtitle">HIT vs MISS (Qty Beda &amp; Delay)</p>
+                  </div>
+                </div>
+                <div class="chart-box">
+                  <canvas id="chartOtifDonut"></canvas>
+                  <div id="otifDonutOverlay" class="donut-center-overlay">
+                    <span id="otifDonutCenterVal" class="donut-center-val">0,0%</span>
+                    <span class="donut-center-lbl">OTIF HIT</span>
+                  </div>
+                  <div id="emptyOtifDonut" class="empty-state hidden">Belum ada data</div>
+                </div>
               </div>
-              <div class="table-toolbar-right">
-                <button id="exportSlaOtifCsvBtn" class="btn-ghost" type="button">Export CSV</button>
+
+              <div class="chart-card col-span-4">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">OTIF per Store (Ship To)</h3>
+                    <p class="card-subtitle">Jumlah order HIT vs MISS per tujuan</p>
+                  </div>
+                </div>
+                <div class="chart-box">
+                  <canvas id="chartSlaOtifByStore"></canvas>
+                  <div id="emptySlaOtifByStore" class="empty-state hidden">Belum ada data</div>
+                </div>
+              </div>
+
+              <div class="chart-card col-span-12">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Tren Harian Order, % SLA &amp; % OTIF</h3>
+                    <p class="card-subtitle">Berdasarkan Actual Shipdate per hari</p>
+                  </div>
+                </div>
+                <div class="chart-box tall">
+                  <canvas id="chartSlaOtifTrend"></canvas>
+                  <div id="emptySlaOtifTrend" class="empty-state hidden">Belum ada data</div>
+                </div>
               </div>
             </div>
-            <div class="table-scroll">
-              <table class="data-table" id="slaOtifTable">
-                <thead>
-                  <tr>
-                    <th data-sort="orderkey">ORDERKEY</th>
-                    <th data-sort="externOrderkey">EXTERNORDERKEY</th>
-                    <th data-sort="shipTo">SHIP TO</th>
-                    <th data-sort="shipToName">SHIP TO NAME</th>
-                    <th data-sort="type">TYPE</th>
-                    <th data-sort="priority">PRIORITY</th>
-                    <th data-sort="totalSku" class="num">TOTALSKU</th>
-                    <th data-sort="qty" class="num">QTY</th>
-                    <th data-sort="shippedQty" class="num">SHIPPED QTY</th>
-                    <th data-sort="qtyDiff" class="num">SELISIH QTY</th>
-                    <th data-sort="orderDateMs">ORDERDATE</th>
-                    <th data-sort="reqShipMs">REQUESTED SHIPDATE</th>
-                    <th data-sort="actualShipMs">ACTUAL SHIPDATE</th>
-                    <th data-sort="slaDays" class="num">SLA (Hr)</th>
-                    <th data-sort="category">CATEGORY</th>
-                    <th data-sort="slaStatus">SLA (ACHIEVEMENT)</th>
-                    <th data-sort="otifStatus">OTIF</th>
-                    <th data-sort="otifReason">KETERANGAN OTIF</th>
-                  </tr>
-                </thead>
-                <tbody id="slaOtifTableBody"></tbody>
-                <tfoot id="slaOtifTableFoot"></tfoot>
-              </table>
+
+            <!-- Tabel Detail Order SLA & OTIF -->
+            <div class="table-card">
+              <div class="table-toolbar">
+                <div class="table-toolbar-left">
+                  <h3 class="card-title">Daftar Order SLA &amp; OTIF</h3>
+                  <p class="card-subtitle">OTIF HIT jika Achievement = ON TIME dan QTY = SHIPPED QTY. On Time dengan QTY &ne; SHIPPED QTY atau Delay = MISS.</p>
+                </div>
+                <div class="table-toolbar-right">
+                  <button id="exportSlaOtifCsvBtn" class="btn-ghost" type="button">Export CSV</button>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table" id="slaOtifTable">
+                  <thead>
+                    <tr>
+                      <th data-sort="orderkey">ORDERKEY</th>
+                      <th data-sort="externOrderkey">EXTERNORDERKEY</th>
+                      <th data-sort="shipTo">SHIP TO</th>
+                      <th data-sort="shipToName">SHIP TO NAME</th>
+                      <th data-sort="type">TYPE</th>
+                      <th data-sort="priority">PRIORITY</th>
+                      <th data-sort="totalSku" class="num">TOTALSKU</th>
+                      <th data-sort="qty" class="num">QTY</th>
+                      <th data-sort="shippedQty" class="num">SHIPPED QTY</th>
+                      <th data-sort="qtyDiff" class="num">SELISIH QTY</th>
+                      <th data-sort="orderDateMs">ORDERDATE</th>
+                      <th data-sort="reqShipMs">REQUESTED SHIPDATE</th>
+                      <th data-sort="actualShipMs">ACTUAL SHIPDATE</th>
+                      <th data-sort="slaDays" class="num">SLA (Hr)</th>
+                      <th data-sort="category">CATEGORY</th>
+                      <th data-sort="slaStatus">SLA (ACHIEVEMENT)</th>
+                      <th data-sort="otifStatus">OTIF</th>
+                      <th data-sort="otifReason">KETERANGAN OTIF</th>
+                    </tr>
+                  </thead>
+                  <tbody id="slaOtifTableBody"></tbody>
+                  <tfoot id="slaOtifTableFoot"></tfoot>
+                </table>
+              </div>
+              <div class="table-pagination" id="slaOtifPagination"></div>
             </div>
-            <div class="table-pagination" id="slaOtifPagination"></div>
           </div>
         </section>
       </main>
@@ -2756,6 +2964,9 @@
         SHEET_NAME: 'CYCLE',
         CONTAINER_SHEET_NAME: 'Data Container',
         SLA_OTIF_SHEET_NAME: 'SLA & OTIF',
+        SLA_OTIF_GID: 1380669553,
+        SLA_OTIF_SUMMARY_SHEET_NAME: 'SUMMARY SLA & OTIF',
+        SLA_OTIF_SUMMARY_GID: 247648074,
         DEFAULT_CONTAINER_ORIGIN: 'AHI Jababeka',
         REFRESH_INTERVAL_MS: 60000,
         TARGET_HIT_RATE: 95,
@@ -2783,6 +2994,9 @@
         slaRawRows: [],
         slaFilteredRows: [],
         slaError: null,
+        slaSummaryRows: [],
+        slaSummaryError: null,
+        slaViewTab: 'all', // 'all' | 'summary' | 'current'
         lastUpdated: null,
         isLoading: false,
         fetchError: null,
@@ -2828,7 +3042,8 @@
           inconsistent: { sortKey: 'adddateMs', sortDir: 'desc' },
           productivity: { sortKey: 'totalRows', sortDir: 'desc', search: '' },
           container: { sortKey: 'deliveryMs', sortDir: 'desc', page: 1, pageSize: 25 },
-          slaOtif: { sortKey: 'actualShipMs', sortDir: 'desc', page: 1, pageSize: 25 }
+          slaOtif: { sortKey: 'actualShipMs', sortDir: 'desc', page: 1, pageSize: 25 },
+          slaSummary: { sortKey: 'monthOrder', sortDir: 'asc' }
         },
         charts: {}
       };
@@ -2838,6 +3053,7 @@
          ===================================================================== */
       const nfInt = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
       const nfDec1 = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      const nfDec2 = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const nfNum = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 });
 
       const MONTHS_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -2855,6 +3071,18 @@
       function fmtPct(n) {
         const val = Number.isFinite(n) ? n : 0;
         return nfDec1.format(val) + '%';
+      }
+
+      function fmtPct2(n) {
+        const val = Number.isFinite(n) ? n : 0;
+        return nfDec2.format(val) + '%';
+      }
+
+      function parsePercent(raw) {
+        if (raw === null || raw === undefined) return null;
+        const s = String(raw).replace(/%/g, '').trim();
+        if (!s || s === '-') return null;
+        return parseNumber(s);
       }
 
       function fmtSignedNum(n) {
@@ -2928,6 +3156,7 @@
         } else if (state.activeView === 'container') {
           renderContainerCharts();
         } else if (state.activeView === 'slaotif') {
+          renderSlaSummaryCharts();
           renderSlaOtifCharts();
         }
       }
@@ -3000,19 +3229,22 @@
         state.fetchError = null;
         state.containerError = null;
         state.slaError = null;
+        state.slaSummaryError = null;
         updateRefreshButtonUI(true);
         document.getElementById('fetchErrorBanner').classList.add('hidden');
         document.getElementById('containerErrorBanner').classList.add('hidden');
         document.getElementById('slaOtifErrorBanner').classList.add('hidden');
+        document.getElementById('slaSummaryErrorBanner').classList.add('hidden');
 
         if (showSkeleton && state.rawRows.length === 0) {
           document.getElementById('loadingSkeleton').classList.remove('hidden');
         }
 
-        const [cycleRes, containerRes, slaRes] = await Promise.allSettled([
+        const [cycleRes, containerRes, slaRes, slaSummaryRes] = await Promise.allSettled([
           fetchSheetWithFallback(CONFIG.SHEET_NAME, 0),
           fetchSheetWithFallback(CONFIG.CONTAINER_SHEET_NAME, null),
-          fetchSheetWithFallback(CONFIG.SLA_OTIF_SHEET_NAME, null)
+          fetchSheetWithFallback(CONFIG.SLA_OTIF_SHEET_NAME, CONFIG.SLA_OTIF_GID),
+          fetchSheetWithFallback(CONFIG.SLA_OTIF_SUMMARY_SHEET_NAME, CONFIG.SLA_OTIF_SUMMARY_GID)
         ]);
 
         state.isLoading = false;
@@ -3052,7 +3284,22 @@
             "Pastikan tab '" + CONFIG.SLA_OTIF_SHEET_NAME + "' ada dan Google Sheet di-share 'Anyone with the link - Viewer'.";
         }
 
-        if (cycleRes.status === 'fulfilled' || containerRes.status === 'fulfilled' || slaRes.status === 'fulfilled') {
+        if (slaSummaryRes.status === 'fulfilled') {
+          const slaSummaryMatrix = parseCSV(slaSummaryRes.value);
+          state.slaSummaryRows = normalizeSlaSummaryRows(slaSummaryMatrix);
+        } else {
+          state.slaSummaryError = slaSummaryRes.reason ? slaSummaryRes.reason.message : 'Gagal memuat sheet SUMMARY SLA & OTIF';
+          document.getElementById('slaSummaryErrorBanner').classList.remove('hidden');
+          document.getElementById('slaSummaryErrorMsg').textContent =
+            "Pastikan tab '" + CONFIG.SLA_OTIF_SUMMARY_SHEET_NAME + "' ada dan Google Sheet di-share 'Anyone with the link - Viewer'.";
+        }
+
+        if (
+          cycleRes.status === 'fulfilled' ||
+          containerRes.status === 'fulfilled' ||
+          slaRes.status === 'fulfilled' ||
+          slaSummaryRes.status === 'fulfilled'
+        ) {
           state.lastUpdated = new Date();
           updateLastUpdatedUI();
         }
@@ -6152,7 +6399,480 @@
         };
       }
 
+      const SUMMARY_MONTH_MAP = {
+        jan: { order: 1, full: 'Januari' },
+        januari: { order: 1, full: 'Januari' },
+        january: { order: 1, full: 'Januari' },
+        feb: { order: 2, full: 'Februari' },
+        februari: { order: 2, full: 'Februari' },
+        february: { order: 2, full: 'Februari' },
+        mar: { order: 3, full: 'Maret' },
+        maret: { order: 3, full: 'Maret' },
+        march: { order: 3, full: 'Maret' },
+        apr: { order: 4, full: 'April' },
+        april: { order: 4, full: 'April' },
+        may: { order: 5, full: 'Mei' },
+        mei: { order: 5, full: 'Mei' },
+        jun: { order: 6, full: 'Juni' },
+        juni: { order: 6, full: 'Juni' },
+        june: { order: 6, full: 'Juni' },
+        jul: { order: 7, full: 'Juli' },
+        juli: { order: 7, full: 'Juli' },
+        july: { order: 7, full: 'Juli' },
+        aug: { order: 8, full: 'Agustus' },
+        agu: { order: 8, full: 'Agustus' },
+        agustus: { order: 8, full: 'Agustus' },
+        august: { order: 8, full: 'Agustus' },
+        sep: { order: 9, full: 'September' },
+        sept: { order: 9, full: 'September' },
+        september: { order: 9, full: 'September' },
+        oct: { order: 10, full: 'Oktober' },
+        okt: { order: 10, full: 'Oktober' },
+        oktober: { order: 10, full: 'Oktober' },
+        october: { order: 10, full: 'Oktober' },
+        nov: { order: 11, full: 'November' },
+        november: { order: 11, full: 'November' },
+        dec: { order: 12, full: 'Desember' },
+        des: { order: 12, full: 'Desember' },
+        desember: { order: 12, full: 'Desember' },
+        december: { order: 12, full: 'Desember' }
+      };
+
+      function getCurrentJakartaMonthNumber() {
+        try {
+          const parts = new Intl.DateTimeFormat('en-US', {
+            timeZone: CONFIG.TIMEZONE,
+            month: 'numeric'
+          }).formatToParts(new Date());
+          const m = parts.find((p) => p.type === 'month');
+          return m ? parseInt(m.value, 10) : (new Date().getMonth() + 1);
+        } catch (e) {
+          return new Date().getMonth() + 1;
+        }
+      }
+
+      function normalizeSlaSummaryRows(matrix) {
+        if (!Array.isArray(matrix) || matrix.length < 2) return [];
+        const headers = matrix[0].map((h) => String(h || '').trim().toUpperCase().replace(/\s+/g, ' '));
+
+        let otifHitIdx = headers.indexOf('OTIF HIT');
+        if (otifHitIdx === -1) otifHitIdx = 1;
+        let slaHitIdx = headers.indexOf('SLA HIT');
+        if (slaHitIdx === -1) slaHitIdx = otifHitIdx + 4;
+
+        const otifMissIdx = otifHitIdx + 1;
+        const otifTotalIdx = otifHitIdx + 2;
+        const otifPctIdx = otifHitIdx + 3;
+
+        const slaMissIdx = slaHitIdx + 1;
+        const slaTotalIdx = slaHitIdx + 2;
+        const slaPctIdx = slaHitIdx + 3;
+
+        const getCell = (row, idx) => (idx >= 0 && idx < row.length ? String(row[idx] ?? '').trim() : '');
+        const rows = [];
+        const currentMonthNum = getCurrentJakartaMonthNumber();
+
+        for (let r = 1; r < matrix.length; r++) {
+          const row = matrix[r];
+          const bulanRaw = getCell(row, 0);
+          if (!bulanRaw) continue;
+          if (/^(total|grand\s*total|rata|avg|summary)/i.test(bulanRaw)) continue;
+
+          const monthKey = bulanRaw.toLowerCase().replace(/[^a-z]/g, '');
+          const monthInfo = SUMMARY_MONTH_MAP[monthKey] || null;
+          const monthOrder = monthInfo ? monthInfo.order : (100 + r);
+          const bulanFull = monthInfo ? monthInfo.full : bulanRaw;
+
+          const otifHit = parseNumber(getCell(row, otifHitIdx));
+          const otifMiss = parseNumber(getCell(row, otifMissIdx));
+          let otifTotal = parseNumber(getCell(row, otifTotalIdx));
+          if (otifTotal === 0 && (otifHit > 0 || otifMiss > 0)) {
+            otifTotal = otifHit + otifMiss;
+          }
+          const otifPctParsed = parsePercent(getCell(row, otifPctIdx));
+          const otifPct = otifPctParsed !== null ? otifPctParsed : (otifTotal > 0 ? (otifHit / otifTotal) * 100 : 0);
+
+          const slaHit = parseNumber(getCell(row, slaHitIdx));
+          const slaMiss = parseNumber(getCell(row, slaMissIdx));
+          let slaTotal = parseNumber(getCell(row, slaTotalIdx));
+          if (slaTotal === 0 && (slaHit > 0 || slaMiss > 0)) {
+            slaTotal = slaHit + slaMiss;
+          }
+          const slaPctParsed = parsePercent(getCell(row, slaPctIdx));
+          const slaPct = slaPctParsed !== null ? slaPctParsed : (slaTotal > 0 ? (slaHit / slaTotal) * 100 : 0);
+
+          const qtyOnlyMiss = Math.max(0, otifMiss - slaMiss);
+          const gapPct = slaPct - otifPct;
+
+          rows.push({
+            rowIndex: r + 1,
+            bulanDisplay: bulanRaw,
+            bulanFull,
+            monthOrder,
+            isCurrentMonth: monthOrder === currentMonthNum,
+            otifHit,
+            otifMiss,
+            otifTotal,
+            otifPct,
+            slaHit,
+            slaMiss,
+            slaTotal,
+            slaPct,
+            qtyOnlyMiss,
+            gapPct
+          });
+        }
+
+        return rows;
+      }
+
+      function computeSlaSummaryTotals(rows) {
+        const activeRows = rows.filter((r) => r.slaTotal > 0 || r.otifTotal > 0);
+        let sumOtifHit = 0;
+        let sumOtifMiss = 0;
+        let sumOtifTotal = 0;
+        let sumSlaHit = 0;
+        let sumSlaMiss = 0;
+        let sumSlaTotal = 0;
+        let sumQtyOnlyMiss = 0;
+
+        activeRows.forEach((r) => {
+          sumOtifHit += r.otifHit;
+          sumOtifMiss += r.otifMiss;
+          sumOtifTotal += r.otifTotal;
+          sumSlaHit += r.slaHit;
+          sumSlaMiss += r.slaMiss;
+          sumSlaTotal += r.slaTotal;
+          sumQtyOnlyMiss += r.qtyOnlyMiss;
+        });
+
+        const ytdOtifPct = sumOtifTotal > 0 ? (sumOtifHit / sumOtifTotal) * 100 : 0;
+        const ytdSlaPct = sumSlaTotal > 0 ? (sumSlaHit / sumSlaTotal) * 100 : 0;
+        const ytdGapPct = ytdSlaPct - ytdOtifPct;
+
+        const bestOtif = activeRows.slice().sort((a, b) => b.otifPct - a.otifPct)[0] || null;
+        const worstOtif = activeRows.slice().sort((a, b) => a.otifPct - b.otifPct)[0] || null;
+        const bestSla = activeRows.slice().sort((a, b) => b.slaPct - a.slaPct)[0] || null;
+
+        return {
+          monthCount: activeRows.length,
+          sumOtifHit,
+          sumOtifMiss,
+          sumOtifTotal,
+          ytdOtifPct,
+          sumSlaHit,
+          sumSlaMiss,
+          sumSlaTotal,
+          ytdSlaPct,
+          sumQtyOnlyMiss,
+          ytdGapPct,
+          bestOtif,
+          worstOtif,
+          bestSla
+        };
+      }
+
+      function updateSlaViewTabUI() {
+        const tab = state.slaViewTab || 'all';
+        document.querySelectorAll('#slaModeBar .seg-btn[data-sla-tab]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.slaTab === tab);
+        });
+        document.getElementById('slaSummarySection').classList.toggle('hidden', tab === 'current');
+        document.getElementById('slaCurrentSection').classList.toggle('hidden', tab === 'summary');
+
+        const sub = document.getElementById('slaModeSubtitle');
+        if (tab === 'summary') {
+          sub.textContent = 'Menampilkan rekapitulasi Summary SLA & OTIF dari Januari hingga Desember';
+        } else if (tab === 'current') {
+          sub.textContent = 'Menampilkan detail order SLA & OTIF untuk bulan berjalan';
+        } else {
+          sub.textContent = 'Menampilkan Summary Bulanan (Januari – Desember) dan Detail Order Bulan Berjalan';
+        }
+      }
+
+      function renderSlaSummaryKPIs() {
+        const rows = state.slaSummaryRows;
+        const t = computeSlaSummaryTotals(rows);
+
+        document.getElementById('slaSummaryYtdBadge').textContent =
+          'YTD ' + fmtInt(t.monthCount) + ' Bulan · ' + fmtInt(t.sumSlaTotal || t.sumOtifTotal) + ' order';
+
+        if (rows.length > 0) {
+          const sortedChrono = rows.slice().sort((a, b) => a.monthOrder - b.monthOrder);
+          const first = sortedChrono[0];
+          const last = sortedChrono[sortedChrono.length - 1];
+          document.getElementById('slaSummaryHeaderNote').textContent =
+            'Periode ' + first.bulanFull + ' – ' + last.bulanFull + ' · Total ' + fmtInt(t.sumSlaTotal || t.sumOtifTotal) + ' order dari tab SUMMARY SLA & OTIF';
+        } else {
+          document.getElementById('slaSummaryHeaderNote').textContent =
+            'Rekapitulasi performa bulanan dari sheet SUMMARY SLA & OTIF';
+        }
+
+        const totalOrderAll = t.sumSlaTotal || t.sumOtifTotal;
+        const cards = [
+          {
+            focal: true,
+            label: 'YTD SLA (% On Time)',
+            value: fmtPct2(t.ytdSlaPct),
+            extraRight: totalOrderAll > 0
+              ? '<span class="badge ' + (t.ytdSlaPct >= CONFIG.TARGET_HIT_RATE ? 'badge-hit' : 'badge-disc') + ' tabular-nums">' + fmtInt(t.sumSlaHit) + ' / ' + fmtInt(t.sumSlaTotal) + '</span>'
+              : '',
+            colorStyle: totalOrderAll === 0 ? '' : (t.ytdSlaPct >= CONFIG.TARGET_HIT_RATE ? 'color: var(--hit-color)' : 'color: var(--disc-color)'),
+            sub: 'HIT: ' + fmtInt(t.sumSlaHit) + ' · MISS (Delay): ' + fmtInt(t.sumSlaMiss) + ' order',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>'
+          },
+          {
+            focal: true,
+            label: 'YTD OTIF (% HIT)',
+            value: fmtPct2(t.ytdOtifPct),
+            extraRight: totalOrderAll > 0
+              ? '<span class="badge ' + (t.ytdOtifPct >= CONFIG.TARGET_HIT_RATE ? 'badge-hit' : 'badge-posted') + ' tabular-nums">' + fmtInt(t.sumOtifHit) + ' / ' + fmtInt(t.sumOtifTotal) + '</span>'
+              : '',
+            colorStyle: totalOrderAll === 0 ? '' : (t.ytdOtifPct >= CONFIG.TARGET_HIT_RATE ? 'color: var(--hit-color)' : 'color: var(--posted-color)'),
+            sub: 'HIT: ' + fmtInt(t.sumOtifHit) + ' · MISS: ' + fmtInt(t.sumOtifMiss) + ' (' + fmtInt(t.sumQtyOnlyMiss) + ' Qty Beda)',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>'
+          },
+          {
+            label: 'Total Order (Jan – Des)',
+            value: fmtInt(totalOrderAll),
+            sub: fmtInt(t.monthCount) + ' bulan tercatat · Gap SLA vs OTIF: ' + fmtPct2(t.ytdGapPct),
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>'
+          },
+          {
+            label: 'OTIF Tertinggi & Terendah',
+            value: t.bestOtif ? (t.bestOtif.bulanDisplay + ': ' + fmtPct2(t.bestOtif.otifPct)) : '-',
+            colorStyle: t.bestOtif ? 'color: var(--hit-color); font-size: 22px;' : '',
+            sub: t.worstOtif
+              ? ('Terendah: ' + t.worstOtif.bulanDisplay + ' (' + fmtPct2(t.worstOtif.otifPct) + ') · Best SLA: ' + (t.bestSla ? t.bestSla.bulanDisplay + ' (' + fmtPct2(t.bestSla.slaPct) + ')' : '-'))
+              : 'Belum ada data bulanan',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>'
+          }
+        ];
+
+        document.getElementById('slaSummaryKpiGrid').innerHTML = cards.map((c) => (
+          '<article class="kpi-card ' + (c.focal ? 'kpi-focal' : '') + '">' +
+            '<div class="kpi-top">' +
+              '<span class="kpi-label">' + escapeHtml(c.label) + '</span>' +
+              '<span class="kpi-icon" aria-hidden="true">' + c.icon + '</span>' +
+            '</div>' +
+            '<div class="kpi-value-row">' +
+              '<span class="kpi-value" style="' + (c.colorStyle || '') + '">' + escapeHtml(c.value) + '</span>' +
+              (c.extraRight || '') +
+            '</div>' +
+            '<div class="kpi-sub">' + escapeHtml(c.sub) + '</div>' +
+          '</article>'
+        )).join('');
+      }
+
+      function renderSlaSummaryCharts() {
+        if (typeof Chart === 'undefined') return;
+        const rows = state.slaSummaryRows.slice().sort((a, b) => a.monthOrder - b.monthOrder);
+        const gridColor = getCssVar('--chart-grid');
+        const tickColor = getCssVar('--chart-tick');
+        const hitColor = '#16a34a';
+        const missColor = '#dc2626';
+        const warnColor = '#d97706';
+        const accentColor = getCssVar('--accent') || '#c8102e';
+        const postedColor = getCssVar('--posted-color') || '#1d4ed8';
+
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = tickColor;
+
+        // 1. Tren % SLA vs % OTIF & Volume Order Bulanan
+        setChartEmpty('chartSlaSummaryTrend', 'emptySlaSummaryTrend', null, rows.length === 0);
+        if (state.charts.slaSummaryTrend) state.charts.slaSummaryTrend.destroy();
+        if (rows.length > 0) {
+          state.charts.slaSummaryTrend = new Chart(document.getElementById('chartSlaSummaryTrend'), {
+            type: 'bar',
+            data: {
+              labels: rows.map((r) => r.bulanDisplay),
+              datasets: [
+                {
+                  type: 'bar',
+                  label: 'Total Order',
+                  data: rows.map((r) => r.slaTotal || r.otifTotal),
+                  backgroundColor: 'rgba(100, 116, 139, 0.28)',
+                  borderColor: 'rgba(100, 116, 139, 0.65)',
+                  borderWidth: 1,
+                  borderRadius: 4,
+                  yAxisID: 'y'
+                },
+                {
+                  type: 'line',
+                  label: '% SLA HIT',
+                  data: rows.map((r) => ((r.slaTotal || r.otifTotal) > 0 ? Number(r.slaPct.toFixed(2)) : null)),
+                  borderColor: postedColor,
+                  backgroundColor: postedColor,
+                  borderWidth: 2.5,
+                  tension: 0.25,
+                  pointRadius: 4,
+                  spanGaps: false,
+                  yAxisID: 'y1'
+                },
+                {
+                  type: 'line',
+                  label: '% OTIF HIT',
+                  data: rows.map((r) => ((r.otifTotal || r.slaTotal) > 0 ? Number(r.otifPct.toFixed(2)) : null)),
+                  borderColor: accentColor,
+                  backgroundColor: accentColor,
+                  borderWidth: 2.5,
+                  tension: 0.25,
+                  pointRadius: 4,
+                  spanGaps: false,
+                  yAxisID: 'y1'
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              scales: {
+                x: { grid: { display: false } },
+                y: {
+                  type: 'linear',
+                  position: 'left',
+                  beginAtZero: true,
+                  grid: { color: gridColor },
+                  title: { display: true, text: 'Total Order' },
+                  ticks: { callback: (v) => fmtInt(v) }
+                },
+                y1: {
+                  type: 'linear',
+                  position: 'right',
+                  min: 0,
+                  max: 100,
+                  grid: { drawOnChartArea: false },
+                  title: { display: true, text: '% SLA / OTIF' },
+                  ticks: { callback: (v) => fmtInt(v) + '%' }
+                }
+              },
+              plugins: {
+                legend: { position: 'bottom' },
+                tooltip: {
+                  callbacks: {
+                    afterBody: (items) => {
+                      if (!items.length) return '';
+                      const r = rows[items[0].dataIndex];
+                      return 'SLA: ' + fmtInt(r.slaHit) + ' HIT / ' + fmtInt(r.slaMiss) + ' MISS' +
+                        ' | OTIF: ' + fmtInt(r.otifHit) + ' HIT / ' + fmtInt(r.otifMiss) + ' MISS (' + fmtInt(r.qtyOnlyMiss) + ' Qty Beda)';
+                    },
+                    label: (ctx) => {
+                      if (ctx.datasetIndex === 0) return ctx.dataset.label + ': ' + fmtInt(ctx.parsed.y) + ' order';
+                      return ctx.dataset.label + ': ' + fmtPct2(ctx.parsed.y);
+                    }
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        // 2. Komposisi Order Bulanan (OTIF HIT vs On Time Qty Beda vs SLA Delay)
+        setChartEmpty('chartSlaSummaryBreakdown', 'emptySlaSummaryBreakdown', null, rows.length === 0);
+        if (state.charts.slaSummaryBreakdown) state.charts.slaSummaryBreakdown.destroy();
+        if (rows.length > 0) {
+          state.charts.slaSummaryBreakdown = new Chart(document.getElementById('chartSlaSummaryBreakdown'), {
+            type: 'bar',
+            data: {
+              labels: rows.map((r) => r.bulanDisplay),
+              datasets: [
+                { label: 'OTIF HIT', data: rows.map((r) => r.otifHit), backgroundColor: hitColor, borderRadius: 2 },
+                { label: 'On Time Qty Beda', data: rows.map((r) => r.qtyOnlyMiss), backgroundColor: warnColor, borderRadius: 2 },
+                { label: 'SLA Delay', data: rows.map((r) => r.slaMiss), backgroundColor: missColor, borderRadius: 2 }
+              ]
+            },
+            options: {
+              indexAxis: 'y',
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                x: { stacked: true, beginAtZero: true, grid: { color: gridColor }, ticks: { callback: (v) => fmtInt(v) } },
+                y: { stacked: true, grid: { display: false } }
+              },
+              plugins: {
+                legend: { position: 'bottom', labels: { boxWidth: 10 } },
+                tooltip: {
+                  callbacks: {
+                    afterBody: (items) => {
+                      if (!items.length) return '';
+                      const r = rows[items[0].dataIndex];
+                      return 'Total: ' + fmtInt(r.otifTotal || r.slaTotal) + ' order | % SLA: ' + fmtPct2(r.slaPct) + ' | % OTIF: ' + fmtPct2(r.otifPct);
+                    },
+                    label: (ctx) => ctx.dataset.label + ': ' + fmtInt(ctx.parsed.x) + ' order'
+                  }
+                }
+              }
+            }
+          });
+        }
+      }
+
+      function renderSlaSummaryTable() {
+        const cfg = state.tables.slaSummary;
+        const sorted = sortArray(state.slaSummaryRows, cfg.sortKey, cfg.sortDir);
+        updateSortHeaderIndicators('slaSummaryTable', cfg.sortKey, cfg.sortDir);
+
+        const tbody = document.getElementById('slaSummaryTableBody');
+        const tfoot = document.getElementById('slaSummaryTableFoot');
+
+        if (sorted.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:28px;color:var(--text-muted);">Belum ada data summary SLA &amp; OTIF</td></tr>';
+          tfoot.innerHTML = '';
+          return;
+        }
+
+        const pctBadgeClass = (pct) => {
+          if (pct >= CONFIG.TARGET_HIT_RATE) return 'badge-hit';
+          if (pct >= 85) return 'badge-disc';
+          return 'badge-miss';
+        };
+
+        tbody.innerHTML = sorted.map((r) => {
+          const hasData = (r.otifTotal > 0 || r.slaTotal > 0);
+          const otifBadge = hasData ? ('<span class="badge ' + pctBadgeClass(r.otifPct) + '">' + fmtPct2(r.otifPct) + '</span>') : '-';
+          const slaBadge = hasData ? ('<span class="badge ' + pctBadgeClass(r.slaPct) + '">' + fmtPct2(r.slaPct) + '</span>') : '-';
+          const curTag = r.isCurrentMonth
+            ? ' <span class="badge badge-posted" style="font-size:10px;padding:1px 6px;">Berjalan</span>'
+            : '';
+
+          return '<tr class="' + (r.isCurrentMonth ? 'is-current-month' : '') + '">' +
+            '<td style="white-space:nowrap;font-weight:700;">' + escapeHtml(r.bulanDisplay) +
+              (r.bulanFull !== r.bulanDisplay ? ' <span style="font-weight:400;color:var(--text-muted);font-size:12px;">(' + escapeHtml(r.bulanFull) + ')</span>' : '') +
+              curTag +
+            '</td>' +
+            '<td class="num group-otif-start" style="color:var(--hit-color);font-weight:600;">' + fmtInt(r.otifHit) + '</td>' +
+            '<td class="num" style="color:var(--miss-color);font-weight:600;">' + fmtInt(r.otifMiss) + '</td>' +
+            '<td class="num" style="font-weight:600;">' + fmtInt(r.otifTotal) + '</td>' +
+            '<td class="num">' + otifBadge + '</td>' +
+            '<td class="num group-sla-start" style="color:var(--hit-color);font-weight:600;">' + fmtInt(r.slaHit) + '</td>' +
+            '<td class="num" style="color:var(--miss-color);font-weight:600;">' + fmtInt(r.slaMiss) + '</td>' +
+            '<td class="num" style="font-weight:600;">' + fmtInt(r.slaTotal) + '</td>' +
+            '<td class="num">' + slaBadge + '</td>' +
+            '<td class="num group-gap-start" style="color:var(--disc-color);font-weight:600;">' + fmtInt(r.qtyOnlyMiss) + '</td>' +
+            '<td class="num">' + fmtPct2(r.gapPct) + '</td>' +
+          '</tr>';
+        }).join('');
+
+        const t = computeSlaSummaryTotals(state.slaSummaryRows);
+        tfoot.innerHTML =
+          '<tr>' +
+            '<td>Total YTD (' + fmtInt(t.monthCount) + ' bulan)</td>' +
+            '<td class="num group-otif-start" style="color:var(--hit-color);">' + fmtInt(t.sumOtifHit) + '</td>' +
+            '<td class="num" style="color:var(--miss-color);">' + fmtInt(t.sumOtifMiss) + '</td>' +
+            '<td class="num">' + fmtInt(t.sumOtifTotal) + '</td>' +
+            '<td class="num"><span class="badge ' + pctBadgeClass(t.ytdOtifPct) + '">' + fmtPct2(t.ytdOtifPct) + '</span></td>' +
+            '<td class="num group-sla-start" style="color:var(--hit-color);">' + fmtInt(t.sumSlaHit) + '</td>' +
+            '<td class="num" style="color:var(--miss-color);">' + fmtInt(t.sumSlaMiss) + '</td>' +
+            '<td class="num">' + fmtInt(t.sumSlaTotal) + '</td>' +
+            '<td class="num"><span class="badge ' + pctBadgeClass(t.ytdSlaPct) + '">' + fmtPct2(t.ytdSlaPct) + '</span></td>' +
+            '<td class="num group-gap-start" style="color:var(--disc-color);">' + fmtInt(t.sumQtyOnlyMiss) + '</td>' +
+            '<td class="num">' + fmtPct2(t.ytdGapPct) + '</td>' +
+          '</tr>';
+      }
+
       function renderSlaOtifView() {
+        updateSlaViewTabUI();
         computeFilteredSlaOtifData();
         const f = state.slaFilters;
         const m = computeSlaOtifMetrics(state.slaFilteredRows);
@@ -6187,10 +6907,14 @@
             )).join('');
 
         if (state.activeView === 'slaotif') {
+          const sumTotals = computeSlaSummaryTotals(state.slaSummaryRows);
           document.getElementById('filteredRowsSummary').textContent =
-            fmtInt(m.totalOrders) + ' order · SLA ' + fmtPct(m.slaOnTimePct) + ' · OTIF ' + fmtPct(m.otifHitPct);
+            'Summary YTD ' + fmtInt(sumTotals.monthCount) + ' bln (' + fmtInt(sumTotals.sumSlaTotal || sumTotals.sumOtifTotal) + ' order) · Bulan Berjalan: ' + fmtInt(m.totalOrders) + ' order';
         }
 
+        renderSlaSummaryKPIs();
+        renderSlaSummaryCharts();
+        renderSlaSummaryTable();
         renderSlaOtifKPIs(m);
         renderSlaOtifCharts(m);
         renderSlaOtifTable();
@@ -6724,9 +7448,24 @@
         document.getElementById('retryFetchBtn').addEventListener('click', () => fetchSheetData(true));
         document.getElementById('retryContainerBtn').addEventListener('click', () => fetchSheetData(false));
         document.getElementById('retrySlaOtifBtn').addEventListener('click', () => fetchSheetData(false));
+        document.getElementById('retrySlaSummaryBtn').addEventListener('click', () => fetchSheetData(false));
         document.getElementById('themeToggleBtn').addEventListener('click', () => {
           const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
           setTheme(next, true);
+        });
+
+        // Mode Tampilan SLA & OTIF (Semua / Summary Jan-Des / Bulan Berjalan)
+        document.querySelectorAll('#slaModeBar .seg-btn[data-sla-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.slaViewTab = btn.dataset.slaTab;
+            updateSlaViewTabUI();
+            if (state.slaViewTab !== 'current') {
+              renderSlaSummaryCharts();
+            }
+            if (state.slaViewTab !== 'summary') {
+              renderSlaOtifCharts();
+            }
+          });
         });
 
         // Mobile Sidebar Drawer
@@ -7018,6 +7757,7 @@
         bindTableSort('userProductivityTable', 'productivity', renderUserProductivityTable);
         bindTableSort('containerTable', 'container', renderContainerTable);
         bindTableSort('slaOtifTable', 'slaOtif', renderSlaOtifTable);
+        bindTableSort('slaSummaryTable', 'slaSummary', renderSlaSummaryTable);
 
         // Row Click -> Open Detail Drawer
         document.getElementById('skuTableBody').addEventListener('click', (e) => {
@@ -7150,6 +7890,20 @@
           ]);
           exportCsv('sdc_batam_nagoya_sla_otif.csv',
             ['ORDERKEY', 'EXTERNORDERKEY', 'SHIP TO', 'SHIP TO NAME', 'TYPE', 'PRIORITY', 'TOTALSKU', 'QTY', 'SHIPPED QTY', 'SELISIH QTY', 'ORDERDATE', 'REQUESTED SHIPDATE', 'ACTUAL SHIPDATE', 'SLA', 'CATEGORY', 'ACHIEVEMENT_SLA', 'OTIF', 'KETERANGAN_OTIF'],
+            rows
+          );
+        });
+
+        document.getElementById('exportSlaSummaryCsvBtn').addEventListener('click', () => {
+          const cfg = state.tables.slaSummary;
+          const rows = sortArray(state.slaSummaryRows, cfg.sortKey, cfg.sortDir).map((r) => [
+            r.bulanDisplay,
+            r.otifHit, r.otifMiss, r.otifTotal, r.otifPct.toFixed(2) + '%',
+            r.slaHit, r.slaMiss, r.slaTotal, r.slaPct.toFixed(2) + '%',
+            r.qtyOnlyMiss, r.gapPct.toFixed(2) + '%'
+          ]);
+          exportCsv('sdc_batam_nagoya_summary_sla_otif_bulanan.csv',
+            ['BULAN', 'OTIF_HIT', 'OTIF_MISS', 'OTIF_TOTAL', 'OTIF_PCT', 'SLA_HIT', 'SLA_MISS', 'SLA_TOTAL', 'SLA_PCT', 'ON_TIME_QTY_BEDA', 'GAP_PCT'],
             rows
           );
         });
