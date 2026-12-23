@@ -1456,6 +1456,208 @@
       position: static;
     }
 
+    /* =========================================================================
+       PENDING GR MATRIX (STORE KE BAWAH x AGING KE KANAN)
+       ========================================================================= */
+    .pgr-legend {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .pgr-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .pgr-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+      border: 1px solid transparent;
+    }
+
+    .pgr-swatch.green { background: var(--hit-bg); border-color: var(--hit-color); }
+    .pgr-swatch.yellow { background: var(--disc-bg); border-color: var(--disc-color); }
+    .pgr-swatch.red { background: var(--miss-bg); border-color: var(--miss-color); }
+
+    table.pgr-matrix {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 13px;
+    }
+
+    table.pgr-matrix thead th {
+      position: sticky;
+      top: 0;
+      z-index: 6;
+      background: var(--bg-surface-alt);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 10px 12px;
+      border-bottom: 2px solid var(--border-strong);
+      border-right: 1px solid var(--border-hairline);
+      text-align: center;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    table.pgr-matrix thead th.sticky-col-site {
+      position: sticky;
+      left: 0;
+      z-index: 8;
+      text-align: left;
+      min-width: 96px;
+    }
+
+    table.pgr-matrix thead th.sticky-col-store {
+      position: sticky;
+      left: 96px;
+      z-index: 8;
+      text-align: left;
+      min-width: 230px;
+      border-right: 2px solid var(--border-strong);
+    }
+
+    table.pgr-matrix thead th.pgr-hdr-green {
+      background: var(--hit-bg);
+      color: var(--hit-color);
+      border-bottom-color: var(--hit-color);
+    }
+
+    table.pgr-matrix thead th.pgr-hdr-yellow {
+      background: var(--disc-bg);
+      color: var(--disc-color);
+      border-bottom-color: var(--disc-color);
+    }
+
+    table.pgr-matrix thead th.pgr-hdr-red {
+      background: var(--miss-bg);
+      color: var(--miss-color);
+      border-bottom-color: var(--miss-color);
+    }
+
+    table.pgr-matrix thead th.pgr-hdr-total {
+      border-left: 2px solid var(--border-strong);
+    }
+
+    table.pgr-matrix tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-hairline);
+      border-right: 1px solid var(--border-hairline);
+      vertical-align: middle;
+    }
+
+    table.pgr-matrix tbody td.sticky-col-site {
+      position: sticky;
+      left: 0;
+      z-index: 4;
+      background: var(--bg-surface);
+      font-weight: 700;
+    }
+
+    table.pgr-matrix tbody td.sticky-col-store {
+      position: sticky;
+      left: 96px;
+      z-index: 4;
+      background: var(--bg-surface);
+      font-weight: 600;
+      border-right: 2px solid var(--border-strong);
+    }
+
+    table.pgr-matrix tbody tr:hover td.sticky-col-site,
+    table.pgr-matrix tbody tr:hover td.sticky-col-store {
+      background: var(--bg-surface-alt);
+    }
+
+    table.pgr-matrix tbody td.pgr-cell {
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      min-width: 78px;
+      font-weight: 700;
+      transition: filter 120ms ease;
+    }
+
+    table.pgr-matrix tbody td.pgr-cell.pgr-empty {
+      color: var(--text-muted);
+      font-weight: 400;
+      cursor: default;
+    }
+
+    table.pgr-matrix tbody td.pgr-cell.pgr-green {
+      background: var(--hit-bg);
+      color: var(--hit-color);
+      cursor: pointer;
+    }
+
+    table.pgr-matrix tbody td.pgr-cell.pgr-yellow {
+      background: var(--disc-bg);
+      color: var(--disc-color);
+      cursor: pointer;
+    }
+
+    table.pgr-matrix tbody td.pgr-cell.pgr-red {
+      background: var(--miss-bg);
+      color: var(--miss-color);
+      cursor: pointer;
+    }
+
+    table.pgr-matrix tbody td.pgr-cell.pgr-green:hover,
+    table.pgr-matrix tbody td.pgr-cell.pgr-yellow:hover,
+    table.pgr-matrix tbody td.pgr-cell.pgr-red:hover {
+      filter: brightness(0.95);
+      box-shadow: inset 0 0 0 2px currentColor;
+    }
+
+    table.pgr-matrix tbody td.pgr-total-col {
+      text-align: right;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      border-left: 2px solid var(--border-strong);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    table.pgr-matrix tbody td.pgr-max-col {
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    table.pgr-matrix tfoot td {
+      position: sticky;
+      bottom: 0;
+      z-index: 5;
+      background: var(--bg-surface-alt);
+      border-top: 2px solid var(--border-strong);
+      border-right: 1px solid var(--border-hairline);
+      padding: 10px 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    table.pgr-matrix tfoot td.sticky-col-foot {
+      position: sticky;
+      left: 0;
+      z-index: 7;
+      background: var(--bg-surface-alt);
+      border-right: 2px solid var(--border-strong);
+    }
+
+    table.pgr-matrix tfoot td.pgr-foot-green { background: var(--hit-bg); color: var(--hit-color); text-align: center; }
+    table.pgr-matrix tfoot td.pgr-foot-yellow { background: var(--disc-bg); color: var(--disc-color); text-align: center; }
+    table.pgr-matrix tfoot td.pgr-foot-red { background: var(--miss-bg); color: var(--miss-color); text-align: center; }
+    table.pgr-matrix tfoot td.pgr-foot-total { border-left: 2px solid var(--border-strong); text-align: right; }
+
     .cell-truncate {
       max-width: 240px;
       white-space: nowrap;
@@ -1821,6 +2023,17 @@
           </svg>
           <span class="nav-label">SLA &amp; OTIF</span>
           <span class="nav-count" id="navCountSlaOtif">0</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-view="pendinggr">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+            <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+            <line x1="9" y1="12" x2="15" y2="12"></line>
+            <line x1="9" y1="16" x2="13" y2="16"></line>
+          </svg>
+          <span class="nav-label">Pending GR</span>
+          <span class="nav-count" id="navCountPendingGr">0</span>
         </button>
       </nav>
 
@@ -2924,6 +3137,155 @@
             </div>
           </div>
         </section>
+
+        <!-- =================================================================
+             VIEW 9: PENDING GR (STORE KE BAWAH x AGING KE KANAN)
+             ================================================================= -->
+        <section id="viewPendingGr" class="view-section hidden">
+          <div id="pendingGrErrorBanner" class="error-banner hidden" role="alert" style="margin-bottom: 16px;">
+            <div class="error-banner-text">
+              <strong>Gagal memuat sheet Pending GR</strong>
+              <span id="pendingGrErrorMsg">Pastikan tab 'Pending GR' ada dan Google Sheet di-share 'Anyone with the link - Viewer'.</span>
+            </div>
+            <button id="retryPendingGrBtn" class="btn-primary" type="button">Coba lagi</button>
+          </div>
+
+          <!-- Filter Khusus Pending GR -->
+          <div class="filter-panel" style="margin-bottom: 16px;">
+            <div class="filter-grid">
+              <div class="filter-field span-2">
+                <label class="filter-label" for="pgrStoreFilter">Store / Kode Site</label>
+                <select id="pgrStoreFilter" class="filter-control">
+                  <option value="ALL">Semua Store</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label class="filter-label" for="pgrBucketFilter">Kategori Aging</label>
+                <select id="pgrBucketFilter" class="filter-control">
+                  <option value="ALL">Semua Aging</option>
+                  <option value="GREEN">0 - 3 Hari (Hijau)</option>
+                  <option value="YELLOW">4 - 5 Hari (Kuning)</option>
+                  <option value="RED">&gt; 5 Hari (Merah)</option>
+                </select>
+              </div>
+              <div class="filter-field span-3">
+                <label class="filter-label" for="pgrSearchInput">Cari DO Number, Loading Number, WMS SO, Article, atau Store</label>
+                <input id="pgrSearchInput" class="filter-control" type="search" placeholder="Ketik nomor DO, artikel, deskripsi, atau store..." />
+              </div>
+            </div>
+
+            <div class="filter-actions-row">
+              <div class="segmented-ctrl" role="group" aria-label="Filter Cepat Aging Pending GR">
+                <button type="button" class="seg-btn active" data-pgr-bucket="ALL">Semua Aging</button>
+                <button type="button" class="seg-btn" data-pgr-bucket="GREEN">0 - 3 Hari</button>
+                <button type="button" class="seg-btn" data-pgr-bucket="YELLOW">4 - 5 Hari</button>
+                <button type="button" class="seg-btn" data-pgr-bucket="RED">&gt; 5 Hari</button>
+              </div>
+              <div id="pgrActiveChips" class="active-chips"></div>
+              <button id="pgrResetBtn" class="btn-ghost" type="button">Reset Filter</button>
+            </div>
+          </div>
+
+          <!-- 4 KPI Pending GR -->
+          <div id="pendingGrKpiGrid" class="kpi-grid" style="margin-bottom: 16px;"></div>
+
+          <!-- Tabel Matrix Store ke Bawah & Aging ke Kanan -->
+          <div class="table-card" style="margin-bottom: 16px;">
+            <div class="table-toolbar">
+              <div class="table-toolbar-left">
+                <h3 class="card-title">Matrix Pending GR: Store &times; Aging (Hari)</h3>
+                <p class="card-subtitle" id="pgrMatrixSubtitle">Store ke bawah (kolom I &amp; J) dan Aging ke kanan (kolom AO). Perhitungan default memakai OD unik (kolom A &mdash; OD yang sama dihitung 1). Klik angka pada sel untuk melihat rincian OD.</p>
+                <div class="pgr-legend" style="margin-top: 6px;">
+                  <span class="pgr-legend-item"><span class="pgr-swatch green"></span>0 &ndash; 3 Hari (Hijau / Aman)</span>
+                  <span class="pgr-legend-item"><span class="pgr-swatch yellow"></span>4 &ndash; 5 Hari (Kuning / Perlu Follow-up)</span>
+                  <span class="pgr-legend-item"><span class="pgr-swatch red"></span>&gt; 5 Hari (Merah / Overdue)</span>
+                </div>
+              </div>
+              <div class="table-toolbar-right">
+                <div class="segmented-ctrl" role="group" aria-label="Pilih metrik matrix Pending GR" id="pgrMetricToggle">
+                  <button type="button" class="seg-btn active" data-pgr-metric="dos">OD Unik</button>
+                  <button type="button" class="seg-btn" data-pgr-metric="items">Item (Baris)</button>
+                  <button type="button" class="seg-btn" data-pgr-metric="qty">DO Qty</button>
+                </div>
+                <button id="exportPgrMatrixCsvBtn" class="btn-ghost" type="button">Export Matrix CSV</button>
+              </div>
+            </div>
+            <div class="summary-table-scroll">
+              <table class="pgr-matrix" id="pendingGrMatrixTable">
+                <thead id="pendingGrMatrixHead"></thead>
+                <tbody id="pendingGrMatrixBody"></tbody>
+                <tfoot id="pendingGrMatrixFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- Grafik Pending GR -->
+          <div class="charts-grid" style="margin-bottom: 16px;">
+            <div class="chart-card col-span-6">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Pending GR per Store berdasarkan Aging</h3>
+                  <p class="card-subtitle">Proporsi OD unik pending (kolom A): 0&ndash;3 hr (Hijau), 4&ndash;5 hr (Kuning), &gt;5 hr (Merah)</p>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="chartPgrByStore"></canvas>
+                <div id="emptyPgrByStore" class="empty-state hidden">Belum ada data Pending GR</div>
+              </div>
+            </div>
+
+            <div class="chart-card col-span-6">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Distribusi Aging Pending GR (Per Hari)</h3>
+                  <p class="card-subtitle">Jumlah OD unik pending (kolom A) untuk setiap umur hari (kolom AO)</p>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="chartPgrByAging"></canvas>
+                <div id="emptyPgrByAging" class="empty-state hidden">Belum ada data Pending GR</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabel Detail Item Pending GR -->
+          <div class="table-card">
+            <div class="table-toolbar">
+              <div class="table-toolbar-left">
+                <h3 class="card-title">Daftar Detail Item Pending GR</h3>
+                <p class="card-subtitle">Klik kolom untuk mengurutkan, atau klik baris untuk melihat rincian dokumen DO.</p>
+              </div>
+              <div class="table-toolbar-right">
+                <button id="exportPgrDetailCsvBtn" class="btn-ghost" type="button">Export Detail CSV</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="pendingGrDetailTable">
+                <thead>
+                  <tr>
+                    <th data-sort="siteCode">Kode Site</th>
+                    <th data-sort="storeName">Store</th>
+                    <th data-sort="doNumber">DO Number</th>
+                    <th data-sort="doItem">Item</th>
+                    <th data-sort="loadingNumber">Loading Number</th>
+                    <th data-sort="wmsSoNumber">WMS SO</th>
+                    <th data-sort="articleNumber">Article</th>
+                    <th data-sort="articleDesc">Description</th>
+                    <th data-sort="doQty" class="num">DO Qty</th>
+                    <th data-sort="uom">UoM</th>
+                    <th data-sort="giDateMs">GI Date</th>
+                    <th data-sort="reqDelivMs">Req Delivery</th>
+                    <th data-sort="aging" class="num">Aging (Hr)</th>
+                    <th data-sort="agingBucketOrder">Status Aging</th>
+                  </tr>
+                </thead>
+                <tbody id="pendingGrDetailBody"></tbody>
+                <tfoot id="pendingGrDetailFoot"></tfoot>
+              </table>
+            </div>
+            <div class="table-pagination" id="pendingGrDetailPagination"></div>
+          </div>
+        </section>
       </main>
     </div>
   </div>
@@ -2967,6 +3329,8 @@
         SLA_OTIF_GID: 1380669553,
         SLA_OTIF_SUMMARY_SHEET_NAME: 'SUMMARY SLA & OTIF',
         SLA_OTIF_SUMMARY_GID: 247648074,
+        PENDING_GR_SHEET_NAME: 'Pending GR',
+        PENDING_GR_GID: 2089283814,
         DEFAULT_CONTAINER_ORIGIN: 'AHI Jababeka',
         REFRESH_INTERVAL_MS: 60000,
         TARGET_HIT_RATE: 95,
@@ -2997,6 +3361,11 @@
         slaSummaryRows: [],
         slaSummaryError: null,
         slaViewTab: 'all', // 'all' | 'summary' | 'current'
+        pendingGrRawRows: [],
+        pendingGrFilteredRows: [],
+        pendingGrRefDate: '',
+        pendingGrError: null,
+        pendingGrMetric: 'dos', // 'dos' (OD unik kolom A) | 'items' | 'qty'
         lastUpdated: null,
         isLoading: false,
         fetchError: null,
@@ -3034,6 +3403,11 @@
           category: 'ALL',
           search: ''
         },
+        pendingGrFilters: {
+          store: 'ALL',
+          bucket: 'ALL',
+          search: ''
+        },
         tables: {
           sku: { sortKey: 'missCount', sortDir: 'desc', search: '', page: 1, pageSize: 25 },
           detail: { sortKey: 'adddateMs', sortDir: 'desc', page: 1, pageSize: 25 },
@@ -3043,7 +3417,9 @@
           productivity: { sortKey: 'totalRows', sortDir: 'desc', search: '' },
           container: { sortKey: 'deliveryMs', sortDir: 'desc', page: 1, pageSize: 25 },
           slaOtif: { sortKey: 'actualShipMs', sortDir: 'desc', page: 1, pageSize: 25 },
-          slaSummary: { sortKey: 'monthOrder', sortDir: 'asc' }
+          slaSummary: { sortKey: 'monthOrder', sortDir: 'asc' },
+          pendingGrMatrix: { sortKey: 'maxAging', sortDir: 'desc' },
+          pendingGrDetail: { sortKey: 'aging', sortDir: 'desc', page: 1, pageSize: 25 }
         },
         charts: {}
       };
@@ -3158,6 +3534,8 @@
         } else if (state.activeView === 'slaotif') {
           renderSlaSummaryCharts();
           renderSlaOtifCharts();
+        } else if (state.activeView === 'pendinggr') {
+          renderPendingGrCharts();
         }
       }
 
@@ -3183,11 +3561,12 @@
       /* =====================================================================
          6. FETCH & MANUAL CSV PARSER (CYCLE & DATA CONTAINER)
          ===================================================================== */
-      function buildSheetUrls(sheetName, fallbackGid) {
+      function buildSheetUrls(sheetName, fallbackGid, extraParams) {
+        const suffix = extraParams || '';
         const base = 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(CONFIG.SHEET_ID) + '/gviz/tq?tqx=out:csv';
-        const urls = [base + '&sheet=' + encodeURIComponent(sheetName)];
+        const urls = [base + '&sheet=' + encodeURIComponent(sheetName) + suffix];
         if (fallbackGid !== undefined && fallbackGid !== null) {
-          urls.push(base + '&gid=' + fallbackGid);
+          urls.push(base + '&gid=' + fallbackGid + suffix);
         }
         return urls;
       }
@@ -3211,8 +3590,8 @@
         }
       }
 
-      async function fetchSheetWithFallback(sheetName, fallbackGid) {
-        const urls = buildSheetUrls(sheetName, fallbackGid);
+      async function fetchSheetWithFallback(sheetName, fallbackGid, extraParams) {
+        const urls = buildSheetUrls(sheetName, fallbackGid, extraParams);
         let lastErr = null;
         for (let i = 0; i < urls.length; i++) {
           try {
@@ -3230,21 +3609,24 @@
         state.containerError = null;
         state.slaError = null;
         state.slaSummaryError = null;
+        state.pendingGrError = null;
         updateRefreshButtonUI(true);
         document.getElementById('fetchErrorBanner').classList.add('hidden');
         document.getElementById('containerErrorBanner').classList.add('hidden');
         document.getElementById('slaOtifErrorBanner').classList.add('hidden');
         document.getElementById('slaSummaryErrorBanner').classList.add('hidden');
+        document.getElementById('pendingGrErrorBanner').classList.add('hidden');
 
         if (showSkeleton && state.rawRows.length === 0) {
           document.getElementById('loadingSkeleton').classList.remove('hidden');
         }
 
-        const [cycleRes, containerRes, slaRes, slaSummaryRes] = await Promise.allSettled([
+        const [cycleRes, containerRes, slaRes, slaSummaryRes, pendingGrRes] = await Promise.allSettled([
           fetchSheetWithFallback(CONFIG.SHEET_NAME, 0),
           fetchSheetWithFallback(CONFIG.CONTAINER_SHEET_NAME, null),
           fetchSheetWithFallback(CONFIG.SLA_OTIF_SHEET_NAME, CONFIG.SLA_OTIF_GID),
-          fetchSheetWithFallback(CONFIG.SLA_OTIF_SUMMARY_SHEET_NAME, CONFIG.SLA_OTIF_SUMMARY_GID)
+          fetchSheetWithFallback(CONFIG.SLA_OTIF_SUMMARY_SHEET_NAME, CONFIG.SLA_OTIF_SUMMARY_GID),
+          fetchSheetWithFallback(CONFIG.PENDING_GR_SHEET_NAME, CONFIG.PENDING_GR_GID, '&headers=1')
         ]);
 
         state.isLoading = false;
@@ -3294,11 +3676,25 @@
             "Pastikan tab '" + CONFIG.SLA_OTIF_SUMMARY_SHEET_NAME + "' ada dan Google Sheet di-share 'Anyone with the link - Viewer'.";
         }
 
+        if (pendingGrRes.status === 'fulfilled') {
+          const pendingGrMatrix = parseCSV(pendingGrRes.value);
+          const normalized = normalizePendingGrRows(pendingGrMatrix);
+          state.pendingGrRawRows = normalized.rows;
+          state.pendingGrRefDate = normalized.refDate;
+          populatePendingGrFilterOptions();
+        } else {
+          state.pendingGrError = pendingGrRes.reason ? pendingGrRes.reason.message : 'Gagal memuat sheet Pending GR';
+          document.getElementById('pendingGrErrorBanner').classList.remove('hidden');
+          document.getElementById('pendingGrErrorMsg').textContent =
+            "Pastikan tab '" + CONFIG.PENDING_GR_SHEET_NAME + "' ada dan Google Sheet di-share 'Anyone with the link - Viewer'.";
+        }
+
         if (
           cycleRes.status === 'fulfilled' ||
           containerRes.status === 'fulfilled' ||
           slaRes.status === 'fulfilled' ||
-          slaSummaryRes.status === 'fulfilled'
+          slaSummaryRes.status === 'fulfilled' ||
+          pendingGrRes.status === 'fulfilled'
         ) {
           state.lastUpdated = new Date();
           updateLastUpdatedUI();
@@ -7350,6 +7746,838 @@
       }
 
       /* =====================================================================
+         13D. PENDING GR: STORE KE BAWAH x AGING KE KANAN
+         Aturan warna Aging (kolom AO):
+         - 0 - 3 hari : Hijau (GREEN)
+         - 4 - 5 hari : Kuning (YELLOW)
+         - > 5 hari   : Merah (RED)
+         ===================================================================== */
+      function getPendingGrBucket(agingDays) {
+        if (agingDays > 5) return { key: 'RED', label: '> 5 Hari (Merah)', shortLabel: '> 5 hr', order: 3, badgeClass: 'badge-miss', cellClass: 'pgr-red', hdrClass: 'pgr-hdr-red', footClass: 'pgr-foot-red' };
+        if (agingDays >= 4) return { key: 'YELLOW', label: '4 - 5 Hari (Kuning)', shortLabel: '4-5 hr', order: 2, badgeClass: 'badge-disc', cellClass: 'pgr-yellow', hdrClass: 'pgr-hdr-yellow', footClass: 'pgr-foot-yellow' };
+        return { key: 'GREEN', label: '0 - 3 Hari (Hijau)', shortLabel: '0-3 hr', order: 1, badgeClass: 'badge-hit', cellClass: 'pgr-green', hdrClass: 'pgr-hdr-green', footClass: 'pgr-foot-green' };
+      }
+
+      // Hitung jumlah OD unik dari kolom A (DO Number) — OD sama dihitung 1
+      function countUniquePendingGrOds(rows) {
+        const set = new Set();
+        for (let i = 0; i < rows.length; i++) {
+          const od = String(rows[i].doNumber || '').trim();
+          if (od && od !== '-') set.add(od.toUpperCase());
+        }
+        return set.size;
+      }
+
+      function normalizePendingGrRows(matrix) {
+        if (!Array.isArray(matrix) || matrix.length < 2) return { rows: [], refDate: '' };
+        const headerRow = matrix[0] || [];
+        const headers = headerRow.map((h) => String(h || '').trim().toUpperCase().replace(/\s+/g, ' '));
+
+        const findIdx = (names, fallbackIdx) => {
+          for (let i = 0; i < names.length; i++) {
+            const idx = headers.indexOf(names[i]);
+            if (idx !== -1) return idx;
+          }
+          return fallbackIdx;
+        };
+
+        // Menggunakan nama header sekaligus fallback posisi kolom exact (I=8, J=9, AO=40)
+        const idxMap = {
+          doNumber: findIdx(['DO NUMBER'], 0),
+          doItem: findIdx(['DO ITEM'], 1),
+          loadingNumber: findIdx(['LOADING NUMBER'], 2),
+          wmsSoNumber: findIdx(['WMS SO NUMBER'], 3),
+          reqDelivDate: findIdx(['REQUEST DELIVERY DATE'], 4),
+          supplyingCode: findIdx(['SUPPLYING CODE'], 6),
+          supplyingName: findIdx(['SUPPLYING NAME'], 7),
+          siteCode: findIdx(['RECEIVING CODE'], 8),      // Kolom I
+          storeName: findIdx(['RECEIVING NAME'], 9),     // Kolom J
+          refDocNumber: findIdx(['REFERENCE DOCUMENT NUMBER'], 10),
+          articleNumber: findIdx(['ARTICLE NUMBER'], 12),
+          articleDesc: findIdx(['ARTICLE DESCRIPTION'], 13),
+          doQty: findIdx(['DO QUANTITY'], 14),
+          changedOn: findIdx(['CHANGED ON'], 15),
+          totalRecvQty: findIdx(['TOTAL RECEIVED QUANTITY'], 18),
+          discrepancyQty: findIdx(['DISCREPANCY QTY'], 19),
+          uom: findIdx(['UNIT OF MEASURE'], 20),
+          changedBy: findIdx(['CHANGED BY'], 37),
+          giDate: findIdx(['GI DATE'], 38),
+          messageText: findIdx(['MESSAGE TEXT'], 39),
+          aging: findIdx(['AGING'], 40)                  // Kolom AO
+        };
+
+        // Tanggal cut-off referensi biasanya ada di header kolom AP (index 41)
+        let refDateRaw = headerRow[41] ? String(headerRow[41]).trim() : '';
+        const refDt = parseDateTime(refDateRaw);
+        const refDate = refDt.ms > 0 ? refDt.tanggalDisplay : refDateRaw;
+
+        const getCell = (row, idx) => (idx >= 0 && idx < row.length ? String(row[idx] ?? '').trim() : '');
+        const rows = [];
+
+        for (let r = 1; r < matrix.length; r++) {
+          const row = matrix[r];
+          const siteCode = getCell(row, idxMap.siteCode);
+          const storeName = getCell(row, idxMap.storeName);
+          const doNumber = getCell(row, idxMap.doNumber);
+          if (!siteCode && !storeName && !doNumber) continue;
+
+          const agingRaw = getCell(row, idxMap.aging);
+          const giDt = parseDateTime(getCell(row, idxMap.giDate));
+          const reqDt = parseDateTime(getCell(row, idxMap.reqDelivDate));
+          const chgDt = parseDateTime(getCell(row, idxMap.changedOn));
+
+          let agingNum = null;
+          if (agingRaw !== '' && agingRaw !== '-') {
+            const parsedAging = parseNumber(agingRaw);
+            if (Number.isFinite(parsedAging)) {
+              agingNum = Math.max(0, Math.round(parsedAging));
+            }
+          }
+          if (agingNum === null) agingNum = 0;
+
+          const bucket = getPendingGrBucket(agingNum);
+          const safeSite = siteCode || '-';
+          const safeStore = storeName || '-';
+          const storeKey = safeSite + '||' + safeStore;
+          const storeLabel = safeStore !== '-' ? (safeSite + ' - ' + safeStore) : safeSite;
+
+          rows.push({
+            rowIndex: r + 1,
+            siteCode: safeSite,
+            storeName: safeStore,
+            storeKey,
+            storeLabel,
+            doNumber: doNumber || '-',
+            doItem: getCell(row, idxMap.doItem) || '-',
+            loadingNumber: getCell(row, idxMap.loadingNumber) || '-',
+            wmsSoNumber: getCell(row, idxMap.wmsSoNumber) || '-',
+            refDocNumber: getCell(row, idxMap.refDocNumber) || '-',
+            supplyingCode: getCell(row, idxMap.supplyingCode) || '-',
+            supplyingName: getCell(row, idxMap.supplyingName) || '-',
+            articleNumber: getCell(row, idxMap.articleNumber) || '-',
+            articleDesc: getCell(row, idxMap.articleDesc) || '-',
+            doQty: parseNumber(getCell(row, idxMap.doQty)),
+            totalRecvQty: parseNumber(getCell(row, idxMap.totalRecvQty)),
+            discrepancyQty: parseNumber(getCell(row, idxMap.discrepancyQty)),
+            uom: getCell(row, idxMap.uom) || 'EA',
+            changedBy: getCell(row, idxMap.changedBy) || '-',
+            messageText: getCell(row, idxMap.messageText) || '-',
+            giDateMs: giDt.ms,
+            giDateDisplay: giDt.tanggalDisplay,
+            reqDelivMs: reqDt.ms,
+            reqDelivDisplay: reqDt.tanggalDisplay,
+            changedOnDisplay: chgDt.tanggalDisplay,
+            aging: agingNum,
+            agingBucket: bucket.key,
+            agingBucketLabel: bucket.label,
+            agingBucketOrder: bucket.order,
+            agingBadgeClass: bucket.badgeClass
+          });
+        }
+
+        return { rows, refDate };
+      }
+
+      function populatePendingGrFilterOptions() {
+        const storeSel = document.getElementById('pgrStoreFilter');
+        const prevStore = state.pendingGrFilters.store;
+
+        const map = new Map();
+        state.pendingGrRawRows.forEach((r) => {
+          if (!map.has(r.storeKey)) {
+            map.set(r.storeKey, { key: r.storeKey, label: r.storeLabel });
+          }
+        });
+        const stores = Array.from(map.values()).sort((a, b) => a.label.localeCompare(b.label, 'id-ID'));
+
+        storeSel.innerHTML = '<option value="ALL">Semua Store</option>' +
+          stores.map((s) => '<option value="' + escapeHtml(s.key) + '">' + escapeHtml(s.label) + '</option>').join('');
+
+        storeSel.value = stores.some((s) => s.key === prevStore) ? prevStore : 'ALL';
+        state.pendingGrFilters.store = storeSel.value;
+      }
+
+      function computeFilteredPendingGrData() {
+        const f = state.pendingGrFilters;
+        const q = f.search.trim().toLowerCase();
+
+        state.pendingGrFilteredRows = state.pendingGrRawRows.filter((r) => {
+          if (f.store !== 'ALL' && r.storeKey !== f.store) return false;
+          if (f.bucket !== 'ALL' && r.agingBucket !== f.bucket) return false;
+          if (q) {
+            const hay = (
+              r.siteCode + ' ' + r.storeName + ' ' + r.doNumber + ' ' +
+              r.loadingNumber + ' ' + r.wmsSoNumber + ' ' + r.articleNumber + ' ' + r.articleDesc
+            ).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function buildPendingGrMatrixData(rows) {
+        const agingSet = new Set();
+        const storeMap = new Map();
+
+        let maxAgingData = 0;
+        rows.forEach((r) => {
+          agingSet.add(r.aging);
+          if (r.aging > maxAgingData) maxAgingData = r.aging;
+        });
+
+        // Tampilkan kolom aging berurutan dari 0 s.d. minimal 5 hari (agar kategori hijau 0-3, kuning 4-5, dan >5 merah terlihat jelas)
+        const maxColDay = Math.min(Math.max(maxAgingData, 5), 14);
+        const dayColumns = [];
+        for (let d = 0; d <= maxColDay; d++) {
+          dayColumns.push({
+            key: String(d),
+            label: d + ' hr',
+            isOverflow: false,
+            minDay: d,
+            maxDay: d,
+            bucket: getPendingGrBucket(d)
+          });
+        }
+        // Selalu sertakan kolom > 5 hari jika maxAging <= 5, atau overflow jika > 14 hari
+        if (maxAgingData <= 5) {
+          dayColumns.push({
+            key: 'OVER_5',
+            label: '> 5 hr',
+            isOverflow: true,
+            minDay: 6,
+            maxDay: Infinity,
+            bucket: getPendingGrBucket(6)
+          });
+        } else if (maxAgingData > 14) {
+          dayColumns.push({
+            key: 'OVER_14',
+            label: '> 14 hr',
+            isOverflow: true,
+            minDay: 15,
+            maxDay: Infinity,
+            bucket: getPendingGrBucket(15)
+          });
+        }
+
+        const getColKeyForAging = (aging) => {
+          if (maxAgingData > 14 && aging > 14) return 'OVER_14';
+          return String(aging);
+        };
+
+        rows.forEach((r) => {
+          if (!storeMap.has(r.storeKey)) {
+            storeMap.set(r.storeKey, {
+              storeKey: r.storeKey,
+              siteCode: r.siteCode,
+              storeName: r.storeName,
+              storeLabel: r.storeLabel,
+              totalItems: 0,
+              doSet: new Set(),
+              totalQty: 0,
+              greenItems: 0,
+              yellowItems: 0,
+              redItems: 0,
+              maxAging: 0,
+              buckets: {}
+            });
+          }
+          const st = storeMap.get(r.storeKey);
+          st.totalItems += 1;
+          const odKey = String(r.doNumber || '').trim().toUpperCase();
+          if (odKey && odKey !== '-') st.doSet.add(odKey);
+          st.totalQty += r.doQty;
+          if (r.agingBucket === 'GREEN') st.greenItems += 1;
+          else if (r.agingBucket === 'YELLOW') st.yellowItems += 1;
+          else st.redItems += 1;
+          if (r.aging > st.maxAging) st.maxAging = r.aging;
+
+          const colKey = getColKeyForAging(r.aging);
+          if (!st.buckets[colKey]) {
+            st.buckets[colKey] = { items: 0, doSet: new Set(), qty: 0 };
+          }
+          st.buckets[colKey].items += 1;
+          if (odKey && odKey !== '-') st.buckets[colKey].doSet.add(odKey);
+          st.buckets[colKey].qty += r.doQty;
+        });
+
+        const storeRows = Array.from(storeMap.values()).map((st) => {
+          const cellValues = {};
+          Object.keys(st.buckets).forEach((k) => {
+            const b = st.buckets[k];
+            cellValues[k] = {
+              items: b.items,
+              dos: b.doSet.size,
+              qty: b.qty
+            };
+          });
+          return {
+            storeKey: st.storeKey,
+            siteCode: st.siteCode,
+            storeName: st.storeName,
+            storeLabel: st.storeLabel,
+            totalItems: st.totalItems,
+            totalDos: st.doSet.size,
+            totalQty: st.totalQty,
+            greenItems: st.greenItems,
+            yellowItems: st.yellowItems,
+            redItems: st.redItems,
+            maxAging: st.maxAging,
+            cellValues
+          };
+        });
+
+        return { dayColumns, storeRows, maxAgingData, getColKeyForAging };
+      }
+
+      function getPendingGrCellMetric(cell, metric) {
+        if (!cell) return 0;
+        if (metric === 'dos') return cell.dos || 0;
+        if (metric === 'qty') return cell.qty || 0;
+        return cell.items || 0;
+      }
+
+      function getPendingGrStoreTotalMetric(st, metric) {
+        if (metric === 'dos') return st.totalDos || 0;
+        if (metric === 'qty') return st.totalQty || 0;
+        return st.totalItems || 0;
+      }
+
+      function renderPendingGrView() {
+        computeFilteredPendingGrData();
+        const f = state.pendingGrFilters;
+        const rows = state.pendingGrFilteredRows;
+
+        // Sinkronisasi tombol quick bucket & metric toggle
+        document.querySelectorAll('#viewPendingGr [data-pgr-bucket]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.pgrBucket === f.bucket);
+        });
+        document.querySelectorAll('#pgrMetricToggle .seg-btn[data-pgr-metric]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.pgrMetric === state.pendingGrMetric);
+        });
+
+        // Chips filter aktif
+        const chips = [];
+        if (f.store !== 'ALL') {
+          const found = state.pendingGrRawRows.find((r) => r.storeKey === f.store);
+          chips.push({ key: 'store', label: 'Store: ' + (found ? found.storeLabel : f.store) });
+        }
+        if (f.bucket !== 'ALL') {
+          const bLbl = f.bucket === 'GREEN' ? '0 - 3 Hari (Hijau)' : (f.bucket === 'YELLOW' ? '4 - 5 Hari (Kuning)' : '> 5 Hari (Merah)');
+          chips.push({ key: 'bucket', label: 'Aging: ' + bLbl });
+        }
+        if (f.search.trim()) chips.push({ key: 'search', label: 'Cari: "' + f.search.trim() + '"' });
+
+        const chipsEl = document.getElementById('pgrActiveChips');
+        chipsEl.innerHTML = chips.length === 0
+          ? '<span style="font-size:12px;color:var(--text-muted);">Menampilkan semua store &amp; aging Pending GR</span>'
+          : chips.map((c) => (
+              '<span class="filter-chip"><span>' + escapeHtml(c.label) + '</span>' +
+              '<button type="button" data-clear-pgr="' + c.key + '" aria-label="Hapus filter">&times;</button></span>'
+            )).join('');
+
+        // Topbar summary
+        if (state.activeView === 'pendinggr') {
+          const storeCnt = new Set(rows.map((r) => r.storeKey)).size;
+          const uniqueOdCnt = countUniquePendingGrOds(rows);
+          const refNote = state.pendingGrRefDate ? (' · Cut-off ' + state.pendingGrRefDate) : '';
+          document.getElementById('filteredRowsSummary').textContent =
+            fmtInt(uniqueOdCnt) + ' OD pending · ' + fmtInt(storeCnt) + ' store' + refNote;
+        }
+
+        const matrixSub = document.getElementById('pgrMatrixSubtitle');
+        if (matrixSub) {
+          matrixSub.textContent =
+            'Store ke bawah (kolom I & J) dan Aging ke kanan (kolom AO). OD unik dihitung dari kolom A (OD sama dihitung 1)' +
+            (state.pendingGrRefDate ? (' · Cut-off data: ' + state.pendingGrRefDate) : '') +
+            '. Klik angka pada sel untuk melihat daftar OD.';
+        }
+
+        renderPendingGrKPIs(rows);
+        renderPendingGrMatrix(rows);
+        renderPendingGrCharts(rows);
+        renderPendingGrDetailTable(rows);
+      }
+
+      function renderPendingGrKPIs(rows) {
+        const totalItems = rows.length;
+        const uniqueStores = new Set(rows.map((r) => r.storeKey)).size;
+        const totalQty = rows.reduce((a, r) => a + r.doQty, 0);
+
+        // Hitung OD unik (kolom A) per total & per kategori aging
+        const allOdSet = new Set();
+        const greenOdSet = new Set();
+        const yellowOdSet = new Set();
+        const redOdSet = new Set();
+        let greenItems = 0;
+        let yellowItems = 0;
+        let redItems = 0;
+        let maxAging = 0;
+
+        rows.forEach((r) => {
+          const odKey = String(r.doNumber || '').trim().toUpperCase();
+          const hasOd = Boolean(odKey && odKey !== '-');
+          if (hasOd) allOdSet.add(odKey);
+          if (r.agingBucket === 'GREEN') {
+            greenItems += 1;
+            if (hasOd) greenOdSet.add(odKey);
+          } else if (r.agingBucket === 'YELLOW') {
+            yellowItems += 1;
+            if (hasOd) yellowOdSet.add(odKey);
+          } else {
+            redItems += 1;
+            if (hasOd) redOdSet.add(odKey);
+          }
+          if (r.aging > maxAging) maxAging = r.aging;
+        });
+
+        const uniqueDos = allOdSet.size;
+        const greenCnt = greenOdSet.size;
+        const yellowCnt = yellowOdSet.size;
+        const redCnt = redOdSet.size;
+        const greenPct = uniqueDos > 0 ? (greenCnt / uniqueDos) * 100 : 0;
+        const yellowPct = uniqueDos > 0 ? (yellowCnt / uniqueDos) * 100 : 0;
+        const redPct = uniqueDos > 0 ? (redCnt / uniqueDos) * 100 : 0;
+
+        const cards = [
+          {
+            focal: true,
+            label: 'Total Pending GR (OD Unik)',
+            value: fmtInt(uniqueDos),
+            extraRight: '<span class="badge badge-posted tabular-nums">' + fmtInt(uniqueStores) + ' Store</span>',
+            sub: fmtInt(totalItems) + ' baris item · Total Qty: ' + fmtNum(totalQty) + ' · Aging maks: ' + fmtInt(maxAging) + ' hr',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>'
+          },
+          {
+            label: 'Aging 0 – 3 Hari (Hijau)',
+            value: fmtInt(greenCnt),
+            extraRight: '<span class="badge badge-hit tabular-nums">' + fmtPct(greenPct) + '</span>',
+            colorStyle: 'color: var(--hit-color)',
+            sub: 'Status aman · ' + fmtInt(greenItems) + ' baris item dalam batas GR standar',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>'
+          },
+          {
+            label: 'Aging 4 – 5 Hari (Kuning)',
+            value: fmtInt(yellowCnt),
+            extraRight: '<span class="badge badge-disc tabular-nums">' + fmtPct(yellowPct) + '</span>',
+            colorStyle: 'color: var(--disc-color)',
+            sub: yellowCnt > 0 ? ('Perlu reminder · ' + fmtInt(yellowItems) + ' baris item mendekati overdue') : 'Tidak ada OD di rentang 4–5 hari',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>'
+          },
+          {
+            label: 'Aging > 5 Hari (Merah)',
+            value: fmtInt(redCnt),
+            extraRight: '<span class="badge badge-miss tabular-nums">' + fmtPct(redPct) + '</span>',
+            colorStyle: redCnt > 0 ? 'color: var(--miss-color)' : '',
+            sub: redCnt > 0 ? ('Prioritas eskalasi segera · ' + fmtInt(redItems) + ' baris item overdue') : 'Tidak ada OD overdue > 5 hari',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>'
+          }
+        ];
+
+        document.getElementById('pendingGrKpiGrid').innerHTML = cards.map((c) => (
+          '<article class="kpi-card ' + (c.focal ? 'kpi-focal' : '') + '">' +
+            '<div class="kpi-top">' +
+              '<span class="kpi-label">' + escapeHtml(c.label) + '</span>' +
+              '<span class="kpi-icon" aria-hidden="true">' + c.icon + '</span>' +
+            '</div>' +
+            '<div class="kpi-value-row">' +
+              '<span class="kpi-value" style="' + (c.colorStyle || '') + '">' + escapeHtml(c.value) + '</span>' +
+              (c.extraRight || '') +
+            '</div>' +
+            '<div class="kpi-sub">' + escapeHtml(c.sub) + '</div>' +
+          '</article>'
+        )).join('');
+      }
+
+      function renderPendingGrMatrix(rows) {
+        const { dayColumns, storeRows } = buildPendingGrMatrixData(rows);
+        const metric = state.pendingGrMetric || 'dos';
+        const cfg = state.tables.pendingGrMatrix;
+
+        // Urutkan baris store
+        const mult = cfg.sortDir === 'asc' ? 1 : -1;
+        const sortedStores = storeRows.slice().sort((a, b) => {
+          const k = cfg.sortKey;
+          if (k === 'siteCode' || k === 'storeName') {
+            return String(a[k]).localeCompare(String(b[k]), 'id-ID', { numeric: true }) * mult;
+          }
+          if (k === 'total') {
+            return (getPendingGrStoreTotalMetric(a, metric) - getPendingGrStoreTotalMetric(b, metric)) * mult;
+          }
+          if (k === 'maxAging') {
+            if (a.maxAging !== b.maxAging) return (a.maxAging - b.maxAging) * mult;
+            return (getPendingGrStoreTotalMetric(b, metric) - getPendingGrStoreTotalMetric(a, metric));
+          }
+          if (k.startsWith('col:')) {
+            const colKey = k.slice(4);
+            const va = getPendingGrCellMetric(a.cellValues[colKey], metric);
+            const vb = getPendingGrCellMetric(b.cellValues[colKey], metric);
+            return (va - vb) * mult;
+          }
+          return (b.totalDos - a.totalDos);
+        });
+
+        const sortArrow = (k) => (cfg.sortKey === k ? (cfg.sortDir === 'asc' ? ' ▲' : ' ▼') : '');
+
+        // Header
+        const theadHtml =
+          '<tr>' +
+            '<th class="sticky-col-site" data-pgr-sort="siteCode">Kode Site' + sortArrow('siteCode') + '</th>' +
+            '<th class="sticky-col-store" data-pgr-sort="storeName">Store' + sortArrow('storeName') + '</th>' +
+            dayColumns.map((col) => (
+              '<th class="' + col.bucket.hdrClass + '" data-pgr-sort="col:' + escapeHtml(col.key) + '" title="' + escapeHtml(col.bucket.label) + '">' +
+                escapeHtml(col.label) + sortArrow('col:' + col.key) +
+              '</th>'
+            )).join('') +
+            '<th class="pgr-hdr-total" data-pgr-sort="total">Total' + sortArrow('total') + '</th>' +
+            '<th data-pgr-sort="maxAging">Aging Maks' + sortArrow('maxAging') + '</th>' +
+          '</tr>';
+        document.getElementById('pendingGrMatrixHead').innerHTML = theadHtml;
+
+        const tbody = document.getElementById('pendingGrMatrixBody');
+        const tfoot = document.getElementById('pendingGrMatrixFoot');
+
+        if (sortedStores.length === 0) {
+          const totalCols = dayColumns.length + 4;
+          tbody.innerHTML = '<tr><td colspan="' + totalCols + '" style="text-align:center;padding:32px;color:var(--text-muted);">Belum ada data Pending GR sesuai filter</td></tr>';
+          tfoot.innerHTML = '';
+          return;
+        }
+
+        const fmtVal = (v) => (metric === 'qty' ? fmtNum(v) : fmtInt(v));
+
+        tbody.innerHTML = sortedStores.map((st) => {
+          const maxBucket = getPendingGrBucket(st.maxAging);
+          const totalVal = getPendingGrStoreTotalMetric(st, metric);
+          return '<tr>' +
+            '<td class="sticky-col-site mono">' + escapeHtml(st.siteCode) + '</td>' +
+            '<td class="sticky-col-store">' + escapeHtml(st.storeName) + '</td>' +
+            dayColumns.map((col) => {
+              const cell = st.cellValues[col.key];
+              const val = getPendingGrCellMetric(cell, metric);
+              if (!cell || val === 0) {
+                return '<td class="pgr-cell pgr-empty">-</td>';
+              }
+              const tip = st.storeLabel + ' | Aging ' + col.label + ': ' + fmtInt(cell.dos) + ' OD unik, ' + fmtInt(cell.items) + ' item, ' + fmtNum(cell.qty) + ' qty';
+              return '<td class="pgr-cell ' + col.bucket.cellClass + '" data-pgr-store="' + escapeHtml(st.storeKey) + '" data-pgr-col="' + escapeHtml(col.key) + '" title="' + escapeHtml(tip) + '">' +
+                fmtVal(val) +
+              '</td>';
+            }).join('') +
+            '<td class="pgr-total-col" data-pgr-store="' + escapeHtml(st.storeKey) + '" data-pgr-col="ALL" title="Klik untuk melihat semua OD Pending GR di store ini">' +
+              fmtVal(totalVal) +
+            '</td>' +
+            '<td class="pgr-max-col"><span class="badge ' + maxBucket.badgeClass + ' tabular-nums">' + fmtInt(st.maxAging) + ' hr</span></td>' +
+          '</tr>';
+        }).join('');
+
+        // Grand Total Footer
+        const colTotals = {};
+        dayColumns.forEach((col) => {
+          colTotals[col.key] = { items: 0, doSet: new Set(), qty: 0 };
+        });
+        let grandItems = 0;
+        let grandQty = 0;
+        const grandDoSet = new Set();
+        let grandMaxAging = 0;
+
+        rows.forEach((r) => {
+          const odKey = String(r.doNumber || '').trim().toUpperCase();
+          grandItems += 1;
+          grandQty += r.doQty;
+          if (odKey && odKey !== '-') grandDoSet.add(odKey);
+          if (r.aging > grandMaxAging) grandMaxAging = r.aging;
+          const matchCol = dayColumns.find((c) => r.aging >= c.minDay && r.aging <= c.maxDay);
+          if (matchCol && colTotals[matchCol.key]) {
+            colTotals[matchCol.key].items += 1;
+            if (odKey && odKey !== '-') colTotals[matchCol.key].doSet.add(odKey);
+            colTotals[matchCol.key].qty += r.doQty;
+          }
+        });
+
+        const grandVal = metric === 'dos' ? grandDoSet.size : (metric === 'qty' ? grandQty : grandItems);
+        const grandMaxBucket = getPendingGrBucket(grandMaxAging);
+
+        tfoot.innerHTML =
+          '<tr>' +
+            '<td class="sticky-col-foot" colspan="2">Grand Total (' + fmtInt(sortedStores.length) + ' store)</td>' +
+            dayColumns.map((col) => {
+              const ct = colTotals[col.key];
+              const v = metric === 'dos' ? ct.doSet.size : (metric === 'qty' ? ct.qty : ct.items);
+              if (v === 0) return '<td style="text-align:center;color:var(--text-muted);">-</td>';
+              return '<td class="' + col.bucket.footClass + '">' + fmtVal(v) + '</td>';
+            }).join('') +
+            '<td class="pgr-foot-total">' + fmtVal(grandVal) + '</td>' +
+            '<td style="text-align:center;"><span class="badge ' + grandMaxBucket.badgeClass + ' tabular-nums">' + fmtInt(grandMaxAging) + ' hr</span></td>' +
+          '</tr>';
+      }
+
+      function renderPendingGrCharts(rowsOpt) {
+        if (typeof Chart === 'undefined') return;
+        const rows = rowsOpt || state.pendingGrFilteredRows;
+        const gridColor = getCssVar('--chart-grid');
+        const tickColor = getCssVar('--chart-tick');
+        const greenColor = '#16a34a';
+        const yellowColor = '#eab308';
+        const redColor = '#dc2626';
+
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = tickColor;
+
+        // 1. Stacked horizontal bar per Store by Aging Bucket (0-3, 4-5, >5) — hitung OD unik (kolom A)
+        const storeMap = new Map();
+        rows.forEach((r) => {
+          if (!storeMap.has(r.storeKey)) {
+            storeMap.set(r.storeKey, {
+              label: r.storeName.replace(/^ST AZKO\s+/i, ''),
+              site: r.siteCode,
+              greenSet: new Set(),
+              yellowSet: new Set(),
+              redSet: new Set(),
+              totalSet: new Set()
+            });
+          }
+          const st = storeMap.get(r.storeKey);
+          const odKey = String(r.doNumber || '').trim().toUpperCase();
+          if (!odKey || odKey === '-') return;
+          st.totalSet.add(odKey);
+          if (r.agingBucket === 'GREEN') st.greenSet.add(odKey);
+          else if (r.agingBucket === 'YELLOW') st.yellowSet.add(odKey);
+          else st.redSet.add(odKey);
+        });
+        const storeList = Array.from(storeMap.values()).map((s) => ({
+          label: s.label,
+          site: s.site,
+          green: s.greenSet.size,
+          yellow: s.yellowSet.size,
+          red: s.redSet.size,
+          total: s.totalSet.size
+        })).sort((a, b) => b.total - a.total);
+
+        setChartEmpty('chartPgrByStore', 'emptyPgrByStore', null, storeList.length === 0);
+        if (state.charts.pgrByStore) state.charts.pgrByStore.destroy();
+        if (storeList.length > 0) {
+          state.charts.pgrByStore = new Chart(document.getElementById('chartPgrByStore'), {
+            type: 'bar',
+            data: {
+              labels: storeList.map((s) => s.site + ' · ' + s.label),
+              datasets: [
+                { label: '0 - 3 Hari (Hijau)', data: storeList.map((s) => s.green), backgroundColor: greenColor, borderRadius: 3 },
+                { label: '4 - 5 Hari (Kuning)', data: storeList.map((s) => s.yellow), backgroundColor: yellowColor, borderRadius: 3 },
+                { label: '> 5 Hari (Merah)', data: storeList.map((s) => s.red), backgroundColor: redColor, borderRadius: 3 }
+              ]
+            },
+            options: {
+              indexAxis: 'y',
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                x: { stacked: true, beginAtZero: true, grid: { color: gridColor }, ticks: { callback: (v) => fmtInt(v) } },
+                y: { stacked: true, grid: { display: false } }
+              },
+              plugins: {
+                legend: { position: 'bottom', labels: { boxWidth: 12 } },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => ctx.dataset.label + ': ' + fmtInt(ctx.parsed.x) + ' OD'
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        // 2. Bar per hari Aging (Hijau 0-3, Kuning 4-5, Merah >5) — hitung OD unik (kolom A)
+        const agingMap = new Map();
+        rows.forEach((r) => {
+          const odKey = String(r.doNumber || '').trim().toUpperCase();
+          if (!odKey || odKey === '-') return;
+          if (!agingMap.has(r.aging)) agingMap.set(r.aging, new Set());
+          agingMap.get(r.aging).add(odKey);
+        });
+        const agingDays = Array.from(agingMap.keys()).sort((a, b) => a - b);
+
+        setChartEmpty('chartPgrByAging', 'emptyPgrByAging', null, agingDays.length === 0);
+        if (state.charts.pgrByAging) state.charts.pgrByAging.destroy();
+        if (agingDays.length > 0) {
+          state.charts.pgrByAging = new Chart(document.getElementById('chartPgrByAging'), {
+            type: 'bar',
+            data: {
+              labels: agingDays.map((d) => d + ' hari'),
+              datasets: [{
+                label: 'Jumlah OD Unik Pending GR',
+                data: agingDays.map((d) => agingMap.get(d).size),
+                backgroundColor: agingDays.map((d) => {
+                  if (d > 5) return redColor;
+                  if (d >= 4) return yellowColor;
+                  return greenColor;
+                }),
+                borderRadius: 4
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                x: { grid: { display: false } },
+                y: { beginAtZero: true, grid: { color: gridColor }, ticks: { callback: (v) => fmtInt(v) } }
+              },
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => fmtInt(ctx.parsed.y) + ' OD'
+                  }
+                }
+              }
+            }
+          });
+        }
+      }
+
+      function renderPendingGrDetailTable(rowsOpt) {
+        const rows = rowsOpt || state.pendingGrFilteredRows;
+        const cfg = state.tables.pendingGrDetail;
+        const sorted = sortArray(rows, cfg.sortKey, cfg.sortDir);
+        const totalPages = Math.max(1, Math.ceil(sorted.length / cfg.pageSize));
+        if (cfg.page > totalPages) cfg.page = totalPages;
+        const slice = sorted.slice((cfg.page - 1) * cfg.pageSize, cfg.page * cfg.pageSize);
+
+        updateSortHeaderIndicators('pendingGrDetailTable', cfg.sortKey, cfg.sortDir);
+
+        const tbody = document.getElementById('pendingGrDetailBody');
+        if (slice.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="14" style="text-align:center;padding:32px;color:var(--text-muted);">Belum ada item Pending GR sesuai filter</td></tr>';
+        } else {
+          tbody.innerHTML = slice.map((r) => (
+            '<tr data-open-pgr="' + r.rowIndex + '">' +
+              '<td class="mono" style="font-weight:700;">' + escapeHtml(r.siteCode) + '</td>' +
+              '<td style="white-space:nowrap;">' + escapeHtml(r.storeName) + '</td>' +
+              '<td class="mono" style="font-weight:600;">' + escapeHtml(r.doNumber) + '</td>' +
+              '<td class="mono">' + escapeHtml(r.doItem) + '</td>' +
+              '<td class="mono">' + escapeHtml(r.loadingNumber) + '</td>' +
+              '<td class="mono">' + escapeHtml(r.wmsSoNumber) + '</td>' +
+              '<td class="mono">' + escapeHtml(r.articleNumber) + '</td>' +
+              '<td class="cell-truncate" title="' + escapeHtml(r.articleDesc) + '">' + escapeHtml(r.articleDesc) + '</td>' +
+              '<td class="num">' + fmtNum(r.doQty) + '</td>' +
+              '<td>' + escapeHtml(r.uom) + '</td>' +
+              '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.giDateDisplay) + '</td>' +
+              '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.reqDelivDisplay) + '</td>' +
+              '<td class="num" style="font-weight:700;">' + fmtInt(r.aging) + '</td>' +
+              '<td><span class="badge ' + r.agingBadgeClass + '">' + escapeHtml(r.agingBucketLabel) + '</span></td>' +
+            '</tr>'
+          )).join('');
+        }
+
+        const sumQty = sorted.reduce((a, r) => a + r.doQty, 0);
+        const uniqueDos = countUniquePendingGrOds(sorted);
+        document.getElementById('pendingGrDetailFoot').innerHTML =
+          '<tr>' +
+            '<td colspan="8">Total Terfilter (' + fmtInt(uniqueDos) + ' OD unik · ' + fmtInt(sorted.length) + ' item)</td>' +
+            '<td class="num">' + fmtNum(sumQty) + '</td>' +
+            '<td colspan="5"></td>' +
+          '</tr>';
+
+        renderPagination(
+          'pendingGrDetailPagination',
+          sorted.length,
+          cfg.page,
+          cfg.pageSize,
+          (p) => { cfg.page = p; renderPendingGrDetailTable(); },
+          (sz) => { cfg.pageSize = sz; cfg.page = 1; renderPendingGrDetailTable(); }
+        );
+      }
+
+      function openPendingGrCellDrawer(storeKey, colKey) {
+        const { dayColumns } = buildPendingGrMatrixData(state.pendingGrFilteredRows);
+        let items = state.pendingGrFilteredRows.filter((r) => r.storeKey === storeKey);
+        let colTitle = 'Semua Aging';
+
+        if (colKey !== 'ALL') {
+          const colDef = dayColumns.find((c) => c.key === colKey);
+          if (colDef) {
+            colTitle = 'Aging ' + colDef.label;
+            items = items.filter((r) => r.aging >= colDef.minDay && r.aging <= colDef.maxDay);
+          }
+        }
+
+        items = items.slice().sort((a, b) => b.aging - a.aging || a.doNumber.localeCompare(b.doNumber));
+        const sample = items[0] || state.pendingGrRawRows.find((r) => r.storeKey === storeKey);
+        if (!sample) return;
+
+        const uniqueDos = countUniquePendingGrOds(items);
+        const totalQty = items.reduce((a, r) => a + r.doQty, 0);
+
+        document.getElementById('drawerTitle').textContent = sample.storeLabel;
+        document.getElementById('drawerSubtitle').textContent =
+          'Pending GR · ' + colTitle + ' · ' + fmtInt(uniqueDos) + ' OD unik · ' + fmtInt(items.length) + ' item · Qty ' + fmtNum(totalQty);
+
+        const html =
+          '<div>' +
+            '<div class="detail-kv-grid" style="margin-bottom:14px;">' +
+              kvItem('Kode Site (Kolom I)', sample.siteCode, true) +
+              kvItem('Store (Kolom J)', sample.storeName) +
+              kvItem('Jumlah OD Unik (Kolom A) / Item', fmtInt(uniqueDos) + ' OD / ' + fmtInt(items.length) + ' item', true) +
+              kvItem('Total DO Qty', fmtNum(totalQty), true) +
+            '</div>' +
+            '<h4 style="margin:0 0 10px;font-size:13.5px;">Daftar Item Pending GR</h4>' +
+            '<div style="border:1px solid var(--border-hairline);border-radius:8px;overflow:auto;">' +
+              '<table class="data-table">' +
+                '<thead><tr>' +
+                  '<th>DO Number</th><th>Article</th><th>Description</th><th class="num">Qty</th><th>GI Date</th><th class="num">Aging</th>' +
+                '</tr></thead><tbody>' +
+                items.map((it) => (
+                  '<tr>' +
+                    '<td class="mono" style="white-space:nowrap;">' + escapeHtml(it.doNumber) + '</td>' +
+                    '<td class="mono" style="white-space:nowrap;">' + escapeHtml(it.articleNumber) + '</td>' +
+                    '<td class="cell-truncate" title="' + escapeHtml(it.articleDesc) + '">' + escapeHtml(it.articleDesc) + '</td>' +
+                    '<td class="num">' + fmtNum(it.doQty) + ' ' + escapeHtml(it.uom) + '</td>' +
+                    '<td class="mono" style="white-space:nowrap;">' + escapeHtml(it.giDateDisplay) + '</td>' +
+                    '<td class="num"><span class="badge ' + it.agingBadgeClass + '">' + fmtInt(it.aging) + ' hr</span></td>' +
+                  '</tr>'
+                )).join('') +
+              '</tbody></table>' +
+            '</div>' +
+          '</div>';
+
+        document.getElementById('drawerBody').innerHTML = html;
+        document.getElementById('detailDrawer').classList.remove('hidden');
+      }
+
+      function openPendingGrRowDrawer(row) {
+        if (!row) return;
+        document.getElementById('drawerTitle').textContent = 'DO: ' + row.doNumber + ' (Item ' + row.doItem + ')';
+        document.getElementById('drawerSubtitle').textContent = row.storeLabel + ' · ' + row.articleNumber;
+
+        const html =
+          '<div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">' +
+              '<span class="badge ' + row.agingBadgeClass + '">Aging: ' + fmtInt(row.aging) + ' hari (' + escapeHtml(row.agingBucketLabel) + ')</span>' +
+            '</div>' +
+            '<h4 style="margin:0 0 10px;font-size:13.5px;">Detail Pengiriman Pending GR</h4>' +
+            '<div class="detail-kv-grid">' +
+              kvItem('Kode Site (Kolom I)', row.siteCode, true) +
+              kvItem('Store (Kolom J)', row.storeName) +
+              kvItem('DO Number / Item', row.doNumber + ' / ' + row.doItem, true) +
+              kvItem('Loading Number', row.loadingNumber, true) +
+              kvItem('WMS SO Number', row.wmsSoNumber, true) +
+              kvItem('Ref Doc Number', row.refDocNumber, true) +
+              kvItem('Supplying', row.supplyingCode + ' - ' + row.supplyingName) +
+              kvItem('Article Number', row.articleNumber, true) +
+              kvItem('Article Description', row.articleDesc) +
+              kvItem('DO Quantity', fmtNum(row.doQty) + ' ' + row.uom, true) +
+              kvItem('Total Received Qty', fmtNum(row.totalRecvQty) + ' ' + row.uom, true) +
+              kvItem('Discrepancy Qty', fmtNum(row.discrepancyQty) + ' ' + row.uom, true) +
+              kvItem('GI Date', row.giDateDisplay, true) +
+              kvItem('Request Delivery Date', row.reqDelivDisplay, true) +
+              kvItem('Changed On / By', row.changedOnDisplay + ' / ' + row.changedBy) +
+              kvItem('Message Text', row.messageText || '-') +
+            '</div>' +
+          '</div>';
+
+        document.getElementById('drawerBody').innerHTML = html;
+        document.getElementById('detailDrawer').classList.remove('hidden');
+      }
+
+      /* =====================================================================
          14. RENDER ORCHESTRATION & NAVIGATION
          ===================================================================== */
       const VIEW_CONFIG = {
@@ -7360,7 +8588,8 @@
         quality: { id: 'viewQuality', title: 'Suspect Input & Data Quality' },
         productivity: { id: 'viewProductivity', title: 'Productivity User Cycle' },
         container: { id: 'viewContainer', title: 'Data Container' },
-        slaotif: { id: 'viewSlaOtif', title: 'SLA & OTIF' }
+        slaotif: { id: 'viewSlaOtif', title: 'SLA & OTIF' },
+        pendinggr: { id: 'viewPendingGr', title: 'Pending GR' }
       };
 
       function switchView(viewKey) {
@@ -7369,7 +8598,7 @@
         document.getElementById('pageTitle').textContent = VIEW_CONFIG[viewKey].title;
 
         // Filter Cycle Count hanya tampil di menu Cycle Count
-        document.getElementById('cycleFilterPanel').classList.toggle('hidden', viewKey === 'container' || viewKey === 'slaotif');
+        document.getElementById('cycleFilterPanel').classList.toggle('hidden', viewKey === 'container' || viewKey === 'slaotif' || viewKey === 'pendinggr');
 
         Object.keys(VIEW_CONFIG).forEach((k) => {
           document.getElementById(VIEW_CONFIG[k].id).classList.toggle('hidden', k !== viewKey);
@@ -7390,6 +8619,7 @@
         renderActiveFilterChips();
         computeFilteredContainerData();
         computeFilteredSlaOtifData();
+        computeFilteredPendingGrData();
 
         const m = computeMetrics();
         if (state.activeView === 'container') {
@@ -7400,6 +8630,12 @@
           const sm = computeSlaOtifMetrics(state.slaFilteredRows);
           document.getElementById('filteredRowsSummary').textContent =
             fmtInt(sm.totalOrders) + ' order · SLA ' + fmtPct(sm.slaOnTimePct) + ' · OTIF ' + fmtPct(sm.otifHitPct);
+        } else if (state.activeView === 'pendinggr') {
+          const storeCnt = new Set(state.pendingGrFilteredRows.map((r) => r.storeKey)).size;
+          const uniqueOdCnt = countUniquePendingGrOds(state.pendingGrFilteredRows);
+          const refNote = state.pendingGrRefDate ? (' · Cut-off ' + state.pendingGrRefDate) : '';
+          document.getElementById('filteredRowsSummary').textContent =
+            fmtInt(uniqueOdCnt) + ' OD pending · ' + fmtInt(storeCnt) + ' store' + refNote;
         } else {
           document.getElementById('filteredRowsSummary').textContent =
             fmtInt(m.totalRows) + ' baris · ' + fmtInt(m.totalUniqueSku) + ' SKU unik';
@@ -7413,6 +8649,7 @@
         document.getElementById('navCountUser').textContent = fmtInt(state.userProductivityStats.length);
         document.getElementById('navCountContainer').textContent = fmtInt(state.containerFilteredRows.length);
         document.getElementById('navCountSlaOtif').textContent = fmtInt(state.slaFilteredRows.length);
+        document.getElementById('navCountPendingGr').textContent = fmtInt(countUniquePendingGrOds(state.pendingGrFilteredRows));
 
         renderActiveView();
       }
@@ -7436,6 +8673,8 @@
           renderContainerView();
         } else if (state.activeView === 'slaotif') {
           renderSlaOtifView();
+        } else if (state.activeView === 'pendinggr') {
+          renderPendingGrView();
         }
       }
 
@@ -7449,6 +8688,7 @@
         document.getElementById('retryContainerBtn').addEventListener('click', () => fetchSheetData(false));
         document.getElementById('retrySlaOtifBtn').addEventListener('click', () => fetchSheetData(false));
         document.getElementById('retrySlaSummaryBtn').addEventListener('click', () => fetchSheetData(false));
+        document.getElementById('retryPendingGrBtn').addEventListener('click', () => fetchSheetData(false));
         document.getElementById('themeToggleBtn').addEventListener('click', () => {
           const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
           setTheme(next, true);
@@ -7480,7 +8720,7 @@
         document.querySelectorAll('#sidebarNav .nav-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             switchView(btn.dataset.view);
-            if (btn.dataset.view !== 'container' && btn.dataset.view !== 'slaotif') {
+            if (btn.dataset.view !== 'container' && btn.dataset.view !== 'slaotif' && btn.dataset.view !== 'pendinggr') {
               const m = computeMetrics();
               document.getElementById('filteredRowsSummary').textContent =
                 fmtInt(m.totalRows) + ' baris · ' + fmtInt(m.totalUniqueSku) + ' SKU unik';
@@ -7904,6 +9144,125 @@
           ]);
           exportCsv('sdc_batam_nagoya_summary_sla_otif_bulanan.csv',
             ['BULAN', 'OTIF_HIT', 'OTIF_MISS', 'OTIF_TOTAL', 'OTIF_PCT', 'SLA_HIT', 'SLA_MISS', 'SLA_TOTAL', 'SLA_PCT', 'ON_TIME_QTY_BEDA', 'GAP_PCT'],
+            rows
+          );
+        });
+
+        // Pending GR Filters & Controls
+        document.getElementById('pgrStoreFilter').addEventListener('change', (e) => {
+          state.pendingGrFilters.store = e.target.value;
+          state.tables.pendingGrDetail.page = 1;
+          renderPendingGrView();
+          document.getElementById('navCountPendingGr').textContent = fmtInt(countUniquePendingGrOds(state.pendingGrFilteredRows));
+        });
+        document.getElementById('pgrBucketFilter').addEventListener('change', (e) => {
+          state.pendingGrFilters.bucket = e.target.value;
+          state.tables.pendingGrDetail.page = 1;
+          renderPendingGrView();
+          document.getElementById('navCountPendingGr').textContent = fmtInt(countUniquePendingGrOds(state.pendingGrFilteredRows));
+        });
+        document.getElementById('pgrSearchInput').addEventListener('input', (e) => {
+          state.pendingGrFilters.search = e.target.value;
+          state.tables.pendingGrDetail.page = 1;
+          renderPendingGrView();
+          document.getElementById('navCountPendingGr').textContent = fmtInt(countUniquePendingGrOds(state.pendingGrFilteredRows));
+        });
+
+        document.querySelectorAll('#viewPendingGr [data-pgr-bucket]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.pendingGrFilters.bucket = btn.dataset.pgrBucket;
+            document.getElementById('pgrBucketFilter').value = btn.dataset.pgrBucket;
+            state.tables.pendingGrDetail.page = 1;
+            renderPendingGrView();
+            document.getElementById('navCountPendingGr').textContent = fmtInt(countUniquePendingGrOds(state.pendingGrFilteredRows));
+          });
+        });
+
+        document.querySelectorAll('#pgrMetricToggle .seg-btn[data-pgr-metric]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.pendingGrMetric = btn.dataset.pgrMetric;
+            renderPendingGrView();
+          });
+        });
+
+        document.getElementById('pgrResetBtn').addEventListener('click', () => {
+          state.pendingGrFilters = { store: 'ALL', bucket: 'ALL', search: '' };
+          document.getElementById('pgrStoreFilter').value = 'ALL';
+          document.getElementById('pgrBucketFilter').value = 'ALL';
+          document.getElementById('pgrSearchInput').value = '';
+          state.tables.pendingGrDetail.page = 1;
+          renderPendingGrView();
+          document.getElementById('navCountPendingGr').textContent = fmtInt(countUniquePendingGrOds(state.pendingGrFilteredRows));
+        });
+
+        document.getElementById('pgrActiveChips').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-clear-pgr]');
+          if (!btn) return;
+          const k = btn.dataset.clearPgr;
+          if (k === 'store') { state.pendingGrFilters.store = 'ALL'; document.getElementById('pgrStoreFilter').value = 'ALL'; }
+          else if (k === 'bucket') { state.pendingGrFilters.bucket = 'ALL'; document.getElementById('pgrBucketFilter').value = 'ALL'; }
+          else if (k === 'search') { state.pendingGrFilters.search = ''; document.getElementById('pgrSearchInput').value = ''; }
+          state.tables.pendingGrDetail.page = 1;
+          renderPendingGrView();
+          document.getElementById('navCountPendingGr').textContent = fmtInt(countUniquePendingGrOds(state.pendingGrFilteredRows));
+        });
+
+        // Sorting & Click Matrix Pending GR
+        document.getElementById('pendingGrMatrixHead').addEventListener('click', (e) => {
+          const th = e.target.closest('th[data-pgr-sort]');
+          if (!th) return;
+          const key = th.dataset.pgrSort;
+          const cfg = state.tables.pendingGrMatrix;
+          if (cfg.sortKey === key) {
+            cfg.sortDir = cfg.sortDir === 'asc' ? 'desc' : 'asc';
+          } else {
+            cfg.sortKey = key;
+            cfg.sortDir = (key === 'siteCode' || key === 'storeName') ? 'asc' : 'desc';
+          }
+          renderPendingGrMatrix(state.pendingGrFilteredRows);
+        });
+
+        document.getElementById('pendingGrMatrixBody').addEventListener('click', (e) => {
+          const td = e.target.closest('td[data-pgr-store]');
+          if (!td) return;
+          openPendingGrCellDrawer(td.dataset.pgrStore, td.dataset.pgrCol);
+        });
+
+        // Sorting & Row Click Detail Pending GR
+        bindTableSort('pendingGrDetailTable', 'pendingGrDetail', () => renderPendingGrDetailTable());
+        document.getElementById('pendingGrDetailBody').addEventListener('click', (e) => {
+          const tr = e.target.closest('tr[data-open-pgr]');
+          if (!tr) return;
+          const idx = parseInt(tr.dataset.openPgr, 10);
+          const row = state.pendingGrRawRows.find((r) => r.rowIndex === idx);
+          openPendingGrRowDrawer(row);
+        });
+
+        // Export CSV Pending GR (Matrix & Detail)
+        document.getElementById('exportPgrMatrixCsvBtn').addEventListener('click', () => {
+          const { dayColumns, storeRows } = buildPendingGrMatrixData(state.pendingGrFilteredRows);
+          const metric = state.pendingGrMetric || 'dos';
+          const metricLbl = metric === 'dos' ? 'OD_UNIK' : (metric === 'qty' ? 'DO_QTY' : 'ITEM_BARIS');
+          const headers = ['KODE_SITE', 'STORE'].concat(dayColumns.map((c) => 'AGING_' + c.label.toUpperCase().replace(/\s+/g, '_'))).concat(['TOTAL_' + metricLbl, 'AGING_MAKS_HARI']);
+          const rows = storeRows
+            .slice()
+            .sort((a, b) => b.maxAging - a.maxAging || b.totalDos - a.totalDos)
+            .map((st) => {
+              const vals = dayColumns.map((c) => getPendingGrCellMetric(st.cellValues[c.key], metric));
+              return [st.siteCode, st.storeName].concat(vals).concat([getPendingGrStoreTotalMetric(st, metric), st.maxAging]);
+            });
+          exportCsv('sdc_batam_nagoya_pending_gr_matrix_' + metricLbl.toLowerCase() + '.csv', headers, rows);
+        });
+
+        document.getElementById('exportPgrDetailCsvBtn').addEventListener('click', () => {
+          const cfg = state.tables.pendingGrDetail;
+          const rows = sortArray(state.pendingGrFilteredRows, cfg.sortKey, cfg.sortDir).map((r) => [
+            r.siteCode, r.storeName, r.doNumber, r.doItem, r.loadingNumber, r.wmsSoNumber,
+            r.articleNumber, r.articleDesc, r.doQty, r.uom, r.giDateDisplay, r.reqDelivDisplay,
+            r.aging, r.agingBucketLabel
+          ]);
+          exportCsv('sdc_batam_nagoya_pending_gr_detail.csv',
+            ['KODE_SITE', 'STORE', 'DO_NUMBER', 'DO_ITEM', 'LOADING_NUMBER', 'WMS_SO', 'ARTICLE', 'DESCRIPTION', 'DO_QTY', 'UOM', 'GI_DATE', 'REQ_DELIVERY_DATE', 'AGING_HARI', 'STATUS_AGING'],
             rows
           );
         });
