@@ -2035,6 +2035,16 @@
           <span class="nav-label">Pending GR</span>
           <span class="nav-count" id="navCountPendingGr">0</span>
         </button>
+
+        <button type="button" class="nav-btn" data-view="planpicking">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
+            <rect x="9" y="3" width="6" height="4" rx="1"></rect>
+            <polyline points="9 14 11 16 15 12"></polyline>
+          </svg>
+          <span class="nav-label">Plan Picking</span>
+          <span class="nav-count" id="navCountPlanPicking">0</span>
+        </button>
       </nav>
 
       <div class="sidebar-footer">
@@ -3286,6 +3296,195 @@
             <div class="table-pagination" id="pendingGrDetailPagination"></div>
           </div>
         </section>
+
+        <!-- =================================================================
+             VIEW 10: PLAN PICKING (SHEET PLAN CASE ID)
+             ================================================================= -->
+        <section id="viewPlanPicking" class="view-section hidden">
+          <div id="planPickingErrorBanner" class="error-banner hidden" role="alert" style="margin-bottom: 16px;">
+            <div class="error-banner-text">
+              <strong>Gagal memuat sheet Plan Case ID</strong>
+              <span id="planPickingErrorMsg">Pastikan tab 'Plan Case ID' ada dan Google Sheet di-share 'Anyone with the link - Viewer'.</span>
+            </div>
+            <button id="retryPlanPickingBtn" class="btn-primary" type="button">Coba lagi</button>
+          </div>
+
+          <!-- Filter Khusus Plan Picking -->
+          <div class="filter-panel" style="margin-bottom: 16px;">
+            <div class="filter-grid">
+              <div class="filter-field">
+                <label class="filter-label" for="ppDateFrom">Waktu Dibuat Dari</label>
+                <input id="ppDateFrom" class="filter-control" type="date" />
+              </div>
+              <div class="filter-field">
+                <label class="filter-label" for="ppDateTo">Waktu Dibuat Sampai</label>
+                <input id="ppDateTo" class="filter-control" type="date" />
+              </div>
+              <div class="filter-field span-2">
+                <label class="filter-label" for="ppStoreFilter">Store / Consignee</label>
+                <select id="ppStoreFilter" class="filter-control">
+                  <option value="ALL">Semua Store</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label class="filter-label" for="ppRouteFilter">Route</label>
+                <select id="ppRouteFilter" class="filter-control">
+                  <option value="ALL">Semua Route</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label class="filter-label" for="ppStatusFilter">Status Picking</label>
+                <select id="ppStatusFilter" class="filter-control">
+                  <option value="ALL">Semua Status</option>
+                  <option value="RELEASED">Released</option>
+                  <option value="PACK">Pack (dari Packed)</option>
+                  <option value="STAGE">Stage (dari Picked)</option>
+                </select>
+              </div>
+              <div class="filter-field span-3">
+                <label class="filter-label" for="ppSearchInput">Cari CaseID, Order, Route, SKU, Deskripsi, Loc, atau Store</label>
+                <input id="ppSearchInput" class="filter-control" type="search" placeholder="Ketik CaseID, Order, SKU, atau Route..." />
+              </div>
+            </div>
+
+            <div class="filter-actions-row">
+              <div class="segmented-ctrl" role="group" aria-label="Filter Cepat Status Plan Picking">
+                <button type="button" class="seg-btn active" data-pp-status="ALL">Semua Status</button>
+                <button type="button" class="seg-btn" data-pp-status="RELEASED">Released</button>
+                <button type="button" class="seg-btn" data-pp-status="PACK">Pack</button>
+                <button type="button" class="seg-btn" data-pp-status="STAGE">Stage</button>
+              </div>
+              <div id="ppActiveChips" class="active-chips"></div>
+              <button id="ppResetBtn" class="btn-ghost" type="button">Reset Filter</button>
+            </div>
+          </div>
+
+          <!-- 4 KPI Plan Picking (CaseID Unik Kolom A) -->
+          <div id="planPickingKpiGrid" class="kpi-grid" style="margin-bottom: 16px;"></div>
+
+          <!-- Strip Progress Pemrosesan CaseID -->
+          <div class="wall-to-wall-card" style="margin-bottom: 16px;">
+            <div class="wtw-header">
+              <div>
+                <div class="comp-title">Progress Picking Case ID (Unik Kolom A)</div>
+                <div class="comp-sub" id="ppProgressSubtitle">Status awal dari kolom O (Released), berubah mengikuti kolom P: Picked &rarr; Stage, Packed &rarr; Pack</div>
+              </div>
+              <div class="wtw-stats">
+                <span id="ppProgressPct" class="wtw-pct">0,0%</span>
+                <span id="ppProgressBadge" class="badge badge-posted tabular-nums">0 / 0 CaseID</span>
+              </div>
+            </div>
+            <div class="gauge-bar-track" style="height: 12px; display: flex; overflow: hidden; max-width: none;">
+              <div id="ppBarStage" style="height: 100%; width: 0%; background: #16a34a; transition: width 300ms ease;" title="Stage (Picked)"></div>
+              <div id="ppBarPack" style="height: 100%; width: 0%; background: #eab308; transition: width 300ms ease;" title="Pack (Packed)"></div>
+            </div>
+            <div class="wtw-meta-row" id="ppProgressMeta">
+              <span>Stage (Picked): <strong>0</strong></span>
+              <span>Pack (Packed): <strong>0</strong></span>
+              <span>Released (Belum Picking): <strong>0</strong></span>
+            </div>
+          </div>
+
+          <!-- Grafik Plan Picking -->
+          <div class="charts-grid" style="margin-bottom: 16px;">
+            <div class="chart-card col-span-6">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Status Plan Picking per Store (CaseID Unik)</h3>
+                  <p class="card-subtitle">Proporsi CaseID unik (kolom A): Released, Pack (Packed), Stage (Picked)</p>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="chartPlanByStore"></canvas>
+                <div id="emptyPlanByStore" class="empty-state hidden">Belum ada data Plan Picking</div>
+              </div>
+            </div>
+
+            <div class="chart-card col-span-6">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Total CaseID per Tanggal Waktu Dibuat</h3>
+                  <p class="card-subtitle">Berdasarkan tanggal kolom M (Waktu Dibuat) &mdash; CaseID sama dihitung 1</p>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="chartPlanByDate"></canvas>
+                <div id="emptyPlanByDate" class="empty-state hidden">Belum ada data Plan Picking</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabel Summary per Tanggal x Store x Route -->
+          <div class="table-card" style="margin-bottom: 16px;">
+            <div class="table-toolbar">
+              <div class="table-toolbar-left">
+                <h3 class="card-title">Ringkasan Plan Picking (Tanggal &times; Store &times; Route)</h3>
+                <p class="card-subtitle">Seluruh angka dihitung berdasarkan CaseID unik (kolom A). Klik header kolom untuk mengurutkan.</p>
+              </div>
+              <div class="table-toolbar-right">
+                <button id="exportPpSummaryCsvBtn" class="btn-ghost" type="button">Export Summary CSV</button>
+              </div>
+            </div>
+            <div class="summary-table-scroll">
+              <table class="data-table summary-table" id="planSummaryTable">
+                <thead>
+                  <tr>
+                    <th data-sort="dateKey">Tanggal Waktu Dibuat</th>
+                    <th data-sort="consignee">Consignee</th>
+                    <th data-sort="storeName">Store (C_Company)</th>
+                    <th data-sort="route">Route</th>
+                    <th data-sort="totalCases" class="num">Total CaseID</th>
+                    <th data-sort="released" class="num">Released</th>
+                    <th data-sort="pack" class="num">Pack</th>
+                    <th data-sort="stage" class="num">Stage</th>
+                    <th data-sort="processedPct" class="num">% Diproses</th>
+                  </tr>
+                </thead>
+                <tbody id="planSummaryBody"></tbody>
+                <tfoot id="planSummaryFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tabel Detail CaseID Unik -->
+          <div class="table-card">
+            <div class="table-toolbar">
+              <div class="table-toolbar-left">
+                <h3 class="card-title">Daftar CaseID Unik Plan Picking</h3>
+                <p class="card-subtitle">Satu baris mewakili 1 CaseID unik (kolom A). Klik baris untuk melihat seluruh item baris milik CaseID tersebut.</p>
+              </div>
+              <div class="table-toolbar-right">
+                <button id="exportPpDetailCsvBtn" class="btn-ghost" type="button">Export CaseID CSV</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="planCasesTable">
+                <thead>
+                  <tr>
+                    <th data-sort="caseId">CaseID</th>
+                    <th data-sort="consignee">Consignee</th>
+                    <th data-sort="storeName">Store</th>
+                    <th data-sort="route">Route</th>
+                    <th data-sort="order">Order</th>
+                    <th data-sort="skuPreview">SKU</th>
+                    <th data-sort="descrPreview">Deskripsi SKU</th>
+                    <th data-sort="locPreview">Loc</th>
+                    <th data-sort="rowCount" class="num">Jml Baris</th>
+                    <th data-sort="totalQty" class="num">Qty</th>
+                    <th data-sort="dateMs">Waktu Dibuat</th>
+                    <th data-sort="umurHari" class="num">Umur (Hr)</th>
+                    <th data-sort="rawStatusO">Status Awal (O)</th>
+                    <th data-sort="rawPickingP">Picking (P)</th>
+                    <th data-sort="statusOrder">Status Picking</th>
+                  </tr>
+                </thead>
+                <tbody id="planCasesBody"></tbody>
+                <tfoot id="planCasesFoot"></tfoot>
+              </table>
+            </div>
+            <div class="table-pagination" id="planCasesPagination"></div>
+          </div>
+        </section>
       </main>
     </div>
   </div>
@@ -3331,6 +3530,8 @@
         SLA_OTIF_SUMMARY_GID: 247648074,
         PENDING_GR_SHEET_NAME: 'Pending GR',
         PENDING_GR_GID: 2089283814,
+        PLAN_CASE_SHEET_NAME: 'Plan Case ID',
+        PLAN_CASE_GID: 590535003,
         DEFAULT_CONTAINER_ORIGIN: 'AHI Jababeka',
         REFRESH_INTERVAL_MS: 60000,
         TARGET_HIT_RATE: 95,
@@ -3366,6 +3567,10 @@
         pendingGrRefDate: '',
         pendingGrError: null,
         pendingGrMetric: 'dos', // 'dos' (OD unik kolom A) | 'items' | 'qty'
+        planRawRows: [],
+        planCaseRows: [],
+        planFilteredCases: [],
+        planError: null,
         lastUpdated: null,
         isLoading: false,
         fetchError: null,
@@ -3408,6 +3613,14 @@
           bucket: 'ALL',
           search: ''
         },
+        planFilters: {
+          dateFrom: '',
+          dateTo: '',
+          store: 'ALL',
+          route: 'ALL',
+          status: 'ALL',
+          search: ''
+        },
         tables: {
           sku: { sortKey: 'missCount', sortDir: 'desc', search: '', page: 1, pageSize: 25 },
           detail: { sortKey: 'adddateMs', sortDir: 'desc', page: 1, pageSize: 25 },
@@ -3419,7 +3632,9 @@
           slaOtif: { sortKey: 'actualShipMs', sortDir: 'desc', page: 1, pageSize: 25 },
           slaSummary: { sortKey: 'monthOrder', sortDir: 'asc' },
           pendingGrMatrix: { sortKey: 'maxAging', sortDir: 'desc' },
-          pendingGrDetail: { sortKey: 'aging', sortDir: 'desc', page: 1, pageSize: 25 }
+          pendingGrDetail: { sortKey: 'aging', sortDir: 'desc', page: 1, pageSize: 25 },
+          planSummary: { sortKey: 'dateKey', sortDir: 'desc' },
+          planCases: { sortKey: 'statusOrder', sortDir: 'desc', page: 1, pageSize: 25 }
         },
         charts: {}
       };
@@ -3536,6 +3751,8 @@
           renderSlaOtifCharts();
         } else if (state.activeView === 'pendinggr') {
           renderPendingGrCharts();
+        } else if (state.activeView === 'planpicking') {
+          renderPlanPickingCharts();
         }
       }
 
@@ -3610,23 +3827,26 @@
         state.slaError = null;
         state.slaSummaryError = null;
         state.pendingGrError = null;
+        state.planError = null;
         updateRefreshButtonUI(true);
         document.getElementById('fetchErrorBanner').classList.add('hidden');
         document.getElementById('containerErrorBanner').classList.add('hidden');
         document.getElementById('slaOtifErrorBanner').classList.add('hidden');
         document.getElementById('slaSummaryErrorBanner').classList.add('hidden');
         document.getElementById('pendingGrErrorBanner').classList.add('hidden');
+        document.getElementById('planPickingErrorBanner').classList.add('hidden');
 
         if (showSkeleton && state.rawRows.length === 0) {
           document.getElementById('loadingSkeleton').classList.remove('hidden');
         }
 
-        const [cycleRes, containerRes, slaRes, slaSummaryRes, pendingGrRes] = await Promise.allSettled([
+        const [cycleRes, containerRes, slaRes, slaSummaryRes, pendingGrRes, planCaseRes] = await Promise.allSettled([
           fetchSheetWithFallback(CONFIG.SHEET_NAME, 0),
           fetchSheetWithFallback(CONFIG.CONTAINER_SHEET_NAME, null),
           fetchSheetWithFallback(CONFIG.SLA_OTIF_SHEET_NAME, CONFIG.SLA_OTIF_GID),
           fetchSheetWithFallback(CONFIG.SLA_OTIF_SUMMARY_SHEET_NAME, CONFIG.SLA_OTIF_SUMMARY_GID),
-          fetchSheetWithFallback(CONFIG.PENDING_GR_SHEET_NAME, CONFIG.PENDING_GR_GID, '&headers=1')
+          fetchSheetWithFallback(CONFIG.PENDING_GR_SHEET_NAME, CONFIG.PENDING_GR_GID, '&headers=1'),
+          fetchSheetWithFallback(CONFIG.PLAN_CASE_SHEET_NAME, CONFIG.PLAN_CASE_GID, '&headers=1')
         ]);
 
         state.isLoading = false;
@@ -3689,12 +3909,26 @@
             "Pastikan tab '" + CONFIG.PENDING_GR_SHEET_NAME + "' ada dan Google Sheet di-share 'Anyone with the link - Viewer'.";
         }
 
+        if (planCaseRes.status === 'fulfilled') {
+          const planMatrix = parseCSV(planCaseRes.value);
+          const normalizedPlan = normalizePlanCaseRows(planMatrix);
+          state.planRawRows = normalizedPlan.rawRows;
+          state.planCaseRows = normalizedPlan.caseRows;
+          populatePlanPickingFilterOptions();
+        } else {
+          state.planError = planCaseRes.reason ? planCaseRes.reason.message : 'Gagal memuat sheet Plan Case ID';
+          document.getElementById('planPickingErrorBanner').classList.remove('hidden');
+          document.getElementById('planPickingErrorMsg').textContent =
+            "Pastikan tab '" + CONFIG.PLAN_CASE_SHEET_NAME + "' ada dan Google Sheet di-share 'Anyone with the link - Viewer'.";
+        }
+
         if (
           cycleRes.status === 'fulfilled' ||
           containerRes.status === 'fulfilled' ||
           slaRes.status === 'fulfilled' ||
           slaSummaryRes.status === 'fulfilled' ||
-          pendingGrRes.status === 'fulfilled'
+          pendingGrRes.status === 'fulfilled' ||
+          planCaseRes.status === 'fulfilled'
         ) {
           state.lastUpdated = new Date();
           updateLastUpdatedUI();
@@ -8588,6 +8822,712 @@
       }
 
       /* =====================================================================
+         13E. PLAN PICKING (SHEET PLAN CASE ID)
+         Aturan:
+         - Total dihitung dari CaseID unik (kolom A) — CaseID sama dihitung 1
+         - Tanggal mengikuti Waktu Dibuat (kolom M)
+         - Status awal dari kolom O (Released); jika kolom P (Picking) terisi:
+           * mengandung "Picked" -> Stage
+           * mengandung "Packed" -> Pack
+         ===================================================================== */
+      function resolvePlanPickingStatus(rawStatusO, rawPickingP) {
+        const pRaw = String(rawPickingP || '').trim();
+        const oRaw = String(rawStatusO || '').trim();
+        const pLow = pRaw.toLowerCase();
+
+        if (pRaw && pRaw !== '-') {
+          if (pLow.includes('picked') || pLow.includes('stage')) {
+            return { key: 'STAGE', label: 'Stage', order: 3, badgeClass: 'badge-hit', color: '#16a34a' };
+          }
+          if (pLow.includes('packed') || pLow.includes('pack')) {
+            return { key: 'PACK', label: 'Pack', order: 2, badgeClass: 'badge-disc', color: '#eab308' };
+          }
+          return { key: 'OTHER', label: pRaw.replace(/^\d+\s*-\s*/, '') || pRaw, order: 4, badgeClass: 'badge-posted', color: '#1d4ed8' };
+        }
+
+        if (oRaw && oRaw.toLowerCase().includes('release')) {
+          return { key: 'RELEASED', label: 'Released', order: 1, badgeClass: 'badge-neutral', color: '#64748b' };
+        }
+        return { key: 'RELEASED', label: (oRaw && oRaw !== '-' ? oRaw.replace(/^\d+\s*-\s*/, '') : 'Released'), order: 1, badgeClass: 'badge-neutral', color: '#64748b' };
+      }
+
+      function normalizePlanCaseRows(matrix) {
+        if (!Array.isArray(matrix) || matrix.length < 2) return { rawRows: [], caseRows: [] };
+        const headerRow = matrix[0] || [];
+        const headers = headerRow.map((h) => String(h || '').trim().toUpperCase().replace(/\s+/g, ' '));
+
+        const findIdx = (names, fallbackIdx) => {
+          for (let i = 0; i < names.length; i++) {
+            const idx = headers.indexOf(names[i]);
+            if (idx !== -1) return idx;
+          }
+          return fallbackIdx;
+        };
+
+        const idxMap = {
+          caseId: findIdx(['CASEID', 'CASE ID'], 0),            // Kolom A
+          storerkey: findIdx(['STORERKEY'], 1),                 // Kolom B
+          consignee: findIdx(['CONSIGNEE'], 2),                 // Kolom C
+          company: findIdx(['C_COMPANY', 'COMPANY'], 3),        // Kolom D
+          sku: findIdx(['SKU'], 4),                             // Kolom E
+          descr: findIdx(['DESKRIPSI SKU', 'DESCR'], 5),        // Kolom F
+          lot: findIdx(['LOT'], 6),                             // Kolom G
+          loc: findIdx(['LOC'], 7),                             // Kolom H
+          order: findIdx(['ORDER'], 8),                         // Kolom I
+          route: findIdx(['ROUTE'], 9),                         // Kolom J
+          jumlahBaris: findIdx(['JUMLAH BARIS'], 10),           // Kolom K
+          qty: findIdx(['QTY'], 11),                            // Kolom L
+          waktuDibuat: findIdx(['WAKTU DIBUAT'], 12),           // Kolom M
+          umurHari: findIdx(['UMUR (HARI)', 'UMUR'], 13),       // Kolom N
+          statusO: findIdx(['STATUS'], 14),                     // Kolom O
+          pickingP: findIdx(['PICKING'], 15)                    // Kolom P
+        };
+
+        const getCell = (row, idx) => (idx >= 0 && idx < row.length ? String(row[idx] ?? '').trim() : '');
+        const rawRows = [];
+        const caseMap = new Map();
+
+        for (let r = 1; r < matrix.length; r++) {
+          const row = matrix[r];
+          const caseId = getCell(row, idxMap.caseId);
+          if (!caseId || caseId === '-') continue;
+          const caseKey = caseId.toUpperCase();
+
+          const storerkey = getCell(row, idxMap.storerkey) || '-';
+          const consignee = getCell(row, idxMap.consignee) || '-';
+          const storeName = getCell(row, idxMap.company) || '-';
+          const sku = getCell(row, idxMap.sku) || '-';
+          const descr = getCell(row, idxMap.descr) || '-';
+          const lot = getCell(row, idxMap.lot) || '-';
+          const loc = getCell(row, idxMap.loc) || '-';
+          const order = getCell(row, idxMap.order) || '-';
+          const route = getCell(row, idxMap.route) || '-';
+          const jumlahBaris = parseNumber(getCell(row, idxMap.jumlahBaris)) || 1;
+          const qty = parseNumber(getCell(row, idxMap.qty));
+          const waktuRaw = getCell(row, idxMap.waktuDibuat);
+          const dt = parseDateTime(waktuRaw);
+          const umurHari = Math.max(0, Math.round(parseNumber(getCell(row, idxMap.umurHari))));
+          const rawStatusO = getCell(row, idxMap.statusO) || '-';
+          const rawPickingP = getCell(row, idxMap.pickingP);
+          const stInfo = resolvePlanPickingStatus(rawStatusO, rawPickingP);
+
+          const rawObj = {
+            rowIndex: r + 1,
+            caseId,
+            caseKey,
+            storerkey,
+            consignee,
+            storeName,
+            sku,
+            descr,
+            lot,
+            loc,
+            order,
+            route,
+            jumlahBaris,
+            qty,
+            dateMs: dt.ms,
+            dateDisplay: dt.display,
+            dateKey: dt.tanggalKey,
+            dateLabel: dt.tanggalDisplay,
+            umurHari,
+            rawStatusO,
+            rawPickingP: rawPickingP || '-',
+            statusKey: stInfo.key,
+            statusLabel: stInfo.label,
+            statusOrder: stInfo.order,
+            statusBadgeClass: stInfo.badgeClass
+          };
+          rawRows.push(rawObj);
+
+          if (!caseMap.has(caseKey)) {
+            caseMap.set(caseKey, {
+              caseId,
+              caseKey,
+              storerkey,
+              consignee,
+              storeName,
+              storeKey: consignee + '||' + storeName,
+              storeLabel: storeName !== '-' ? (consignee + ' - ' + storeName) : consignee,
+              route,
+              order,
+              skuSet: new Set(),
+              descrFirst: descr,
+              locSet: new Set(),
+              rowCount: 0,
+              totalQty: 0,
+              dateMs: dt.ms,
+              dateDisplay: dt.display,
+              dateKey: dt.tanggalKey,
+              dateLabel: dt.tanggalDisplay,
+              umurHari,
+              rawStatusO,
+              rawPickingP: rawPickingP || '',
+              bestStatus: stInfo,
+              items: []
+            });
+          }
+
+          const c = caseMap.get(caseKey);
+          c.rowCount += 1;
+          c.totalQty += qty;
+          c.items.push(rawObj);
+          if (sku && sku !== '-') c.skuSet.add(sku);
+          if (loc && loc !== '-') c.locSet.add(loc);
+          if (c.descrFirst === '-' && descr !== '-') c.descrFirst = descr;
+          if (c.storeName === '-' && storeName !== '-') {
+            c.storeName = storeName;
+            c.storeKey = c.consignee + '||' + storeName;
+            c.storeLabel = c.consignee + ' - ' + storeName;
+          }
+          if (c.route === '-' && route !== '-') c.route = route;
+          if (c.order === '-' && order !== '-') c.order = order;
+          if (umurHari > c.umurHari) c.umurHari = umurHari;
+
+          // Wariskan tanggal Waktu Dibuat (kolom M) dari baris milik CaseID yang sama jika baris duplikat kosong
+          if ((!c.dateKey || c.dateMs <= 0) && dt.tanggalKey) {
+            c.dateMs = dt.ms;
+            c.dateDisplay = dt.display;
+            c.dateKey = dt.tanggalKey;
+            c.dateLabel = dt.tanggalDisplay;
+          }
+
+          // Prioritaskan status proses kolom P (Stage / Pack / Other) di atas Released
+          if (stInfo.order > c.bestStatus.order) {
+            c.bestStatus = stInfo;
+            c.rawPickingP = rawPickingP || '';
+          } else if (!c.rawPickingP && rawPickingP) {
+            c.rawPickingP = rawPickingP;
+          }
+          if (c.rawStatusO === '-' && rawStatusO !== '-') {
+            c.rawStatusO = rawStatusO;
+          }
+        }
+
+        const caseRows = Array.from(caseMap.values()).map((c) => {
+          const skus = Array.from(c.skuSet);
+          const locs = Array.from(c.locSet);
+          const skuPreview = skus.length === 0 ? '-' : (skus.length === 1 ? skus[0] : (skus[0] + ' (+' + (skus.length - 1) + ')'));
+          const locPreview = locs.length === 0 ? '-' : (locs.length === 1 ? locs[0] : (locs[0] + ' (+' + (locs.length - 1) + ')'));
+          // Sinkronkan tanggal & status akhir ke semua baris raw CaseID yang sama
+          c.items.forEach((it) => {
+            if (!it.dateKey && c.dateKey) {
+              it.dateMs = c.dateMs;
+              it.dateDisplay = c.dateDisplay;
+              it.dateKey = c.dateKey;
+              it.dateLabel = c.dateLabel;
+            }
+          });
+          return {
+            caseId: c.caseId,
+            caseKey: c.caseKey,
+            storerkey: c.storerkey,
+            consignee: c.consignee,
+            storeName: c.storeName,
+            storeKey: c.storeKey,
+            storeLabel: c.storeLabel,
+            route: c.route,
+            order: c.order,
+            skuPreview,
+            skuCount: skus.length,
+            descrPreview: c.descrFirst,
+            locPreview,
+            rowCount: c.rowCount,
+            totalQty: c.totalQty,
+            dateMs: c.dateMs,
+            dateDisplay: c.dateDisplay,
+            dateKey: c.dateKey,
+            dateLabel: c.dateLabel,
+            umurHari: c.umurHari,
+            rawStatusO: c.rawStatusO,
+            rawPickingP: c.rawPickingP || '-',
+            statusKey: c.bestStatus.key,
+            statusLabel: c.bestStatus.label,
+            statusOrder: c.bestStatus.order,
+            statusBadgeClass: c.bestStatus.badgeClass,
+            items: c.items
+          };
+        });
+
+        return { rawRows, caseRows };
+      }
+
+      function populatePlanPickingFilterOptions() {
+        const storeSel = document.getElementById('ppStoreFilter');
+        const routeSel = document.getElementById('ppRouteFilter');
+        const prevStore = state.planFilters.store;
+        const prevRoute = state.planFilters.route;
+
+        const storeMap = new Map();
+        const routeSet = new Set();
+        state.planCaseRows.forEach((c) => {
+          if (!storeMap.has(c.storeKey)) storeMap.set(c.storeKey, { key: c.storeKey, label: c.storeLabel });
+          if (c.route && c.route !== '-') routeSet.add(c.route);
+        });
+
+        const stores = Array.from(storeMap.values()).sort((a, b) => a.label.localeCompare(b.label, 'id-ID'));
+        const routes = Array.from(routeSet).sort((a, b) => a.localeCompare(b, 'id-ID', { numeric: true }));
+
+        storeSel.innerHTML = '<option value="ALL">Semua Store</option>' +
+          stores.map((s) => '<option value="' + escapeHtml(s.key) + '">' + escapeHtml(s.label) + '</option>').join('');
+        routeSel.innerHTML = '<option value="ALL">Semua Route</option>' +
+          routes.map((rt) => '<option value="' + escapeHtml(rt) + '">' + escapeHtml(rt) + '</option>').join('');
+
+        storeSel.value = stores.some((s) => s.key === prevStore) ? prevStore : 'ALL';
+        routeSel.value = routes.includes(prevRoute) ? prevRoute : 'ALL';
+        state.planFilters.store = storeSel.value;
+        state.planFilters.route = routeSel.value;
+      }
+
+      function computeFilteredPlanCases() {
+        const f = state.planFilters;
+        const q = f.search.trim().toLowerCase();
+
+        state.planFilteredCases = state.planCaseRows.filter((c) => {
+          if (f.dateFrom && (!c.dateKey || c.dateKey < f.dateFrom)) return false;
+          if (f.dateTo && (!c.dateKey || c.dateKey > f.dateTo)) return false;
+          if (f.store !== 'ALL' && c.storeKey !== f.store) return false;
+          if (f.route !== 'ALL' && c.route !== f.route) return false;
+          if (f.status !== 'ALL' && c.statusKey !== f.status) return false;
+          if (q) {
+            const itemsHay = c.items.map((it) => it.sku + ' ' + it.descr + ' ' + it.loc).join(' ');
+            const hay = (c.caseId + ' ' + c.consignee + ' ' + c.storeName + ' ' + c.route + ' ' + c.order + ' ' + itemsHay).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderPlanPickingView() {
+        computeFilteredPlanCases();
+        const f = state.planFilters;
+        const cases = state.planFilteredCases;
+
+        document.querySelectorAll('#viewPlanPicking [data-pp-status]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.ppStatus === f.status);
+        });
+
+        const chips = [];
+        if (f.dateFrom) chips.push({ key: 'dateFrom', label: 'Dari: ' + f.dateFrom });
+        if (f.dateTo) chips.push({ key: 'dateTo', label: 'Sampai: ' + f.dateTo });
+        if (f.store !== 'ALL') {
+          const found = state.planCaseRows.find((c) => c.storeKey === f.store);
+          chips.push({ key: 'store', label: 'Store: ' + (found ? found.storeLabel : f.store) });
+        }
+        if (f.route !== 'ALL') chips.push({ key: 'route', label: 'Route: ' + f.route });
+        if (f.status !== 'ALL') {
+          const stLbl = f.status === 'STAGE' ? 'Stage (Picked)' : (f.status === 'PACK' ? 'Pack (Packed)' : 'Released');
+          chips.push({ key: 'status', label: 'Status: ' + stLbl });
+        }
+        if (f.search.trim()) chips.push({ key: 'search', label: 'Cari: "' + f.search.trim() + '"' });
+
+        const chipsEl = document.getElementById('ppActiveChips');
+        chipsEl.innerHTML = chips.length === 0
+          ? '<span style="font-size:12px;color:var(--text-muted);">Menampilkan semua CaseID Plan Picking</span>'
+          : chips.map((c) => (
+              '<span class="filter-chip"><span>' + escapeHtml(c.label) + '</span>' +
+              '<button type="button" data-clear-pp="' + c.key + '" aria-label="Hapus filter">&times;</button></span>'
+            )).join('');
+
+        if (state.activeView === 'planpicking') {
+          const stageCnt = cases.filter((c) => c.statusKey === 'STAGE').length;
+          const packCnt = cases.filter((c) => c.statusKey === 'PACK').length;
+          const relCnt = cases.filter((c) => c.statusKey === 'RELEASED').length;
+          document.getElementById('filteredRowsSummary').textContent =
+            fmtInt(cases.length) + ' CaseID unik · Released ' + fmtInt(relCnt) + ' · Pack ' + fmtInt(packCnt) + ' · Stage ' + fmtInt(stageCnt);
+        }
+
+        renderPlanPickingKPIs(cases);
+        renderPlanPickingCharts(cases);
+        renderPlanSummaryTable(cases);
+        renderPlanCasesTable(cases);
+      }
+
+      function renderPlanPickingKPIs(cases) {
+        const total = cases.length;
+        const released = cases.filter((c) => c.statusKey === 'RELEASED').length;
+        const pack = cases.filter((c) => c.statusKey === 'PACK').length;
+        const stage = cases.filter((c) => c.statusKey === 'STAGE').length;
+        const other = cases.filter((c) => c.statusKey === 'OTHER').length;
+        const processed = pack + stage + other;
+        const totalRawRows = cases.reduce((a, c) => a + c.rowCount, 0);
+        const storeCnt = new Set(cases.map((c) => c.storeKey)).size;
+        const routeCnt = new Set(cases.map((c) => c.route).filter((r) => r && r !== '-')).size;
+
+        const pct = (v) => (total > 0 ? (v / total) * 100 : 0);
+
+        const cards = [
+          {
+            focal: true,
+            label: 'Total Plan Case ID (Unik)',
+            value: fmtInt(total),
+            extraRight: '<span class="badge badge-posted tabular-nums">' + fmtInt(storeCnt) + ' Store</span>',
+            sub: fmtInt(routeCnt) + ' Route · ' + fmtInt(totalRawRows) + ' baris sheet (CaseID sama dihitung 1)',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect></svg>'
+          },
+          {
+            label: 'Released (Belum Picking)',
+            value: fmtInt(released),
+            extraRight: '<span class="badge badge-neutral tabular-nums">' + fmtPct(pct(released)) + '</span>',
+            sub: 'Status kolom O masih Released & kolom P kosong',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>'
+          },
+          {
+            label: 'Pack (Dari Packed)',
+            value: fmtInt(pack),
+            extraRight: '<span class="badge badge-disc tabular-nums">' + fmtPct(pct(pack)) + '</span>',
+            colorStyle: pack > 0 ? 'color: var(--disc-color)' : '',
+            sub: 'Kolom P (Picking) berstatus Packed',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>'
+          },
+          {
+            label: 'Stage (Dari Picked)',
+            value: fmtInt(stage),
+            extraRight: '<span class="badge badge-hit tabular-nums">' + fmtPct(pct(stage)) + '</span>',
+            colorStyle: stage > 0 ? 'color: var(--hit-color)' : '',
+            sub: 'Kolom P (Picking) berstatus Picked' + (other > 0 ? (' · Lainnya: ' + fmtInt(other)) : ''),
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>'
+          }
+        ];
+
+        document.getElementById('planPickingKpiGrid').innerHTML = cards.map((c) => (
+          '<article class="kpi-card ' + (c.focal ? 'kpi-focal' : '') + '">' +
+            '<div class="kpi-top">' +
+              '<span class="kpi-label">' + escapeHtml(c.label) + '</span>' +
+              '<span class="kpi-icon" aria-hidden="true">' + c.icon + '</span>' +
+            '</div>' +
+            '<div class="kpi-value-row">' +
+              '<span class="kpi-value" style="' + (c.colorStyle || '') + '">' + escapeHtml(c.value) + '</span>' +
+              (c.extraRight || '') +
+            '</div>' +
+            '<div class="kpi-sub">' + escapeHtml(c.sub) + '</div>' +
+          '</article>'
+        )).join('');
+
+        // Progress strip
+        const processedPct = pct(processed);
+        document.getElementById('ppProgressPct').textContent = fmtPct(processedPct);
+        document.getElementById('ppProgressPct').classList.toggle('complete', total > 0 && processed === total);
+        document.getElementById('ppProgressBadge').textContent = fmtInt(processed) + ' / ' + fmtInt(total) + ' CaseID';
+        document.getElementById('ppProgressBadge').className = 'badge ' + (total > 0 && processed === total ? 'badge-hit' : 'badge-posted') + ' tabular-nums';
+        document.getElementById('ppBarStage').style.width = pct(stage).toFixed(2) + '%';
+        document.getElementById('ppBarPack').style.width = pct(pack).toFixed(2) + '%';
+        document.getElementById('ppProgressMeta').innerHTML =
+          '<span style="color:var(--hit-color);">Stage (Picked): <strong>' + fmtInt(stage) + '</strong> (' + fmtPct(pct(stage)) + ')</span>' +
+          '<span style="color:var(--disc-color);">Pack (Packed): <strong>' + fmtInt(pack) + '</strong> (' + fmtPct(pct(pack)) + ')</span>' +
+          '<span>Released (Belum Picking): <strong>' + fmtInt(released) + '</strong> (' + fmtPct(pct(released)) + ')</span>';
+      }
+
+      function renderPlanPickingCharts(casesOpt) {
+        if (typeof Chart === 'undefined') return;
+        const cases = casesOpt || state.planFilteredCases;
+        const gridColor = getCssVar('--chart-grid');
+        const tickColor = getCssVar('--chart-tick');
+        const releasedColor = '#94a3b8';
+        const packColor = '#eab308';
+        const stageColor = '#16a34a';
+
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = tickColor;
+
+        // 1. Store x Status (CaseID Unik)
+        const storeMap = new Map();
+        cases.forEach((c) => {
+          if (!storeMap.has(c.storeKey)) {
+            storeMap.set(c.storeKey, {
+              label: c.consignee + ' · ' + c.storeName.replace(/^ST AZKO\s+/i, ''),
+              released: 0,
+              pack: 0,
+              stage: 0,
+              total: 0
+            });
+          }
+          const st = storeMap.get(c.storeKey);
+          st.total += 1;
+          if (c.statusKey === 'STAGE') st.stage += 1;
+          else if (c.statusKey === 'PACK') st.pack += 1;
+          else if (c.statusKey === 'RELEASED') st.released += 1;
+        });
+        const storeList = Array.from(storeMap.values()).sort((a, b) => b.total - a.total);
+
+        setChartEmpty('chartPlanByStore', 'emptyPlanByStore', null, storeList.length === 0);
+        if (state.charts.planByStore) state.charts.planByStore.destroy();
+        if (storeList.length > 0) {
+          state.charts.planByStore = new Chart(document.getElementById('chartPlanByStore'), {
+            type: 'bar',
+            data: {
+              labels: storeList.map((s) => s.label),
+              datasets: [
+                { label: 'Stage (Picked)', data: storeList.map((s) => s.stage), backgroundColor: stageColor, borderRadius: 3 },
+                { label: 'Pack (Packed)', data: storeList.map((s) => s.pack), backgroundColor: packColor, borderRadius: 3 },
+                { label: 'Released', data: storeList.map((s) => s.released), backgroundColor: releasedColor, borderRadius: 3 }
+              ]
+            },
+            options: {
+              indexAxis: 'y',
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                x: { stacked: true, beginAtZero: true, grid: { color: gridColor }, ticks: { callback: (v) => fmtInt(v) } },
+                y: { stacked: true, grid: { display: false } }
+              },
+              plugins: {
+                legend: { position: 'bottom', labels: { boxWidth: 12 } },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => ctx.dataset.label + ': ' + fmtInt(ctx.parsed.x) + ' CaseID'
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        // 2. Date (Waktu Dibuat kolom M) x Status (CaseID Unik)
+        const dateMap = new Map();
+        cases.forEach((c) => {
+          const dk = c.dateKey || 'TANPA_TGL';
+          const dl = c.dateLabel && c.dateLabel !== '-' ? c.dateLabel : 'Tanpa Tanggal';
+          if (!dateMap.has(dk)) {
+            dateMap.set(dk, { key: dk, label: dl, released: 0, pack: 0, stage: 0, total: 0 });
+          }
+          const d = dateMap.get(dk);
+          d.total += 1;
+          if (c.statusKey === 'STAGE') d.stage += 1;
+          else if (c.statusKey === 'PACK') d.pack += 1;
+          else if (c.statusKey === 'RELEASED') d.released += 1;
+        });
+        const dateList = Array.from(dateMap.values()).sort((a, b) => a.key.localeCompare(b.key));
+
+        setChartEmpty('chartPlanByDate', 'emptyPlanByDate', null, dateList.length === 0);
+        if (state.charts.planByDate) state.charts.planByDate.destroy();
+        if (dateList.length > 0) {
+          state.charts.planByDate = new Chart(document.getElementById('chartPlanByDate'), {
+            type: 'bar',
+            data: {
+              labels: dateList.map((d) => d.label),
+              datasets: [
+                { label: 'Stage (Picked)', data: dateList.map((d) => d.stage), backgroundColor: stageColor, borderRadius: 3 },
+                { label: 'Pack (Packed)', data: dateList.map((d) => d.pack), backgroundColor: packColor, borderRadius: 3 },
+                { label: 'Released', data: dateList.map((d) => d.released), backgroundColor: releasedColor, borderRadius: 3 }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                x: { stacked: true, grid: { display: false } },
+                y: { stacked: true, beginAtZero: true, grid: { color: gridColor }, ticks: { callback: (v) => fmtInt(v) } }
+              },
+              plugins: {
+                legend: { position: 'bottom', labels: { boxWidth: 12 } },
+                tooltip: {
+                  callbacks: {
+                    afterBody: (items) => {
+                      if (!items.length) return '';
+                      const d = dateList[items[0].dataIndex];
+                      return 'Total CaseID Unik: ' + fmtInt(d.total);
+                    },
+                    label: (ctx) => ctx.dataset.label + ': ' + fmtInt(ctx.parsed.y) + ' CaseID'
+                  }
+                }
+              }
+            }
+          });
+        }
+      }
+
+      function buildPlanSummaryRows(cases) {
+        const map = new Map();
+        cases.forEach((c) => {
+          const dk = c.dateKey || 'TANPA_TGL';
+          const dl = c.dateLabel && c.dateLabel !== '-' ? c.dateLabel : 'Tanpa Tanggal';
+          const key = dk + '||' + c.storeKey + '||' + c.route;
+          if (!map.has(key)) {
+            map.set(key, {
+              dateKey: dk,
+              dateLabel: dl,
+              consignee: c.consignee,
+              storeName: c.storeName,
+              route: c.route,
+              totalCases: 0,
+              released: 0,
+              pack: 0,
+              stage: 0
+            });
+          }
+          const g = map.get(key);
+          g.totalCases += 1;
+          if (c.statusKey === 'STAGE') g.stage += 1;
+          else if (c.statusKey === 'PACK') g.pack += 1;
+          else g.released += 1;
+        });
+
+        return Array.from(map.values()).map((g) => ({
+          ...g,
+          processedPct: g.totalCases > 0 ? ((g.pack + g.stage) / g.totalCases) * 100 : 0
+        }));
+      }
+
+      function renderPlanSummaryTable(casesOpt) {
+        const cases = casesOpt || state.planFilteredCases;
+        const cfg = state.tables.planSummary;
+        const summaryRows = sortArray(buildPlanSummaryRows(cases), cfg.sortKey, cfg.sortDir);
+        updateSortHeaderIndicators('planSummaryTable', cfg.sortKey, cfg.sortDir);
+
+        const tbody = document.getElementById('planSummaryBody');
+        const tfoot = document.getElementById('planSummaryFoot');
+
+        if (summaryRows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:28px;color:var(--text-muted);">Belum ada data Plan Picking sesuai filter</td></tr>';
+          tfoot.innerHTML = '';
+          return;
+        }
+
+        tbody.innerHTML = summaryRows.map((g) => {
+          const pctCls = g.processedPct >= 100 ? 'badge-hit' : (g.processedPct > 0 ? 'badge-disc' : 'badge-neutral');
+          return '<tr>' +
+            '<td class="mono" style="white-space:nowrap;">' + escapeHtml(g.dateLabel) + '</td>' +
+            '<td class="mono" style="font-weight:700;">' + escapeHtml(g.consignee) + '</td>' +
+            '<td style="white-space:nowrap;">' + escapeHtml(g.storeName) + '</td>' +
+            '<td class="mono">' + escapeHtml(g.route) + '</td>' +
+            '<td class="num" style="font-weight:800;">' + fmtInt(g.totalCases) + '</td>' +
+            '<td class="num" style="color:var(--text-secondary);">' + fmtInt(g.released) + '</td>' +
+            '<td class="num" style="color:var(--disc-color);font-weight:700;">' + fmtInt(g.pack) + '</td>' +
+            '<td class="num" style="color:var(--hit-color);font-weight:700;">' + fmtInt(g.stage) + '</td>' +
+            '<td class="num"><span class="badge ' + pctCls + ' tabular-nums">' + fmtPct(g.processedPct) + '</span></td>' +
+          '</tr>';
+        }).join('');
+
+        const totAll = summaryRows.reduce((a, g) => a + g.totalCases, 0);
+        const totRel = summaryRows.reduce((a, g) => a + g.released, 0);
+        const totPack = summaryRows.reduce((a, g) => a + g.pack, 0);
+        const totStage = summaryRows.reduce((a, g) => a + g.stage, 0);
+        const totPct = totAll > 0 ? ((totPack + totStage) / totAll) * 100 : 0;
+
+        tfoot.innerHTML =
+          '<tr>' +
+            '<td colspan="4">Grand Total (' + fmtInt(summaryRows.length) + ' grup)</td>' +
+            '<td class="num">' + fmtInt(totAll) + '</td>' +
+            '<td class="num">' + fmtInt(totRel) + '</td>' +
+            '<td class="num" style="color:var(--disc-color);">' + fmtInt(totPack) + '</td>' +
+            '<td class="num" style="color:var(--hit-color);">' + fmtInt(totStage) + '</td>' +
+            '<td class="num">' + fmtPct(totPct) + '</td>' +
+          '</tr>';
+      }
+
+      function renderPlanCasesTable(casesOpt) {
+        const cases = casesOpt || state.planFilteredCases;
+        const cfg = state.tables.planCases;
+        const sorted = sortArray(cases, cfg.sortKey, cfg.sortDir);
+        const totalPages = Math.max(1, Math.ceil(sorted.length / cfg.pageSize));
+        if (cfg.page > totalPages) cfg.page = totalPages;
+        const slice = sorted.slice((cfg.page - 1) * cfg.pageSize, cfg.page * cfg.pageSize);
+
+        updateSortHeaderIndicators('planCasesTable', cfg.sortKey, cfg.sortDir);
+
+        const tbody = document.getElementById('planCasesBody');
+        if (slice.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="15" style="text-align:center;padding:32px;color:var(--text-muted);">Belum ada CaseID sesuai filter</td></tr>';
+        } else {
+          tbody.innerHTML = slice.map((c) => (
+            '<tr data-open-pp="' + escapeHtml(c.caseKey) + '">' +
+              '<td class="mono" style="font-weight:700;">' + escapeHtml(c.caseId) + '</td>' +
+              '<td class="mono">' + escapeHtml(c.consignee) + '</td>' +
+              '<td style="white-space:nowrap;">' + escapeHtml(c.storeName) + '</td>' +
+              '<td class="mono">' + escapeHtml(c.route) + '</td>' +
+              '<td class="mono">' + escapeHtml(c.order) + '</td>' +
+              '<td class="mono">' + escapeHtml(c.skuPreview) + '</td>' +
+              '<td class="cell-truncate" title="' + escapeHtml(c.descrPreview) + '">' + escapeHtml(c.descrPreview) + '</td>' +
+              '<td class="mono">' + escapeHtml(c.locPreview) + '</td>' +
+              '<td class="num">' + fmtInt(c.rowCount) + '</td>' +
+              '<td class="num">' + fmtNum(c.totalQty) + '</td>' +
+              '<td class="mono" style="white-space:nowrap;">' + escapeHtml(c.dateDisplay) + '</td>' +
+              '<td class="num">' + fmtInt(c.umurHari) + '</td>' +
+              '<td style="white-space:nowrap;color:var(--text-secondary);">' + escapeHtml(c.rawStatusO) + '</td>' +
+              '<td style="white-space:nowrap;color:var(--text-secondary);">' + escapeHtml(c.rawPickingP) + '</td>' +
+              '<td><span class="badge ' + c.statusBadgeClass + '">' + escapeHtml(c.statusLabel) + '</span></td>' +
+            '</tr>'
+          )).join('');
+        }
+
+        const totalRawRows = sorted.reduce((a, c) => a + c.rowCount, 0);
+        const sumQty = sorted.reduce((a, c) => a + c.totalQty, 0);
+        document.getElementById('planCasesFoot').innerHTML =
+          '<tr>' +
+            '<td colspan="8">Total Terfilter (' + fmtInt(sorted.length) + ' CaseID unik)</td>' +
+            '<td class="num">' + fmtInt(totalRawRows) + '</td>' +
+            '<td class="num">' + fmtNum(sumQty) + '</td>' +
+            '<td colspan="5"></td>' +
+          '</tr>';
+
+        renderPagination(
+          'planCasesPagination',
+          sorted.length,
+          cfg.page,
+          cfg.pageSize,
+          (p) => { cfg.page = p; renderPlanCasesTable(); },
+          (sz) => { cfg.pageSize = sz; cfg.page = 1; renderPlanCasesTable(); }
+        );
+      }
+
+      function openPlanCaseDrawer(caseKey) {
+        const c = state.planCaseRows.find((x) => x.caseKey === caseKey);
+        if (!c) return;
+
+        document.getElementById('drawerTitle').textContent = 'CaseID: ' + c.caseId;
+        document.getElementById('drawerSubtitle').textContent = c.storeLabel + ' · Route ' + c.route + ' · Order ' + c.order;
+
+        const html =
+          '<div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">' +
+              '<span class="badge ' + c.statusBadgeClass + '">Status Picking: ' + escapeHtml(c.statusLabel) + '</span>' +
+              '<span class="badge badge-neutral">Kolom O: ' + escapeHtml(c.rawStatusO) + '</span>' +
+              (c.rawPickingP && c.rawPickingP !== '-'
+                ? '<span class="badge badge-posted">Kolom P: ' + escapeHtml(c.rawPickingP) + '</span>'
+                : '<span class="badge badge-neutral">Kolom P: Kosong</span>') +
+            '</div>' +
+            '<h4 style="margin:0 0 10px;font-size:13.5px;">Ringkasan CaseID (Dihitung 1 CaseID Unik)</h4>' +
+            '<div class="detail-kv-grid">' +
+              kvItem('CaseID (Kolom A)', c.caseId, true) +
+              kvItem('Storerkey', c.storerkey) +
+              kvItem('Consignee / Store', c.storeLabel) +
+              kvItem('Route / Order', c.route + ' / ' + c.order, true) +
+              kvItem('Waktu Dibuat (Kolom M)', c.dateDisplay, true) +
+              kvItem('Umur (Hari)', fmtInt(c.umurHari) + ' hari', true) +
+              kvItem('Jumlah Baris di Sheet', fmtInt(c.rowCount) + ' baris', true) +
+              kvItem('Total Qty (Seluruh Baris)', fmtNum(c.totalQty), true) +
+            '</div>' +
+          '</div>' +
+          '<div>' +
+            '<h4 style="margin:0 0 10px;font-size:13.5px;">Rincian Baris Sheet untuk CaseID Ini (' + fmtInt(c.items.length) + ' baris)</h4>' +
+            '<div style="border:1px solid var(--border-hairline);border-radius:8px;overflow:auto;">' +
+              '<table class="data-table">' +
+                '<thead><tr>' +
+                  '<th>Baris</th><th>SKU</th><th>Deskripsi SKU</th><th>Lot</th><th>Loc</th><th class="num">Qty</th><th>Waktu Dibuat</th><th>Status (O)</th><th>Picking (P)</th>' +
+                '</tr></thead><tbody>' +
+                c.items.map((it) => (
+                  '<tr>' +
+                    '<td class="mono">' + fmtInt(it.rowIndex) + '</td>' +
+                    '<td class="mono" style="white-space:nowrap;">' + escapeHtml(it.sku) + '</td>' +
+                    '<td class="cell-truncate" title="' + escapeHtml(it.descr) + '">' + escapeHtml(it.descr) + '</td>' +
+                    '<td class="mono">' + escapeHtml(it.lot) + '</td>' +
+                    '<td class="mono">' + escapeHtml(it.loc) + '</td>' +
+                    '<td class="num">' + fmtNum(it.qty) + '</td>' +
+                    '<td class="mono" style="white-space:nowrap;">' + escapeHtml(it.dateDisplay) + '</td>' +
+                    '<td style="white-space:nowrap;">' + escapeHtml(it.rawStatusO) + '</td>' +
+                    '<td style="white-space:nowrap;">' + escapeHtml(it.rawPickingP) + '</td>' +
+                  '</tr>'
+                )).join('') +
+              '</tbody></table>' +
+            '</div>' +
+          '</div>';
+
+        document.getElementById('drawerBody').innerHTML = html;
+        document.getElementById('detailDrawer').classList.remove('hidden');
+      }
+
+      /* =====================================================================
          14. RENDER ORCHESTRATION & NAVIGATION
          ===================================================================== */
       const VIEW_CONFIG = {
@@ -8599,7 +9539,8 @@
         productivity: { id: 'viewProductivity', title: 'Productivity User Cycle' },
         container: { id: 'viewContainer', title: 'Data Container' },
         slaotif: { id: 'viewSlaOtif', title: 'SLA & OTIF' },
-        pendinggr: { id: 'viewPendingGr', title: 'Pending GR' }
+        pendinggr: { id: 'viewPendingGr', title: 'Pending GR' },
+        planpicking: { id: 'viewPlanPicking', title: 'Plan Picking' }
       };
 
       function switchView(viewKey) {
@@ -8608,7 +9549,7 @@
         document.getElementById('pageTitle').textContent = VIEW_CONFIG[viewKey].title;
 
         // Filter Cycle Count hanya tampil di menu Cycle Count
-        document.getElementById('cycleFilterPanel').classList.toggle('hidden', viewKey === 'container' || viewKey === 'slaotif' || viewKey === 'pendinggr');
+        document.getElementById('cycleFilterPanel').classList.toggle('hidden', viewKey === 'container' || viewKey === 'slaotif' || viewKey === 'pendinggr' || viewKey === 'planpicking');
 
         Object.keys(VIEW_CONFIG).forEach((k) => {
           document.getElementById(VIEW_CONFIG[k].id).classList.toggle('hidden', k !== viewKey);
@@ -8630,6 +9571,7 @@
         computeFilteredContainerData();
         computeFilteredSlaOtifData();
         computeFilteredPendingGrData();
+        computeFilteredPlanCases();
 
         const m = computeMetrics();
         if (state.activeView === 'container') {
@@ -8646,6 +9588,12 @@
           const refNote = state.pendingGrRefDate ? (' · Cut-off ' + state.pendingGrRefDate) : '';
           document.getElementById('filteredRowsSummary').textContent =
             fmtInt(uniqueOdCnt) + ' OD pending · ' + fmtInt(storeCnt) + ' store' + refNote;
+        } else if (state.activeView === 'planpicking') {
+          const stageCnt = state.planFilteredCases.filter((c) => c.statusKey === 'STAGE').length;
+          const packCnt = state.planFilteredCases.filter((c) => c.statusKey === 'PACK').length;
+          const relCnt = state.planFilteredCases.filter((c) => c.statusKey === 'RELEASED').length;
+          document.getElementById('filteredRowsSummary').textContent =
+            fmtInt(state.planFilteredCases.length) + ' CaseID unik · Released ' + fmtInt(relCnt) + ' · Pack ' + fmtInt(packCnt) + ' · Stage ' + fmtInt(stageCnt);
         } else {
           document.getElementById('filteredRowsSummary').textContent =
             fmtInt(m.totalRows) + ' baris · ' + fmtInt(m.totalUniqueSku) + ' SKU unik';
@@ -8660,6 +9608,7 @@
         document.getElementById('navCountContainer').textContent = fmtInt(state.containerFilteredRows.length);
         document.getElementById('navCountSlaOtif').textContent = fmtInt(state.slaFilteredRows.length);
         document.getElementById('navCountPendingGr').textContent = fmtInt(countUniquePendingGrOds(state.pendingGrFilteredRows));
+        document.getElementById('navCountPlanPicking').textContent = fmtInt(state.planFilteredCases.length);
 
         renderActiveView();
       }
@@ -8685,6 +9634,8 @@
           renderSlaOtifView();
         } else if (state.activeView === 'pendinggr') {
           renderPendingGrView();
+        } else if (state.activeView === 'planpicking') {
+          renderPlanPickingView();
         }
       }
 
@@ -8699,6 +9650,7 @@
         document.getElementById('retrySlaOtifBtn').addEventListener('click', () => fetchSheetData(false));
         document.getElementById('retrySlaSummaryBtn').addEventListener('click', () => fetchSheetData(false));
         document.getElementById('retryPendingGrBtn').addEventListener('click', () => fetchSheetData(false));
+        document.getElementById('retryPlanPickingBtn').addEventListener('click', () => fetchSheetData(false));
         document.getElementById('themeToggleBtn').addEventListener('click', () => {
           const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
           setTheme(next, true);
@@ -8730,7 +9682,7 @@
         document.querySelectorAll('#sidebarNav .nav-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             switchView(btn.dataset.view);
-            if (btn.dataset.view !== 'container' && btn.dataset.view !== 'slaotif' && btn.dataset.view !== 'pendinggr') {
+            if (btn.dataset.view !== 'container' && btn.dataset.view !== 'slaotif' && btn.dataset.view !== 'pendinggr' && btn.dataset.view !== 'planpicking') {
               const m = computeMetrics();
               document.getElementById('filteredRowsSummary').textContent =
                 fmtInt(m.totalRows) + ' baris · ' + fmtInt(m.totalUniqueSku) + ' SKU unik';
@@ -9273,6 +10225,95 @@
           ]);
           exportCsv('sdc_batam_nagoya_pending_gr_detail.csv',
             ['KODE_SITE', 'STORE', 'DO_NUMBER', 'DO_ITEM', 'LOADING_NUMBER', 'WMS_SO', 'ARTICLE', 'DESCRIPTION', 'DO_QTY', 'UOM', 'GI_DATE', 'REQ_DELIVERY_DATE', 'AGING_HARI', 'STATUS_AGING'],
+            rows
+          );
+        });
+
+        // Plan Picking Filters & Controls
+        const updatePpCount = () => {
+          document.getElementById('navCountPlanPicking').textContent = fmtInt(state.planFilteredCases.length);
+        };
+        const bindPpFilter = (id, key, evt) => {
+          document.getElementById(id).addEventListener(evt || 'change', (e) => {
+            state.planFilters[key] = e.target.value;
+            state.tables.planCases.page = 1;
+            renderPlanPickingView();
+            updatePpCount();
+          });
+        };
+        bindPpFilter('ppDateFrom', 'dateFrom', 'input');
+        bindPpFilter('ppDateTo', 'dateTo', 'input');
+        bindPpFilter('ppStoreFilter', 'store', 'change');
+        bindPpFilter('ppRouteFilter', 'route', 'change');
+        bindPpFilter('ppStatusFilter', 'status', 'change');
+        bindPpFilter('ppSearchInput', 'search', 'input');
+
+        document.querySelectorAll('#viewPlanPicking [data-pp-status]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.planFilters.status = btn.dataset.ppStatus;
+            document.getElementById('ppStatusFilter').value = btn.dataset.ppStatus;
+            state.tables.planCases.page = 1;
+            renderPlanPickingView();
+            updatePpCount();
+          });
+        });
+
+        document.getElementById('ppResetBtn').addEventListener('click', () => {
+          state.planFilters = { dateFrom: '', dateTo: '', store: 'ALL', route: 'ALL', status: 'ALL', search: '' };
+          document.getElementById('ppDateFrom').value = '';
+          document.getElementById('ppDateTo').value = '';
+          document.getElementById('ppStoreFilter').value = 'ALL';
+          document.getElementById('ppRouteFilter').value = 'ALL';
+          document.getElementById('ppStatusFilter').value = 'ALL';
+          document.getElementById('ppSearchInput').value = '';
+          state.tables.planCases.page = 1;
+          renderPlanPickingView();
+          updatePpCount();
+        });
+
+        document.getElementById('ppActiveChips').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-clear-pp]');
+          if (!btn) return;
+          const k = btn.dataset.clearPp;
+          if (k === 'dateFrom') { state.planFilters.dateFrom = ''; document.getElementById('ppDateFrom').value = ''; }
+          else if (k === 'dateTo') { state.planFilters.dateTo = ''; document.getElementById('ppDateTo').value = ''; }
+          else if (k === 'store') { state.planFilters.store = 'ALL'; document.getElementById('ppStoreFilter').value = 'ALL'; }
+          else if (k === 'route') { state.planFilters.route = 'ALL'; document.getElementById('ppRouteFilter').value = 'ALL'; }
+          else if (k === 'status') { state.planFilters.status = 'ALL'; document.getElementById('ppStatusFilter').value = 'ALL'; }
+          else if (k === 'search') { state.planFilters.search = ''; document.getElementById('ppSearchInput').value = ''; }
+          state.tables.planCases.page = 1;
+          renderPlanPickingView();
+          updatePpCount();
+        });
+
+        bindTableSort('planSummaryTable', 'planSummary', () => renderPlanSummaryTable());
+        bindTableSort('planCasesTable', 'planCases', () => renderPlanCasesTable());
+
+        document.getElementById('planCasesBody').addEventListener('click', (e) => {
+          const tr = e.target.closest('tr[data-open-pp]');
+          if (!tr) return;
+          openPlanCaseDrawer(tr.dataset.openPp);
+        });
+
+        document.getElementById('exportPpSummaryCsvBtn').addEventListener('click', () => {
+          const cfg = state.tables.planSummary;
+          const rows = sortArray(buildPlanSummaryRows(state.planFilteredCases), cfg.sortKey, cfg.sortDir).map((g) => [
+            g.dateLabel, g.consignee, g.storeName, g.route, g.totalCases, g.released, g.pack, g.stage, g.processedPct.toFixed(1) + '%'
+          ]);
+          exportCsv('sdc_batam_nagoya_plan_picking_summary.csv',
+            ['TANGGAL_WAKTU_DIBUAT', 'CONSIGNEE', 'STORE', 'ROUTE', 'TOTAL_CASEID_UNIK', 'RELEASED', 'PACK', 'STAGE', 'PCT_DIPROSES'],
+            rows
+          );
+        });
+
+        document.getElementById('exportPpDetailCsvBtn').addEventListener('click', () => {
+          const cfg = state.tables.planCases;
+          const rows = sortArray(state.planFilteredCases, cfg.sortKey, cfg.sortDir).map((c) => [
+            c.caseId, c.consignee, c.storeName, c.route, c.order, c.skuPreview, c.descrPreview,
+            c.locPreview, c.rowCount, c.totalQty, c.dateDisplay, c.umurHari, c.rawStatusO, c.rawPickingP, c.statusLabel
+          ]);
+          exportCsv('sdc_batam_nagoya_plan_picking_caseid.csv',
+            ['CASEID', 'CONSIGNEE', 'STORE', 'ROUTE', 'ORDER', 'SKU', 'DESKRIPSI_SKU', 'LOC', 'JUMLAH_BARIS', 'TOTAL_QTY', 'WAKTU_DIBUAT', 'UMUR_HARI', 'STATUS_AWAL_O', 'PICKING_P', 'STATUS_PICKING'],
             rows
           );
         });
