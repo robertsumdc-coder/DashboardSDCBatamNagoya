@@ -1727,7 +1727,7 @@
 
     .drawer-panel {
       width: 100%;
-      max-width: 620px;
+      max-width: 760px;
       height: 100%;
       background: var(--bg-surface);
       border-left: 1px solid var(--border-hairline);
@@ -8504,11 +8504,17 @@
         if (!sample) return;
 
         const uniqueDos = countUniquePendingGrOds(items);
+        const loadingSet = new Set();
+        items.forEach((it) => {
+          const ln = String(it.loadingNumber || '').trim();
+          if (ln && ln !== '-') loadingSet.add(ln);
+        });
+        const uniqueLoadings = Array.from(loadingSet).sort((a, b) => a.localeCompare(b));
         const totalQty = items.reduce((a, r) => a + r.doQty, 0);
 
         document.getElementById('drawerTitle').textContent = sample.storeLabel;
         document.getElementById('drawerSubtitle').textContent =
-          'Pending GR · ' + colTitle + ' · ' + fmtInt(uniqueDos) + ' OD unik · ' + fmtInt(items.length) + ' item · Qty ' + fmtNum(totalQty);
+          'Pending GR · ' + colTitle + ' · ' + fmtInt(uniqueDos) + ' OD unik · ' + fmtInt(uniqueLoadings.length) + ' loading · ' + fmtInt(items.length) + ' item · Qty ' + fmtNum(totalQty);
 
         const html =
           '<div>' +
@@ -8517,16 +8523,20 @@
               kvItem('Store (Kolom J)', sample.storeName) +
               kvItem('Jumlah OD Unik (Kolom A) / Item', fmtInt(uniqueDos) + ' OD / ' + fmtInt(items.length) + ' item', true) +
               kvItem('Total DO Qty', fmtNum(totalQty), true) +
+              (uniqueLoadings.length > 0
+                ? '<div class="detail-kv-item" style="grid-column: 1 / -1;"><span class="detail-kv-label">Loading Number (' + fmtInt(uniqueLoadings.length) + ' unik)</span><span class="detail-kv-val mono" style="font-size:12px;line-height:1.5;word-break:break-word;">' + escapeHtml(uniqueLoadings.join(', ')) + '</span></div>'
+                : '') +
             '</div>' +
             '<h4 style="margin:0 0 10px;font-size:13.5px;">Daftar Item Pending GR</h4>' +
             '<div style="border:1px solid var(--border-hairline);border-radius:8px;overflow:auto;">' +
               '<table class="data-table">' +
                 '<thead><tr>' +
-                  '<th>DO Number</th><th>Article</th><th>Description</th><th class="num">Qty</th><th>GI Date</th><th class="num">Aging</th>' +
+                  '<th>DO Number</th><th>Loading Number</th><th>Article</th><th>Description</th><th class="num">Qty</th><th>GI Date</th><th class="num">Aging</th>' +
                 '</tr></thead><tbody>' +
                 items.map((it) => (
                   '<tr>' +
                     '<td class="mono" style="white-space:nowrap;">' + escapeHtml(it.doNumber) + '</td>' +
+                    '<td class="mono" style="white-space:nowrap;">' + escapeHtml(it.loadingNumber) + '</td>' +
                     '<td class="mono" style="white-space:nowrap;">' + escapeHtml(it.articleNumber) + '</td>' +
                     '<td class="cell-truncate" title="' + escapeHtml(it.articleDesc) + '">' + escapeHtml(it.articleDesc) + '</td>' +
                     '<td class="num">' + fmtNum(it.doQty) + ' ' + escapeHtml(it.uom) + '</td>' +
