@@ -2756,8 +2756,8 @@
               </div>
               <div class="table-toolbar-right" style="gap: 8px; flex-wrap: wrap;">
                 <div class="segmented-ctrl" role="group" aria-label="Cakupan Aging Position">
-                  <button type="button" class="seg-btn active" data-cag-scope="all">Semua Origin</button>
-                  <button type="button" class="seg-btn" data-cag-scope="filtered">Sesuai Filter</button>
+                  <button type="button" class="seg-btn active" data-cag-scope="filtered">Sesuai Filter</button>
+                  <button type="button" class="seg-btn" data-cag-scope="all">Semua Origin</button>
                 </div>
                 <button id="exportContainerAgingCsvBtn" class="btn-ghost" type="button">Export CSV</button>
               </div>
@@ -3588,7 +3588,7 @@
         containerRawRows: [],
         containerFilteredRows: [],
         containerOriginInitialized: false,
-        containerAgingScope: 'all', // 'all' | 'filtered'
+        containerAgingScope: 'filtered', // 'filtered' | 'all'
         containerError: null,
         slaRawRows: [],
         slaFilteredRows: [],
@@ -6699,9 +6699,10 @@
         const hasUnder1 = sourceRows.some((r) => r.positionAgingBucket === 'UNDER_1');
         const hasNoDate = sourceRows.some((r) => r.positionAgingBucket === 'NO_DATE');
 
+        const activeOriginLabel = state.containerFilters.origin !== 'ALL' ? state.containerFilters.origin : 'Semua Origin';
         const scopeText = scope === 'all'
           ? 'Semua Origin (' + fmtInt(sourceRows.length) + ' container aktif)'
-          : 'Mengikuti filter aktif (' + fmtInt(sourceRows.length) + ' container aktif)';
+          : 'Sesuai Filter · ' + activeOriginLabel + ' (' + fmtInt(sourceRows.length) + ' container aktif)';
         document.getElementById('containerAgingSubtitle').textContent =
           'Acuan Today: ' + todayInfo.label + ' WIB · ' + scopeText + ' · POO (Kolom L), On Sailling (Kolom N), Yard (Kolom P)';
 
@@ -6824,8 +6825,11 @@
 
         const titlePos = groupInfo ? groupInfo.label : 'Semua Position (POO / On Sailling / Yard)';
         document.getElementById('drawerTitle').textContent = 'Aging ' + titlePos + ' · ' + (bucketLabels[bucketKey] || bucketKey);
+        const drawerScopeLabel = state.containerAgingScope === 'all'
+          ? 'Semua Origin'
+          : ('Sesuai Filter · ' + (state.containerFilters.origin !== 'ALL' ? state.containerFilters.origin : 'Semua Origin'));
         document.getElementById('drawerSubtitle').textContent =
-          fmtInt(rows.length) + ' container · Acuan Today ' + todayInfo.label + ' WIB · ' + (state.containerAgingScope === 'all' ? 'Semua Origin' : 'Sesuai Filter');
+          fmtInt(rows.length) + ' container · Acuan Today ' + todayInfo.label + ' WIB · ' + drawerScopeLabel;
 
         const trs = rows.map((r) => {
           const agingBadge = getContainerAgingBucketBadge(r.positionAgingDays, r.positionAgingBucket);
