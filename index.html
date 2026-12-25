@@ -2747,6 +2747,38 @@
           <!-- KPI Data Container -->
           <div id="containerKpiGrid" class="kpi-grid" style="margin-bottom: 16px;"></div>
 
+          <!-- Matriks Aging Position Container (POO, On Sailling, Yard) -->
+          <div id="containerAgingCard" class="table-card" style="margin-bottom: 16px;">
+            <div class="table-toolbar">
+              <div class="table-toolbar-left">
+                <h3 class="card-title">Aging Position Container</h3>
+                <p class="card-subtitle" id="containerAgingSubtitle">Today dikurangi tanggal masing-masing position (POO: Kolom L · On Sailling: Kolom N · Yard: Kolom P)</p>
+              </div>
+              <div class="table-toolbar-right" style="gap: 8px; flex-wrap: wrap;">
+                <div class="segmented-ctrl" role="group" aria-label="Cakupan Aging Position">
+                  <button type="button" class="seg-btn active" data-cag-scope="all">Semua Origin</button>
+                  <button type="button" class="seg-btn" data-cag-scope="filtered">Sesuai Filter</button>
+                </div>
+                <button id="exportContainerAgingCsvBtn" class="btn-ghost" type="button">Export CSV</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="pgr-matrix" id="containerAgingTable" style="min-width: 720px;">
+                <thead id="containerAgingThead"></thead>
+                <tbody id="containerAgingTbody"></tbody>
+                <tfoot id="containerAgingTfoot"></tfoot>
+              </table>
+            </div>
+            <div style="padding: 10px 18px; border-top: 1px solid var(--border-hairline); display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text-muted);">
+              <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center;">
+                <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:3px;background:var(--hit-color);display:inline-block;"></span>1 - 3 Hari</span>
+                <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:3px;background:var(--disc-color);display:inline-block;"></span>4 - 7 Hari</span>
+                <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:3px;background:var(--miss-color);display:inline-block;"></span>&gt; 7 Hari</span>
+              </div>
+              <span id="containerAgingNote">Klik angka pada tabel untuk melihat daftar container.</span>
+            </div>
+          </div>
+
           <!-- Grafik Ringkas Data Container -->
           <div class="charts-grid" style="margin-bottom: 16px;">
             <div class="chart-card col-span-6">
@@ -2808,6 +2840,7 @@
                     <th data-sort="etaMs">ETA</th>
                     <th data-sort="ataMs">ATA BY DC</th>
                     <th data-sort="position">Position</th>
+                    <th data-sort="positionAgingDays" class="num">Aging Pos. (Hr)</th>
                     <th data-sort="arrivalCategory">Status</th>
                     <th data-sort="docReceivedDisplay">Document Diterima</th>
                     <th data-sort="requestDooringDisplay">Request Dooring</th>
@@ -3555,6 +3588,7 @@
         containerRawRows: [],
         containerFilteredRows: [],
         containerOriginInitialized: false,
+        containerAgingScope: 'all', // 'all' | 'filtered'
         containerError: null,
         slaRawRows: [],
         slaFilteredRows: [],
@@ -6241,9 +6275,89 @@
         return { ms: 0, dayMs: 0, display: s, tanggalKey: '', monthKey: '', monthLabel: '-' };
       }
 
+      function getTodayJakartaDayInfo() {
+        const parts = new Intl.DateTimeFormat('en-GB', {
+          timeZone: CONFIG.TIMEZONE,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).formatToParts(new Date());
+        const p = {};
+        parts.forEach((pt) => { p[pt.type] = pt.value; });
+        const y = parseInt(p.year, 10);
+        const m = parseInt(p.month, 10);
+        const d = parseInt(p.day, 10);
+        return {
+          dayMs: Date.UTC(y, m - 1, d, 0, 0, 0),
+          label: String(d).padStart(2, '0') + ' ' + (MONTHS_ID[m - 1] || '') + ' ' + y
+        };
+      }
+
+      const CONTAINER_AGING_GROUPS = [
+        { key: 'POO', label: 'POO', refShort: 'Kolom L (POO)', refLabel: 'POO (Kolom L)' },
+        { key: 'ON_SAILLING', label: 'On Sailling', refShort: 'Kolom N (ATD)', refLabel: 'ATD (Kolom N)' },
+        { key: 'YARD', label: 'Yard', refShort: 'Kolom P (ATA BY DC)', refLabel: 'ATA BY DC (Kolom P)' }
+      ];
+
+      function resolveContainerPositionAging(position, poo, atd, ata, todayDayMs) {
+        const pLow = String(position || '').trim().toLowerCase();
+        let group = null;
+        let refObj = null;
+
+        if (/\bpoo\b/.test(pLow)) {
+          group = CONTAINER_AGING_GROUPS[0];
+          refObj = poo;
+        } else if (/sail/.test(pLow)) {
+          group = CONTAINER_AGING_GROUPS[1];
+          refObj = atd;
+        } else if (/yard/.test(pLow)) {
+          group = CONTAINER_AGING_GROUPS[2];
+          refObj = ata;
+        }
+
+        if (!group) {
+          return {
+            groupKey: null,
+            groupLabel: '-',
+            refLabel: '-',
+            refDateDisplay: '-',
+            days: null,
+            bucket: null
+          };
+        }
+
+        if (!refObj || !(refObj.dayMs > 0)) {
+          return {
+            groupKey: group.key,
+            groupLabel: group.label,
+            refLabel: group.refLabel,
+            refDateDisplay: '-',
+            days: null,
+            bucket: 'NO_DATE'
+          };
+        }
+
+        const days = Math.round((todayDayMs - refObj.dayMs) / 86400000);
+        let bucket = 'D1_3';
+        if (days < 1) bucket = 'UNDER_1';
+        else if (days <= 3) bucket = 'D1_3';
+        else if (days <= 7) bucket = 'D4_7';
+        else bucket = 'OVER_7';
+
+        return {
+          groupKey: group.key,
+          groupLabel: group.label,
+          refLabel: group.refLabel,
+          refDateDisplay: refObj.display,
+          days,
+          bucket
+        };
+      }
+
       function normalizeContainerRows(matrix) {
         if (!Array.isArray(matrix) || matrix.length < 2) return [];
         const headers = matrix[0].map((h) => String(h || '').trim().toUpperCase().replace(/\s+/g, ' '));
+        const todayInfo = getTodayJakartaDayInfo();
 
         const findCol = (exactList, prefixList, fallbackIdx) => {
           for (let i = 0; i < exactList.length; i++) {
@@ -6355,6 +6469,8 @@
             if (diff >= 0 && diff < 365) leadTimeDays = diff;
           }
 
+          const posAging = resolveContainerPositionAging(position, poo, atd, ata, todayInfo.dayMs);
+
           rows.push({
             rowIndex: r + 1,
             origin: origin || '-',
@@ -6384,6 +6500,12 @@
             docReceivedDisplay: docRec.display,
             requestDooringDisplay: reqDoor.display,
             position,
+            positionAgingGroup: posAging.groupKey,
+            positionAgingLabel: posAging.groupLabel,
+            positionAgingRefLabel: posAging.refLabel,
+            positionAgingRefDate: posAging.refDateDisplay,
+            positionAgingDays: posAging.days,
+            positionAgingBucket: posAging.bucket,
             arrivalCategory,
             arrivalLabel,
             delayDays,
@@ -6549,8 +6671,197 @@
         }
 
         renderContainerKPIs();
+        renderContainerAgingMatrix();
         renderContainerCharts();
         renderContainerTable();
+      }
+
+      function getContainerAgingSourceRows() {
+        return state.containerAgingScope === 'filtered' ? state.containerFilteredRows : state.containerRawRows;
+      }
+
+      function getContainerAgingBucketBadge(days, bucket) {
+        if (bucket === 'OVER_7') return 'badge-miss';
+        if (bucket === 'D4_7') return 'badge-disc';
+        if (bucket === 'D1_3') return 'badge-hit';
+        return 'badge-neutral';
+      }
+
+      function renderContainerAgingMatrix() {
+        const todayInfo = getTodayJakartaDayInfo();
+        const scope = state.containerAgingScope;
+        const sourceRows = getContainerAgingSourceRows().filter((r) => Boolean(r.positionAgingGroup));
+
+        document.querySelectorAll('#containerAgingCard [data-cag-scope]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.cagScope === scope);
+        });
+
+        const hasUnder1 = sourceRows.some((r) => r.positionAgingBucket === 'UNDER_1');
+        const hasNoDate = sourceRows.some((r) => r.positionAgingBucket === 'NO_DATE');
+
+        const scopeText = scope === 'all'
+          ? 'Semua Origin (' + fmtInt(sourceRows.length) + ' container aktif)'
+          : 'Mengikuti filter aktif (' + fmtInt(sourceRows.length) + ' container aktif)';
+        document.getElementById('containerAgingSubtitle').textContent =
+          'Acuan Today: ' + todayInfo.label + ' WIB · ' + scopeText + ' · POO (Kolom L), On Sailling (Kolom N), Yard (Kolom P)';
+
+        const cols = [
+          { key: 'D1_3', label: '1 - 3 Hari', hdrClass: 'pgr-hdr-green', cellClass: 'pgr-green', footClass: 'pgr-foot-green' },
+          { key: 'D4_7', label: '4 - 7 Hari', hdrClass: 'pgr-hdr-yellow', cellClass: 'pgr-yellow', footClass: 'pgr-foot-yellow' },
+          { key: 'OVER_7', label: '> 7 Hari', hdrClass: 'pgr-hdr-red', cellClass: 'pgr-red', footClass: 'pgr-foot-red' }
+        ];
+        if (hasUnder1) cols.push({ key: 'UNDER_1', label: '< 1 Hari', hdrClass: '', cellClass: '', footClass: '' });
+        if (hasNoDate) cols.push({ key: 'NO_DATE', label: 'Tanpa Tgl', hdrClass: '', cellClass: '', footClass: '' });
+
+        const theadHtml = '<tr>' +
+          '<th style="text-align:left;min-width:150px;">Position</th>' +
+          cols.map((col) => '<th class="' + col.hdrClass + '" style="text-align:center;min-width:110px;">' + escapeHtml(col.label) + '</th>').join('') +
+          '<th class="pgr-hdr-total" style="text-align:right;min-width:86px;">Total</th>' +
+          '<th style="text-align:center;min-width:110px;">Max Aging</th>' +
+          '<th style="text-align:left;min-width:165px;">Acuan Tanggal</th>' +
+        '</tr>';
+        document.getElementById('containerAgingThead').innerHTML = theadHtml;
+
+        const totals = {};
+        cols.forEach((col) => { totals[col.key] = 0; });
+        let grandTotal = 0;
+        let grandMax = null;
+
+        const tbodyHtml = CONTAINER_AGING_GROUPS.map((g) => {
+          const gRows = sourceRows.filter((r) => r.positionAgingGroup === g.key);
+          const posBadge = getContainerPositionBadgeClass(g.label);
+          const counts = {};
+          cols.forEach((col) => { counts[col.key] = 0; });
+          let maxDays = null;
+
+          gRows.forEach((r) => {
+            if (r.positionAgingBucket && counts[r.positionAgingBucket] !== undefined) {
+              counts[r.positionAgingBucket] += 1;
+              totals[r.positionAgingBucket] += 1;
+            }
+            if (r.positionAgingDays !== null && (maxDays === null || r.positionAgingDays > maxDays)) {
+              maxDays = r.positionAgingDays;
+            }
+          });
+          grandTotal += gRows.length;
+          if (maxDays !== null && (grandMax === null || maxDays > grandMax)) grandMax = maxDays;
+
+          const cellsHtml = cols.map((col) => {
+            const cnt = counts[col.key];
+            if (cnt === 0) {
+              return '<td class="pgr-cell pgr-empty">–</td>';
+            }
+            const cls = col.cellClass ? ('pgr-cell ' + col.cellClass) : 'pgr-cell';
+            const styleAttr = col.cellClass ? '' : ' style="cursor:pointer;background:var(--bg-surface-alt);color:var(--text-secondary);"';
+            return '<td class="' + cls + '"' + styleAttr + ' data-cag-cell="1" data-cag-group="' + g.key + '" data-cag-bucket="' + col.key + '" title="Lihat ' + cnt + ' container ' + escapeHtml(g.label) + ' (' + escapeHtml(col.label) + ')">' + fmtInt(cnt) + '</td>';
+          }).join('');
+
+          const maxBadgeClass = maxDays === null ? 'badge-neutral' : (maxDays > 7 ? 'badge-miss' : (maxDays >= 4 ? 'badge-disc' : 'badge-hit'));
+          const maxLabel = maxDays === null ? '-' : (fmtInt(maxDays) + ' hr');
+          const totalAttr = gRows.length > 0
+            ? ' data-cag-cell="1" data-cag-group="' + g.key + '" data-cag-bucket="ALL" title="Lihat semua ' + gRows.length + ' container ' + escapeHtml(g.label) + '"'
+            : ' style="cursor:default;color:var(--text-muted);"';
+
+          return '<tr>' +
+            '<td style="font-weight:700;"><span class="badge ' + posBadge + '">' + escapeHtml(g.label) + '</span></td>' +
+            cellsHtml +
+            '<td class="pgr-total-col"' + totalAttr + '>' + fmtInt(gRows.length) + '</td>' +
+            '<td class="pgr-max-col"><span class="badge ' + maxBadgeClass + ' mono">' + escapeHtml(maxLabel) + '</span></td>' +
+            '<td style="color:var(--text-secondary);font-size:12.5px;white-space:nowrap;">Today − ' + escapeHtml(g.refShort) + '</td>' +
+          '</tr>';
+        }).join('');
+        document.getElementById('containerAgingTbody').innerHTML = tbodyHtml;
+
+        const tfootCells = cols.map((col) => {
+          const val = totals[col.key];
+          const cls = col.footClass || '';
+          const clickAttr = val > 0
+            ? ' data-cag-cell="1" data-cag-group="ALL" data-cag-bucket="' + col.key + '" style="text-align:center;cursor:pointer;" title="Lihat semua ' + val + ' container (' + escapeHtml(col.label) + ')"'
+            : ' style="text-align:center;color:var(--text-muted);"';
+          return '<td class="' + cls + '"' + clickAttr + '>' + fmtInt(val) + '</td>';
+        }).join('');
+        const grandMaxBadge = grandMax === null ? 'badge-neutral' : (grandMax > 7 ? 'badge-miss' : (grandMax >= 4 ? 'badge-disc' : 'badge-hit'));
+        document.getElementById('containerAgingTfoot').innerHTML = '<tr>' +
+          '<td style="text-align:left;">TOTAL SEMUA POSITION</td>' +
+          tfootCells +
+          '<td class="pgr-total-col" data-cag-cell="1" data-cag-group="ALL" data-cag-bucket="ALL" style="text-align:right;cursor:' + (grandTotal > 0 ? 'pointer' : 'default') + ';">' + fmtInt(grandTotal) + '</td>' +
+          '<td style="text-align:center;"><span class="badge ' + grandMaxBadge + ' mono">' + (grandMax === null ? '-' : fmtInt(grandMax) + ' hr') + '</span></td>' +
+          '<td></td>' +
+        '</tr>';
+
+        const notes = [];
+        if (hasNoDate) {
+          const nd = sourceRows.filter((r) => r.positionAgingBucket === 'NO_DATE').length;
+          notes.push(fmtInt(nd) + ' container belum memiliki tanggal acuan di sheet');
+        }
+        notes.push('Klik angka untuk melihat detail container.');
+        document.getElementById('containerAgingNote').textContent = notes.join(' · ');
+      }
+
+      function openContainerAgingDrawer(groupKey, bucketKey) {
+        const todayInfo = getTodayJakartaDayInfo();
+        const groupInfo = CONTAINER_AGING_GROUPS.find((g) => g.key === groupKey);
+        const bucketLabels = {
+          D1_3: '1 - 3 Hari',
+          D4_7: '4 - 7 Hari',
+          OVER_7: '> 7 Hari',
+          UNDER_1: '< 1 Hari',
+          NO_DATE: 'Tanpa Tanggal Acuan',
+          ALL: 'Semua Aging'
+        };
+
+        const rows = getContainerAgingSourceRows()
+          .filter((r) => Boolean(r.positionAgingGroup))
+          .filter((r) => groupKey === 'ALL' || r.positionAgingGroup === groupKey)
+          .filter((r) => bucketKey === 'ALL' || r.positionAgingBucket === bucketKey)
+          .sort((a, b) => {
+            const da = a.positionAgingDays === null ? -999999 : a.positionAgingDays;
+            const db = b.positionAgingDays === null ? -999999 : b.positionAgingDays;
+            return db - da;
+          });
+
+        if (rows.length === 0) return;
+
+        const titlePos = groupInfo ? groupInfo.label : 'Semua Position (POO / On Sailling / Yard)';
+        document.getElementById('drawerTitle').textContent = 'Aging ' + titlePos + ' · ' + (bucketLabels[bucketKey] || bucketKey);
+        document.getElementById('drawerSubtitle').textContent =
+          fmtInt(rows.length) + ' container · Acuan Today ' + todayInfo.label + ' WIB · ' + (state.containerAgingScope === 'all' ? 'Semua Origin' : 'Sesuai Filter');
+
+        const trs = rows.map((r) => {
+          const agingBadge = getContainerAgingBucketBadge(r.positionAgingDays, r.positionAgingBucket);
+          const posBadge = getContainerPositionBadgeClass(r.position);
+          const agingText = r.positionAgingDays === null ? '-' : (fmtInt(r.positionAgingDays) + ' hr');
+          return '<tr data-open-container-from-aging="' + r.rowIndex + '" style="cursor:pointer;">' +
+            '<td class="mono" style="font-weight:700;white-space:nowrap;">' + escapeHtml(r.noContainer) + '</td>' +
+            '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.si) + '</td>' +
+            '<td><span class="badge ' + posBadge + '">' + escapeHtml(r.position) + '</span></td>' +
+            '<td style="white-space:nowrap;">' + escapeHtml(r.origin) + '</td>' +
+            '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.positionAgingRefDate) + '<div style="font-size:10.5px;color:var(--text-muted);">' + escapeHtml(r.positionAgingRefLabel) + '</div></td>' +
+            '<td class="num"><span class="badge ' + agingBadge + ' mono">' + escapeHtml(agingText) + '</span></td>' +
+            '<td>' + escapeHtml(r.pelayaran) + '</td>' +
+            '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.etaDisplay) + '</td>' +
+          '</tr>';
+        }).join('');
+
+        document.getElementById('drawerBody').innerHTML =
+          '<div class="table-scroll" style="border:1px solid var(--border-subtle);border-radius:10px;">' +
+            '<table class="data-table">' +
+              '<thead><tr>' +
+                '<th>No Container</th>' +
+                '<th>LC / SI</th>' +
+                '<th>Position</th>' +
+                '<th>Origin</th>' +
+                '<th>Tgl Acuan</th>' +
+                '<th class="num">Aging</th>' +
+                '<th>Pelayaran</th>' +
+                '<th>ETA</th>' +
+              '</tr></thead>' +
+              '<tbody>' + trs + '</tbody>' +
+            '</table>' +
+          '</div>' +
+          '<p style="margin:10px 0 0;font-size:12px;color:var(--text-muted);">Klik salah satu container untuk melihat timeline pengiriman lengkap.</p>';
+
+        document.getElementById('detailDrawer').classList.remove('hidden');
       }
 
       function renderContainerKPIs() {
@@ -6715,7 +7026,7 @@
           const originMsg = state.containerFilters.origin !== 'ALL'
             ? ' untuk origin "' + escapeHtml(state.containerFilters.origin) + '"'
             : '';
-          tbody.innerHTML = '<tr><td colspan="20" style="text-align:center;padding:32px;color:var(--text-muted);">Belum ada data container' + originMsg + ' sesuai filter</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="21" style="text-align:center;padding:32px;color:var(--text-muted);">Belum ada data container' + originMsg + ' sesuai filter</td></tr>';
         } else {
           tbody.innerHTML = slice.map((r) => {
             const stBadge = r.arrivalCategory === 'ON_TIME' ? 'badge-hit' : (r.arrivalCategory === 'DELAY' ? 'badge-miss' : 'badge-disc');
@@ -6738,6 +7049,9 @@
               '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.etaDisplay) + '</td>' +
               '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.ataDisplay) + '</td>' +
               '<td><span class="badge ' + posBadge + '">' + escapeHtml(r.position) + '</span></td>' +
+              '<td class="num">' + (r.positionAgingDays !== null
+                ? '<span class="badge ' + getContainerAgingBucketBadge(r.positionAgingDays, r.positionAgingBucket) + ' mono">' + fmtInt(r.positionAgingDays) + ' hr</span>'
+                : '<span style="color:var(--text-muted);">-</span>') + '</td>' +
               '<td><span class="badge ' + stBadge + '">' + escapeHtml(r.arrivalLabel) + '</span></td>' +
               '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.docReceivedDisplay) + '</td>' +
               '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.requestDooringDisplay) + '</td>' +
@@ -6780,6 +7094,7 @@
               kvItem('PELAYARAN', row.pelayaran) +
               kvItem('Nama Kapal', row.namaKapal) +
               kvItem('Lead Time (Delivery/ATD → ATA)', row.leadTimeDays !== null ? (fmtInt(row.leadTimeDays) + ' hari') : '-', true) +
+              kvItem('Aging Position (vs Today)', row.positionAgingDays !== null ? (fmtInt(row.positionAgingDays) + ' hari (' + row.positionAgingRefLabel + ')') : (row.positionAgingGroup ? 'Tanpa tanggal acuan' : '-'), true) +
             '</div>' +
           '</div>' +
           '<div>' +
@@ -9856,6 +10171,43 @@
           document.getElementById('navCountContainer').textContent = fmtInt(state.containerFilteredRows.length);
         });
 
+        // Container Aging Position Matrix controls
+        document.querySelectorAll('#containerAgingCard [data-cag-scope]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.containerAgingScope = btn.dataset.cagScope;
+            renderContainerAgingMatrix();
+          });
+        });
+        document.getElementById('containerAgingTable').addEventListener('click', (e) => {
+          const cell = e.target.closest('[data-cag-cell]');
+          if (!cell) return;
+          openContainerAgingDrawer(cell.dataset.cagGroup, cell.dataset.cagBucket);
+        });
+        document.getElementById('drawerBody').addEventListener('click', (e) => {
+          const tr = e.target.closest('tr[data-open-container-from-aging]');
+          if (!tr) return;
+          const idx = parseInt(tr.dataset.openContainerFromAging, 10);
+          const found = state.containerRawRows.find((r) => r.rowIndex === idx);
+          if (found) openContainerDrawer(found);
+        });
+        document.getElementById('exportContainerAgingCsvBtn').addEventListener('click', () => {
+          const todayInfo = getTodayJakartaDayInfo();
+          const bucketText = { D1_3: '1 - 3 Hari', D4_7: '4 - 7 Hari', OVER_7: '> 7 Hari', UNDER_1: '< 1 Hari', NO_DATE: 'Tanpa Tgl' };
+          const rows = getContainerAgingSourceRows()
+            .filter((r) => Boolean(r.positionAgingGroup))
+            .sort((a, b) => (b.positionAgingDays ?? -999999) - (a.positionAgingDays ?? -999999))
+            .map((r) => [
+              r.position, r.noContainer, r.si, r.origin, r.tujuan, r.pelayaran, r.namaKapal,
+              r.positionAgingRefLabel, r.positionAgingRefDate, todayInfo.label,
+              r.positionAgingDays !== null ? r.positionAgingDays : '',
+              bucketText[r.positionAgingBucket] || ''
+            ]);
+          exportCsv('sdc_batam_nagoya_aging_position_container.csv',
+            ['POSITION', 'NO CONTAINER', 'SI', 'ORIGIN', 'TUJUAN', 'PELAYARAN', 'NAMA KAPAL', 'ACUAN TANGGAL', 'TANGGAL ACUAN', 'TODAY', 'AGING (HARI)', 'KATEGORI AGING'],
+            rows
+          );
+        });
+
         // SLA & OTIF Filters
         const bindSf = (id, key) => {
           document.getElementById(id).addEventListener('input', (e) => {
@@ -10128,10 +10480,12 @@
           const rows = sortArray(state.containerFilteredRows, cfg.sortKey, cfg.sortDir).map((r) => [
             r.origin, r.si, r.vendor, r.typeArmada, r.tujuan, r.deliveryDisplay, r.checkoutDisplay,
             r.moda, r.noContainer, r.pelayaran, r.namaKapal, r.pooDisplay, r.etdDisplay,
-            r.atdDisplay, r.etaDisplay, r.ataDisplay, r.position, r.arrivalLabel, r.docReceivedDisplay, r.requestDooringDisplay
+            r.atdDisplay, r.etaDisplay, r.ataDisplay, r.position,
+            r.positionAgingDays !== null ? r.positionAgingDays : '',
+            r.arrivalLabel, r.docReceivedDisplay, r.requestDooringDisplay
           ]);
           exportCsv('sdc_batam_nagoya_data_container.csv',
-            ['ORIGIN', 'SI', 'VENDOR', 'TYPE ARMADA', 'TUJUAN', 'DELIVERY DATE', 'CHECKOUT', 'MODA', 'NO CONTAINER', 'PELAYARAN', 'NAMA KAPAL', 'POO', 'ETD', 'ATD', 'ETA', 'ATA BY DC', 'POSITION', 'STATUS', 'DOCUMENT DITERIMA', 'REQUEST DOORING'],
+            ['ORIGIN', 'SI', 'VENDOR', 'TYPE ARMADA', 'TUJUAN', 'DELIVERY DATE', 'CHECKOUT', 'MODA', 'NO CONTAINER', 'PELAYARAN', 'NAMA KAPAL', 'POO', 'ETD', 'ATD', 'ETA', 'ATA BY DC', 'POSITION', 'AGING POSITION (HARI)', 'STATUS', 'DOCUMENT DITERIMA', 'REQUEST DOORING'],
             rows
           );
         });
