@@ -838,6 +838,62 @@
       border-color: var(--border-strong);
     }
 
+    .sloc-breakdown-wrap {
+      margin-bottom: 16px;
+    }
+
+    .sloc-breakdown-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .sloc-breakdown-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .sloc-breakdown-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .sloc-bucket-card {
+      text-align: left;
+      width: 100%;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .sloc-bucket-card.active {
+      border-color: var(--accent);
+      background: linear-gradient(135deg, var(--accent-soft) 0%, var(--bg-surface) 100%);
+      box-shadow: 0 0 0 1px var(--accent), var(--shadow-sm);
+    }
+
+    .sloc-bucket-qty {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sloc-bucket-net {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
     .kpi-top {
       display: flex;
       align-items: center;
@@ -1950,7 +2006,7 @@
             <rect x="14" y="14" width="7" height="7" rx="1"></rect>
             <rect x="3" y="14" width="7" height="7" rx="1"></rect>
           </svg>
-          <span class="nav-label">Overview</span>
+          <span class="nav-label">Cycle Count</span>
         </button>
 
         <button type="button" class="nav-btn" data-view="sku">
@@ -1961,17 +2017,6 @@
           </svg>
           <span class="nav-label">Hit vs Miss SKU</span>
           <span class="nav-count" id="navCountSku">0</span>
-        </button>
-
-        <button type="button" class="nav-btn" data-view="detail">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-            <polyline points="14 2 14 8 20 8"></polyline>
-            <line x1="16" y1="13" x2="8" y2="13"></line>
-            <line x1="16" y1="17" x2="8" y2="17"></line>
-          </svg>
-          <span class="nav-label">Detail Cycle Count</span>
-          <span class="nav-count" id="navCountDetail">0</span>
         </button>
 
         <button type="button" class="nav-btn" data-view="followup">
@@ -2045,10 +2090,19 @@
           <span class="nav-label">Plan Picking</span>
           <span class="nav-count" id="navCountPlanPicking">0</span>
         </button>
+
+        <button type="button" class="nav-btn" data-view="sloc1007">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+            <polyline points="16 7 22 7 22 13"></polyline>
+          </svg>
+          <span class="nav-label">Monitoring 1007-1009</span>
+          <span class="nav-count" id="navCountSloc">0</span>
+        </button>
       </nav>
 
       <div class="sidebar-footer">
-        Target Hit Rate: <strong id="sidebarTargetVal">95%</strong><br />
+        Target Hit by SKU: <strong id="sidebarTargetVal">99,2%</strong><br />
         Auto-refresh setiap 60 detik
       </div>
     </aside>
@@ -2066,7 +2120,7 @@
             </svg>
           </button>
           <div class="page-title-wrap">
-            <h2 id="pageTitle" class="page-title">Overview</h2>
+            <h2 id="pageTitle" class="page-title">Cycle Count</h2>
             <div class="page-meta">
               <span id="lastUpdatedText">Last updated: -</span>
               <span aria-hidden="true">&middot;</span>
@@ -2287,7 +2341,7 @@
               <div class="card-header">
                 <div>
                   <h3 class="card-title">Pencapaian Target HIT SKU</h3>
-                  <p class="card-subtitle" id="gaugeTargetSub">Target minimal: 95,0%</p>
+                  <p class="card-subtitle" id="gaugeTargetSub">Target minimal: 99,2%</p>
                 </div>
                 <span id="gaugeBadge" class="target-status above">Di Atas Target</span>
               </div>
@@ -2300,7 +2354,7 @@
                 </div>
                 <div class="gauge-bar-track">
                   <div id="gaugeBarFill" class="gauge-bar-fill" style="width: 0%;"></div>
-                  <div id="gaugeTargetMarker" class="gauge-target-marker" style="left: 95%;" title="Target"></div>
+                  <div id="gaugeTargetMarker" class="gauge-target-marker" style="left: 99.2%;" title="Target"></div>
                 </div>
                 <div id="gaugeMetaText" class="gauge-meta">Selisih terhadap target: 0,0%</div>
               </div>
@@ -3518,6 +3572,226 @@
             <div class="table-pagination" id="planCasesPagination"></div>
           </div>
         </section>
+
+        <!-- =================================================================
+             VIEW 11: MONITORING 1007-1009 (PENAMBAHAN & PENGURANGAN HARIAN)
+             ================================================================= -->
+        <section id="viewSloc1007" class="view-section hidden">
+          <div id="slocErrorBanner" class="error-banner hidden" role="alert" style="margin-bottom: 16px;">
+            <div class="error-banner-text">
+              <strong>Gagal memuat sheet 1007-1009</strong>
+              <span id="slocErrorMsg">Pastikan tab '1007-1009' ada dan Google Sheet di-share 'Anyone with the link - Viewer'.</span>
+            </div>
+            <button id="retrySlocBtn" class="btn-primary" type="button">Coba lagi</button>
+          </div>
+
+          <!-- Filter Khusus 1007-1009 -->
+          <div class="filter-panel" style="margin-bottom: 16px;">
+            <div class="filter-grid">
+              <div class="filter-field">
+                <label class="filter-label" for="slocBaseDate">Tanggal Acuan (Awal)</label>
+                <select id="slocBaseDate" class="filter-control">
+                  <option value="">-</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label class="filter-label" for="slocCompareDate">Tanggal Pembanding (Akhir)</label>
+                <select id="slocCompareDate" class="filter-control">
+                  <option value="">-</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label class="filter-label" for="slocLocationFilter">Storage Location</label>
+                <select id="slocLocationFilter" class="filter-control">
+                  <option value="ALL">Semua Sloc (1007 &amp; 1009)</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label class="filter-label" for="slocKetFilter">Keterangan (Kolom O)</label>
+                <select id="slocKetFilter" class="filter-control">
+                  <option value="ALL">Semua Keterangan</option>
+                </select>
+              </div>
+              <div class="filter-field span-2">
+                <label class="filter-label" for="slocDiffStatusFilter">Status Perubahan</label>
+                <select id="slocDiffStatusFilter" class="filter-control">
+                  <option value="ALL">Semua Status</option>
+                  <option value="CHANGED">Ada Perubahan (Tambah / Kurang)</option>
+                  <option value="DECREASE">Pengurangan (Article Hilang / Qty Kurang)</option>
+                  <option value="INCREASE">Penambahan (Article Baru / Qty Tambah)</option>
+                  <option value="REMOVED">Article Hilang (-)</option>
+                  <option value="QTY_DOWN">Qty Berkurang (-)</option>
+                  <option value="ADDED">Article Baru (+)</option>
+                  <option value="QTY_UP">Qty Bertambah (+)</option>
+                  <option value="SIGN_FLIP">Berubah Tanda (+/-)</option>
+                  <option value="UNCHANGED">Tetap (Tidak Berubah)</option>
+                </select>
+              </div>
+              <div class="filter-field span-3">
+                <label class="filter-label" for="slocSearchInput">Cari Article, Deskripsi, Site, atau Storage Location</label>
+                <input id="slocSearchInput" class="filter-control" type="search" placeholder="Ketik kode article, KW1000019, atau deskripsi..." />
+              </div>
+            </div>
+
+            <div class="filter-actions-row">
+              <div class="segmented-ctrl" role="group" aria-label="Filter Cepat Perubahan 1007-1009">
+                <button type="button" class="seg-btn active" data-sloc-diff="ALL">Semua</button>
+                <button type="button" class="seg-btn" data-sloc-diff="CHANGED">Ada Perubahan</button>
+                <button type="button" class="seg-btn" data-sloc-diff="DECREASE">Pengurangan (-)</button>
+                <button type="button" class="seg-btn" data-sloc-diff="INCREASE">Penambahan (+)</button>
+                <button type="button" class="seg-btn" data-sloc-diff="UNCHANGED">Tetap</button>
+              </div>
+              <div id="slocActiveChips" class="active-chips"></div>
+              <button id="slocResetBtn" class="btn-ghost" type="button">Reset ke Terbaru</button>
+            </div>
+          </div>
+
+          <!-- 4 KPI Monitoring 1007-1009 -->
+          <div id="slocKpiGrid" class="kpi-grid" style="margin-bottom: 16px;"></div>
+
+          <!-- Breakdown 4 Kartu: 1007 MINUS, 1007 PLUS, 1009 MINUS, 1009 PLUS -->
+          <div class="sloc-breakdown-wrap">
+            <div class="sloc-breakdown-head">
+              <span class="sloc-breakdown-title" id="slocBreakdownTitle">Rincian Article &amp; Qty: 1007 / 1009 (MINUS &amp; PLUS)</span>
+              <span class="sloc-breakdown-hint">Klik salah satu kartu untuk memfilter detail di bawah</span>
+            </div>
+            <div id="slocBreakdownGrid" class="kpi-grid"></div>
+          </div>
+
+          <!-- Strip Perbandingan Tanggal Awal vs Tanggal Akhir -->
+          <div id="slocComparisonStrip" class="comparison-strip" style="margin-bottom: 16px;">
+            <div>
+              <div class="comp-block-head">
+                <span class="comp-title" id="slocCompBaseTitle">Tanggal Acuan (Awal)</span>
+                <span class="comp-sub" id="slocCompBaseNote">-</span>
+              </div>
+              <div class="comp-metrics">
+                <span class="comp-stat"><strong id="slocCompBaseItems">0</strong>item (<span id="slocCompBaseUnique">0</span> article unik)</span>
+                <span class="comp-stat"><strong id="slocCompBaseAbsQty">0</strong>|Qty| (Net: <span id="slocCompBaseNetQty">0</span>)</span>
+              </div>
+            </div>
+            <div class="comp-divider"></div>
+            <div>
+              <div class="comp-block-head">
+                <span class="comp-title" id="slocCompCurrTitle">Tanggal Pembanding (Akhir)</span>
+                <span class="comp-sub" id="slocCompCurrNote">-</span>
+              </div>
+              <div class="comp-metrics">
+                <span class="comp-stat"><strong id="slocCompCurrItems">0</strong>item (<span id="slocCompCurrUnique">0</span> article unik)</span>
+                <span class="comp-stat"><strong id="slocCompCurrAbsQty">0</strong>|Qty| (Net: <span id="slocCompCurrNetQty">0</span>)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grafik Tren & Perubahan Harian 1007-1009 -->
+          <div class="charts-grid" style="margin-bottom: 16px;">
+            <div class="chart-card col-span-6">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Tren Harian Jumlah Article &amp; Total |Qty|</h3>
+                  <p class="card-subtitle">Total posisi Article+Sloc dan akumulasi absolut Unrestricted per tanggal</p>
+                </div>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="chartSlocDailyTrend"></canvas>
+                <div id="emptySlocDailyTrend" class="empty-state hidden">Belum ada data sheet 1007-1009</div>
+              </div>
+            </div>
+
+            <div class="chart-card col-span-6">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Perubahan Harian: Penambahan vs Pengurangan</h3>
+                  <p class="card-subtitle">Jumlah item bertambah (baru / qty naik) vs berkurang (hilang / qty turun) vs H-1</p>
+                </div>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="chartSlocChangeTrend"></canvas>
+                <div id="emptySlocChangeTrend" class="empty-state hidden">Minimal 2 tanggal diperlukan untuk membandingkan perubahan</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabel 1: Rekap Monitoring Harian -->
+          <div class="table-card" style="margin-bottom: 16px;">
+            <div class="table-toolbar">
+              <div class="table-toolbar-left">
+                <h3 class="card-title">Rekap Monitoring Harian (1007-1009)</h3>
+                <p class="card-subtitle">Setiap hari dibandingkan otomatis dengan tanggal sebelumnya. Klik baris tanggal untuk melihat rincian perubahannya di bawah.</p>
+              </div>
+              <div class="table-toolbar-right">
+                <button id="exportSlocDailyCsvBtn" class="btn-ghost" type="button">Export Rekap CSV</button>
+              </div>
+            </div>
+            <div class="summary-table-scroll">
+              <table class="data-table summary-table" id="slocDailyTable">
+                <thead>
+                  <tr class="group-row">
+                    <th rowspan="2" data-sort="dateKey">Tanggal</th>
+                    <th colspan="6" class="group-otif">Snapshot Harian</th>
+                    <th colspan="4" class="group-gap">Rincian Sloc &amp; Keterangan (Art / Qty)</th>
+                    <th colspan="6" class="group-sla">Perubahan vs Tanggal Sebelumnya (H-1)</th>
+                    <th rowspan="2" data-sort="dayStatusOrder" class="group-gap">Status</th>
+                  </tr>
+                  <tr>
+                    <th data-sort="totalItems" class="num group-otif">Item (Art+Sloc)</th>
+                    <th data-sort="uniqueArticles" class="num">Art Unik</th>
+                    <th data-sort="sloc1007" class="num">Sloc 1007</th>
+                    <th data-sort="sloc1009" class="num">Sloc 1009</th>
+                    <th data-sort="totalAbsQty" class="num">Total |Qty|</th>
+                    <th data-sort="totalNetQty" class="num">Net Qty</th>
+                    <th data-sort="s1007MCount" class="num group-gap">1007 MINUS</th>
+                    <th data-sort="s1007PCount" class="num">1007 PLUS</th>
+                    <th data-sort="s1009MCount" class="num">1009 MINUS</th>
+                    <th data-sort="s1009PCount" class="num">1009 PLUS</th>
+                    <th data-sort="addedCount" class="num group-sla">Art Baru (+)</th>
+                    <th data-sort="removedCount" class="num">Art Hilang (-)</th>
+                    <th data-sort="qtyUpCount" class="num">Qty Naik (+)</th>
+                    <th data-sort="qtyDownCount" class="num">Qty Turun (-)</th>
+                    <th data-sort="deltaItems" class="num">&Delta; Item</th>
+                    <th data-sort="deltaAbsQty" class="num">&Delta; |Qty|</th>
+                  </tr>
+                </thead>
+                <tbody id="slocDailyBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tabel 2: Detail Perbandingan per Article -->
+          <div class="table-card">
+            <div class="table-toolbar">
+              <div class="table-toolbar-left">
+                <h3 class="card-title">Detail Perubahan per Article &amp; Storage Location</h3>
+                <p class="card-subtitle" id="slocDiffTableSubtitle">Perbandingan per kombinasi Site + Storage Location + Article. Klik baris untuk melihat riwayat harian lengkap.</p>
+              </div>
+              <div class="table-toolbar-right">
+                <button id="exportSlocDiffCsvBtn" class="btn-ghost" type="button">Export Detail CSV</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="slocDiffTable">
+                <thead>
+                  <tr>
+                    <th data-sort="article">Article</th>
+                    <th data-sort="descr">Article Description</th>
+                    <th data-sort="site">Site</th>
+                    <th data-sort="sloc">Sloc</th>
+                    <th data-sort="uom">UoM</th>
+                    <th data-sort="keterangan">Keterangan</th>
+                    <th data-sort="prevQtyDisplaySort" class="num" id="slocThPrevQty">Qty Awal</th>
+                    <th data-sort="currQtyDisplaySort" class="num" id="slocThCurrQty">Qty Akhir</th>
+                    <th data-sort="deltaNet" class="num">&Delta; Net Qty</th>
+                    <th data-sort="deltaAbs" class="num">&Delta; |Qty|</th>
+                    <th data-sort="statusOrder">Status Perubahan</th>
+                  </tr>
+                </thead>
+                <tbody id="slocDiffBody"></tbody>
+                <tfoot id="slocDiffFoot"></tfoot>
+              </table>
+            </div>
+            <div class="table-pagination" id="slocDiffPagination"></div>
+          </div>
+        </section>
       </main>
     </div>
   </div>
@@ -3565,9 +3839,12 @@
         PENDING_GR_GID: 2089283814,
         PLAN_CASE_SHEET_NAME: 'Plan Case ID',
         PLAN_CASE_GID: 590535003,
+        SLOC_SHEET_NAME: '1007-1009',
+        SLOC_GID: 2067350611,
         DEFAULT_CONTAINER_ORIGIN: 'AHI Jababeka',
         REFRESH_INTERVAL_MS: 60000,
-        TARGET_HIT_RATE: 95,
+        TARGET_HIT_RATE: 99.2,
+        TARGET_SLA_OTIF_RATE: 95,
         TOTAL_WAREHOUSE_LOCATIONS: 557,
         TIMEZONE: 'Asia/Jakarta',
 
@@ -3605,6 +3882,12 @@
         planCaseRows: [],
         planFilteredCases: [],
         planError: null,
+        slocRawRows: [],
+        slocDatesInitialized: false,
+        slocError: null,
+        slocDailySnapshots: [],
+        slocDiffRows: [],
+        slocFilteredDiffRows: [],
         lastUpdated: null,
         isLoading: false,
         fetchError: null,
@@ -3655,6 +3938,14 @@
           status: 'ALL',
           search: ''
         },
+        slocFilters: {
+          baseDate: '',
+          compareDate: '',
+          sloc: 'ALL',
+          keterangan: 'ALL',
+          diffStatus: 'ALL',
+          search: ''
+        },
         tables: {
           sku: { sortKey: 'missCount', sortDir: 'desc', search: '', page: 1, pageSize: 25 },
           detail: { sortKey: 'adddateMs', sortDir: 'desc', page: 1, pageSize: 25 },
@@ -3668,7 +3959,9 @@
           pendingGrMatrix: { sortKey: 'maxAging', sortDir: 'desc' },
           pendingGrDetail: { sortKey: 'aging', sortDir: 'desc', page: 1, pageSize: 25 },
           planSummary: { sortKey: 'dateKey', sortDir: 'desc' },
-          planCases: { sortKey: 'statusOrder', sortDir: 'desc', page: 1, pageSize: 25 }
+          planCases: { sortKey: 'statusOrder', sortDir: 'desc', page: 1, pageSize: 25 },
+          slocDaily: { sortKey: 'dateKey', sortDir: 'desc' },
+          slocDiff: { sortKey: 'statusOrder', sortDir: 'desc', page: 1, pageSize: 25 }
         },
         charts: {}
       };
@@ -3787,6 +4080,8 @@
           renderPendingGrCharts();
         } else if (state.activeView === 'planpicking') {
           renderPlanPickingCharts();
+        } else if (state.activeView === 'sloc1007') {
+          renderSlocCharts();
         }
       }
 
@@ -3886,6 +4181,7 @@
         state.slaSummaryError = null;
         state.pendingGrError = null;
         state.planError = null;
+        state.slocError = null;
         updateRefreshButtonUI(true);
         document.getElementById('fetchErrorBanner').classList.add('hidden');
         document.getElementById('containerErrorBanner').classList.add('hidden');
@@ -3893,18 +4189,20 @@
         document.getElementById('slaSummaryErrorBanner').classList.add('hidden');
         document.getElementById('pendingGrErrorBanner').classList.add('hidden');
         document.getElementById('planPickingErrorBanner').classList.add('hidden');
+        document.getElementById('slocErrorBanner').classList.add('hidden');
 
         if (showSkeleton && state.rawRows.length === 0) {
           document.getElementById('loadingSkeleton').classList.remove('hidden');
         }
 
-        const [cycleRes, containerRes, slaRes, slaSummaryRes, pendingGrRes, planCaseRes] = await Promise.allSettled([
+        const [cycleRes, containerRes, slaRes, slaSummaryRes, pendingGrRes, planCaseRes, slocRes] = await Promise.allSettled([
           fetchSheetWithFallback(CONFIG.SHEET_NAME, 0),
           fetchSheetWithFallback(CONFIG.CONTAINER_SHEET_NAME, null),
           fetchSheetWithFallback(CONFIG.SLA_OTIF_SHEET_NAME, CONFIG.SLA_OTIF_GID),
           fetchSheetWithFallback(CONFIG.SLA_OTIF_SUMMARY_SHEET_NAME, CONFIG.SLA_OTIF_SUMMARY_GID),
           fetchSheetWithFallback(CONFIG.PENDING_GR_SHEET_NAME, CONFIG.PENDING_GR_GID, '&headers=1'),
-          fetchSheetExportFirst(CONFIG.PLAN_CASE_SHEET_NAME, CONFIG.PLAN_CASE_GID, '&headers=1')
+          fetchSheetExportFirst(CONFIG.PLAN_CASE_SHEET_NAME, CONFIG.PLAN_CASE_GID, '&headers=1'),
+          fetchSheetExportFirst(CONFIG.SLOC_SHEET_NAME, CONFIG.SLOC_GID, '&headers=1')
         ]);
 
         state.isLoading = false;
@@ -3980,13 +4278,25 @@
             "Pastikan tab '" + CONFIG.PLAN_CASE_SHEET_NAME + "' ada dan Google Sheet di-share 'Anyone with the link - Viewer'.";
         }
 
+        if (slocRes.status === 'fulfilled') {
+          const slocMatrix = parseCSV(slocRes.value);
+          state.slocRawRows = normalizeSlocRows(slocMatrix);
+          populateSlocFilterOptions();
+        } else {
+          state.slocError = slocRes.reason ? slocRes.reason.message : 'Gagal memuat sheet 1007-1009';
+          document.getElementById('slocErrorBanner').classList.remove('hidden');
+          document.getElementById('slocErrorMsg').textContent =
+            "Pastikan tab '" + CONFIG.SLOC_SHEET_NAME + "' ada dan Google Sheet di-share 'Anyone with the link - Viewer'.";
+        }
+
         if (
           cycleRes.status === 'fulfilled' ||
           containerRes.status === 'fulfilled' ||
           slaRes.status === 'fulfilled' ||
           slaSummaryRes.status === 'fulfilled' ||
           pendingGrRes.status === 'fulfilled' ||
-          planCaseRes.status === 'fulfilled'
+          planCaseRes.status === 'fulfilled' ||
+          slocRes.status === 'fulfilled'
         ) {
           state.lastUpdated = new Date();
           updateLastUpdatedUI();
@@ -7588,9 +7898,9 @@
             label: 'YTD SLA (% On Time)',
             value: fmtPct2(t.ytdSlaPct),
             extraRight: totalOrderAll > 0
-              ? '<span class="badge ' + (t.ytdSlaPct >= CONFIG.TARGET_HIT_RATE ? 'badge-hit' : 'badge-disc') + ' tabular-nums">' + fmtInt(t.sumSlaHit) + ' / ' + fmtInt(t.sumSlaTotal) + '</span>'
+              ? '<span class="badge ' + (t.ytdSlaPct >= CONFIG.TARGET_SLA_OTIF_RATE ? 'badge-hit' : 'badge-disc') + ' tabular-nums">' + fmtInt(t.sumSlaHit) + ' / ' + fmtInt(t.sumSlaTotal) + '</span>'
               : '',
-            colorStyle: totalOrderAll === 0 ? '' : (t.ytdSlaPct >= CONFIG.TARGET_HIT_RATE ? 'color: var(--hit-color)' : 'color: var(--disc-color)'),
+            colorStyle: totalOrderAll === 0 ? '' : (t.ytdSlaPct >= CONFIG.TARGET_SLA_OTIF_RATE ? 'color: var(--hit-color)' : 'color: var(--disc-color)'),
             sub: 'HIT: ' + fmtInt(t.sumSlaHit) + ' · MISS (Delay): ' + fmtInt(t.sumSlaMiss) + ' order',
             icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>'
           },
@@ -7599,9 +7909,9 @@
             label: 'YTD OTIF (% HIT)',
             value: fmtPct2(t.ytdOtifPct),
             extraRight: totalOrderAll > 0
-              ? '<span class="badge ' + (t.ytdOtifPct >= CONFIG.TARGET_HIT_RATE ? 'badge-hit' : 'badge-posted') + ' tabular-nums">' + fmtInt(t.sumOtifHit) + ' / ' + fmtInt(t.sumOtifTotal) + '</span>'
+              ? '<span class="badge ' + (t.ytdOtifPct >= CONFIG.TARGET_SLA_OTIF_RATE ? 'badge-hit' : 'badge-posted') + ' tabular-nums">' + fmtInt(t.sumOtifHit) + ' / ' + fmtInt(t.sumOtifTotal) + '</span>'
               : '',
-            colorStyle: totalOrderAll === 0 ? '' : (t.ytdOtifPct >= CONFIG.TARGET_HIT_RATE ? 'color: var(--hit-color)' : 'color: var(--posted-color)'),
+            colorStyle: totalOrderAll === 0 ? '' : (t.ytdOtifPct >= CONFIG.TARGET_SLA_OTIF_RATE ? 'color: var(--hit-color)' : 'color: var(--posted-color)'),
             sub: 'HIT: ' + fmtInt(t.sumOtifHit) + ' · MISS: ' + fmtInt(t.sumOtifMiss) + ' (' + fmtInt(t.sumQtyOnlyMiss) + ' Qty Beda)',
             icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>'
           },
@@ -7796,7 +8106,7 @@
         }
 
         const pctBadgeClass = (pct) => {
-          if (pct >= CONFIG.TARGET_HIT_RATE) return 'badge-hit';
+          if (pct >= CONFIG.TARGET_SLA_OTIF_RATE) return 'badge-hit';
           if (pct >= 85) return 'badge-disc';
           return 'badge-miss';
         };
@@ -7900,9 +8210,9 @@
             label: 'SLA (% On Time)',
             value: fmtPct(m.slaOnTimePct),
             extraRight: m.totalOrders > 0
-              ? '<span class="badge ' + (m.slaOnTimePct >= CONFIG.TARGET_HIT_RATE ? 'badge-hit' : 'badge-disc') + ' tabular-nums">' + fmtInt(m.slaOnTime) + ' / ' + fmtInt(m.totalOrders) + '</span>'
+              ? '<span class="badge ' + (m.slaOnTimePct >= CONFIG.TARGET_SLA_OTIF_RATE ? 'badge-hit' : 'badge-disc') + ' tabular-nums">' + fmtInt(m.slaOnTime) + ' / ' + fmtInt(m.totalOrders) + '</span>'
               : '',
-            colorStyle: m.totalOrders === 0 ? '' : (m.slaOnTimePct >= CONFIG.TARGET_HIT_RATE ? 'color: var(--hit-color)' : 'color: var(--disc-color)'),
+            colorStyle: m.totalOrders === 0 ? '' : (m.slaOnTimePct >= CONFIG.TARGET_SLA_OTIF_RATE ? 'color: var(--hit-color)' : 'color: var(--disc-color)'),
             sub: 'On Time: ' + fmtInt(m.slaOnTime) + ' (' + fmtPct(m.slaOnTimePct) + ') · Delay: ' + fmtInt(m.slaDelay) + ' (' + fmtPct(m.slaDelayPct) + ')',
             icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>'
           },
@@ -7911,9 +8221,9 @@
             label: 'OTIF (% HIT)',
             value: fmtPct(m.otifHitPct),
             extraRight: m.totalOrders > 0
-              ? '<span class="badge ' + (m.otifHitPct >= CONFIG.TARGET_HIT_RATE ? 'badge-hit' : 'badge-miss') + ' tabular-nums">' + fmtInt(m.otifHit) + ' HIT</span>'
+              ? '<span class="badge ' + (m.otifHitPct >= CONFIG.TARGET_SLA_OTIF_RATE ? 'badge-hit' : 'badge-miss') + ' tabular-nums">' + fmtInt(m.otifHit) + ' HIT</span>'
               : '',
-            colorStyle: m.totalOrders === 0 ? '' : (m.otifHitPct >= CONFIG.TARGET_HIT_RATE ? 'color: var(--hit-color)' : 'color: var(--posted-color)'),
+            colorStyle: m.totalOrders === 0 ? '' : (m.otifHitPct >= CONFIG.TARGET_SLA_OTIF_RATE ? 'color: var(--hit-color)' : 'color: var(--posted-color)'),
             sub: 'On Time & Qty Sama: ' + fmtInt(m.otifHit) + ' (' + fmtPct(m.otifHitPct) + ') · MISS: ' + fmtInt(m.otifMiss) + ' (' + fmtPct(m.otifMissPct) + ')',
             icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>'
           },
@@ -9900,19 +10210,1102 @@
       }
 
       /* =====================================================================
+         13F. MONITORING 1007-1009 (PENAMBAHAN & PENGURANGAN HARIAN)
+         Sumber: sheet '1007-1009' (gid=2067350611) via export?format=csv
+         agar kode artikel alfanumerik (mis. KW1000019, VC0000057) tetap utuh.
+         ===================================================================== */
+      function parseSlocDate(raw) {
+        const empty = { ms: 0, dateKey: '', dateLabel: '-' };
+        if (raw === null || raw === undefined) return empty;
+        const s = String(raw).trim();
+        if (!s || s === '-') return empty;
+
+        // Format DD-Mon-YYYY atau DD Mon YYYY (mis. 24-Dec-2026 / 25-Des-2026)
+        const dashMatch = s.match(/^(\d{1,2})[-\s]+([A-Za-z]{3,})[-\s]+(\d{2,4})/);
+        if (dashMatch) {
+          const d = parseInt(dashMatch[1], 10);
+          const monKey = dashMatch[2].slice(0, 3).toLowerCase();
+          const m = MONTH_NAME_TO_NUM[monKey];
+          let y = parseInt(dashMatch[3], 10);
+          if (y < 100) y += 2000;
+          if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+            const monName = MONTHS_ID[m - 1] || dashMatch[2].slice(0, 3);
+            return {
+              ms: Date.UTC(y, m - 1, d, 0, 0, 0),
+              dateKey: y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'),
+              dateLabel: String(d).padStart(2, '0') + ' ' + monName + ' ' + y
+            };
+          }
+        }
+
+        // Fallback parseContainerDate / parseDateTime
+        const cd = parseContainerDate(s);
+        if (cd.tanggalKey) {
+          return { ms: cd.dayMs || cd.ms, dateKey: cd.tanggalKey, dateLabel: cd.display.split(' ').slice(0, 3).join(' ') };
+        }
+        return empty;
+      }
+
+      function normalizeSlocRows(matrix) {
+        if (!Array.isArray(matrix) || matrix.length < 2) return [];
+        const headers = (matrix[0] || []).map((h) => String(h || '').trim().toUpperCase().replace(/\s+/g, ' '));
+
+        const findIdx = (names, fallbackIdx) => {
+          for (let i = 0; i < names.length; i++) {
+            const idx = headers.indexOf(names[i]);
+            if (idx !== -1) return idx;
+          }
+          return fallbackIdx;
+        };
+
+        const idxMap = {
+          tanggal: findIdx(['TANGGAL', 'DATE'], 0),
+          uploadArticle: findIdx(['UPLOAD ARTICLE'], 1),
+          article: findIdx(['ARTICLE'], 2),
+          descr: findIdx(['ARTICLE DESCRIPTION', 'DESCRIPTION'], 3),
+          site: findIdx(['SITE'], 4),
+          sloc: findIdx(['STORAGE LOCATION', 'SLOC'], 5),
+          dfLevel: findIdx(['DF STOR. LOC. LEVEL'], 6),
+          uom: findIdx(['BASE UNIT OF MEASURE', 'UOM'], 7),
+          unrestricted: findIdx(['UNRESTRICTED'], 8),
+          transit: findIdx(['TRANSIT AND TRANSFER'], 9),
+          quality: findIdx(['IN QUALITY INSP.'], 10),
+          restricted: findIdx(['RESTRICTED-USE STOCK'], 11),
+          blocked: findIdx(['BLOCKED'], 12),
+          returns: findIdx(['RETURNS'], 13),
+          keterangan: findIdx(['KETERANGAN'], 14)
+        };
+
+        const getCell = (row, idx) => (idx >= 0 && idx < row.length ? String(row[idx] ?? '').trim() : '');
+        const rows = [];
+
+        for (let r = 1; r < matrix.length; r++) {
+          const row = matrix[r];
+          const dt = parseSlocDate(getCell(row, idxMap.tanggal));
+          const art = getCell(row, idxMap.article) || getCell(row, idxMap.uploadArticle);
+          const descr = getCell(row, idxMap.descr) || '-';
+          if (!dt.dateKey || (!art && descr === '-')) continue;
+
+          const site = getCell(row, idxMap.site) || '-';
+          const sloc = getCell(row, idxMap.sloc) || '-';
+          const uom = getCell(row, idxMap.uom) || 'EA';
+          const unrestricted = parseNumber(getCell(row, idxMap.unrestricted));
+          const transit = parseNumber(getCell(row, idxMap.transit));
+          const quality = parseNumber(getCell(row, idxMap.quality));
+          const restricted = parseNumber(getCell(row, idxMap.restricted));
+          const blocked = parseNumber(getCell(row, idxMap.blocked));
+          const returnsQty = parseNumber(getCell(row, idxMap.returns));
+          let ket = getCell(row, idxMap.keterangan).toUpperCase();
+          if (!ket || ket === '-') {
+            ket = unrestricted > 0 ? 'MINUS' : (unrestricted < 0 ? 'PLUS' : '-');
+          }
+
+          const articleCode = art || descr;
+          const itemKey = site + '||' + sloc + '||' + articleCode.toUpperCase();
+
+          rows.push({
+            rowIndex: r + 1,
+            dateKey: dt.dateKey,
+            dateLabel: dt.dateLabel,
+            dateMs: dt.ms,
+            itemKey,
+            article: articleCode,
+            descr,
+            site,
+            sloc,
+            dfLevel: getCell(row, idxMap.dfLevel) || '-',
+            uom,
+            unrestricted,
+            absQty: Math.abs(unrestricted),
+            transit,
+            quality,
+            restricted,
+            blocked,
+            returnsQty,
+            keterangan: ket
+          });
+        }
+
+        return rows;
+      }
+
+      function getSlocAvailableDates(rows) {
+        const map = new Map();
+        rows.forEach((r) => {
+          if (r.dateKey && !map.has(r.dateKey)) {
+            map.set(r.dateKey, { key: r.dateKey, label: r.dateLabel });
+          }
+        });
+        return Array.from(map.values()).sort((a, b) => a.key.localeCompare(b.key));
+      }
+
+      function getSlocFilteredBaseRows() {
+        const f = state.slocFilters;
+        return state.slocRawRows.filter((r) => {
+          if (f.sloc !== 'ALL' && r.sloc !== f.sloc) return false;
+          if (f.keterangan !== 'ALL' && r.keterangan !== f.keterangan) return false;
+          return true;
+        });
+      }
+
+      function aggregateSlocByDate(rows) {
+        // Returns Map<dateKey, Map<itemKey, aggregatedItem>>
+        const byDate = new Map();
+        rows.forEach((r) => {
+          if (!byDate.has(r.dateKey)) byDate.set(r.dateKey, new Map());
+          const dMap = byDate.get(r.dateKey);
+          if (!dMap.has(r.itemKey)) {
+            dMap.set(r.itemKey, {
+              itemKey: r.itemKey,
+              article: r.article,
+              descr: r.descr,
+              site: r.site,
+              sloc: r.sloc,
+              uom: r.uom,
+              keterangan: r.keterangan,
+              qty: 0,
+              absQty: 0,
+              transit: 0,
+              quality: 0,
+              restricted: 0,
+              blocked: 0,
+              returnsQty: 0,
+              dateKey: r.dateKey,
+              dateLabel: r.dateLabel
+            });
+          }
+          const agg = dMap.get(r.itemKey);
+          agg.qty += r.unrestricted;
+          agg.absQty = Math.abs(agg.qty);
+          agg.transit += r.transit;
+          agg.quality += r.quality;
+          agg.restricted += r.restricted;
+          agg.blocked += r.blocked;
+          agg.returnsQty += r.returnsQty;
+          if (agg.descr === '-' && r.descr !== '-') agg.descr = r.descr;
+        });
+        return byDate;
+      }
+
+      function classifySlocDiff(prevItem, currItem) {
+        if (!prevItem && currItem) {
+          return {
+            statusKey: 'ADDED',
+            statusLabel: 'Article Baru (+)',
+            statusOrder: 4,
+            badgeClass: 'badge-hit',
+            group: 'INCREASE',
+            prevQty: null,
+            currQty: currItem.qty,
+            prevAbs: 0,
+            currAbs: currItem.absQty,
+            deltaNet: currItem.qty,
+            deltaAbs: currItem.absQty
+          };
+        }
+        if (prevItem && !currItem) {
+          return {
+            statusKey: 'REMOVED',
+            statusLabel: 'Article Hilang (-)',
+            statusOrder: 5,
+            badgeClass: 'badge-miss',
+            group: 'DECREASE',
+            prevQty: prevItem.qty,
+            currQty: null,
+            prevAbs: prevItem.absQty,
+            currAbs: 0,
+            deltaNet: -prevItem.qty,
+            deltaAbs: -prevItem.absQty
+          };
+        }
+        const deltaNet = currItem.qty - prevItem.qty;
+        const deltaAbs = currItem.absQty - prevItem.absQty;
+        if (currItem.qty === prevItem.qty) {
+          return {
+            statusKey: 'UNCHANGED',
+            statusLabel: 'Tetap',
+            statusOrder: 1,
+            badgeClass: 'badge-neutral',
+            group: 'UNCHANGED',
+            prevQty: prevItem.qty,
+            currQty: currItem.qty,
+            prevAbs: prevItem.absQty,
+            currAbs: currItem.absQty,
+            deltaNet: 0,
+            deltaAbs: 0
+          };
+        }
+        if (deltaAbs < 0) {
+          return {
+            statusKey: 'QTY_DOWN',
+            statusLabel: 'Qty Berkurang (-)',
+            statusOrder: 3,
+            badgeClass: 'badge-miss',
+            group: 'DECREASE',
+            prevQty: prevItem.qty,
+            currQty: currItem.qty,
+            prevAbs: prevItem.absQty,
+            currAbs: currItem.absQty,
+            deltaNet,
+            deltaAbs
+          };
+        }
+        if (deltaAbs > 0) {
+          return {
+            statusKey: 'QTY_UP',
+            statusLabel: 'Qty Bertambah (+)',
+            statusOrder: 2,
+            badgeClass: 'badge-posted',
+            group: 'INCREASE',
+            prevQty: prevItem.qty,
+            currQty: currItem.qty,
+            prevAbs: prevItem.absQty,
+            currAbs: currItem.absQty,
+            deltaNet,
+            deltaAbs
+          };
+        }
+        return {
+          statusKey: 'SIGN_FLIP',
+          statusLabel: 'Berubah Tanda (+/-)',
+          statusOrder: 6,
+          badgeClass: 'badge-disc',
+          group: 'CHANGED_ONLY',
+          prevQty: prevItem.qty,
+          currQty: currItem.qty,
+          prevAbs: prevItem.absQty,
+          currAbs: currItem.absQty,
+          deltaNet,
+          deltaAbs
+        };
+      }
+
+      function computeSlocDiffRows(prevMap, currMap) {
+        const allKeys = new Set();
+        if (prevMap) prevMap.forEach((_, k) => allKeys.add(k));
+        if (currMap) currMap.forEach((_, k) => allKeys.add(k));
+
+        const list = [];
+        allKeys.forEach((k) => {
+          const prevItem = prevMap ? prevMap.get(k) : null;
+          const currItem = currMap ? currMap.get(k) : null;
+          const info = classifySlocDiff(prevItem, currItem);
+          const ref = currItem || prevItem;
+          list.push({
+            itemKey: k,
+            article: ref.article,
+            descr: ref.descr,
+            site: ref.site,
+            sloc: ref.sloc,
+            uom: ref.uom,
+            keterangan: ref.keterangan,
+            prevQty: info.prevQty,
+            currQty: info.currQty,
+            prevQtyDisplaySort: info.prevQty === null ? -999999999 : info.prevQty,
+            currQtyDisplaySort: info.currQty === null ? -999999999 : info.currQty,
+            prevAbs: info.prevAbs,
+            currAbs: info.currAbs,
+            deltaNet: info.deltaNet,
+            deltaAbs: info.deltaAbs,
+            statusKey: info.statusKey,
+            statusLabel: info.statusLabel,
+            statusOrder: info.statusOrder,
+            badgeClass: info.badgeClass,
+            group: info.group
+          });
+        });
+        return list;
+      }
+
+      function populateSlocFilterOptions() {
+        const slocSel = document.getElementById('slocLocationFilter');
+        const ketSel = document.getElementById('slocKetFilter');
+        const baseSel = document.getElementById('slocBaseDate');
+        const compSel = document.getElementById('slocCompareDate');
+
+        const slocs = Array.from(new Set(state.slocRawRows.map((r) => r.sloc).filter((v) => v && v !== '-'))).sort((a, b) => a.localeCompare(b, 'id-ID', { numeric: true }));
+        const kets = Array.from(new Set(state.slocRawRows.map((r) => r.keterangan).filter((v) => v && v !== '-'))).sort();
+        const dates = getSlocAvailableDates(state.slocRawRows);
+
+        const prevSloc = state.slocFilters.sloc;
+        const prevKet = state.slocFilters.keterangan;
+
+        slocSel.innerHTML = '<option value="ALL">Semua Sloc (' + slocs.join(' & ') + ')</option>' +
+          slocs.map((s) => '<option value="' + escapeHtml(s) + '">Sloc ' + escapeHtml(s) + '</option>').join('');
+        ketSel.innerHTML = '<option value="ALL">Semua Keterangan</option>' +
+          kets.map((k) => '<option value="' + escapeHtml(k) + '">' + escapeHtml(k) + '</option>').join('');
+
+        slocSel.value = slocs.includes(prevSloc) ? prevSloc : 'ALL';
+        ketSel.value = kets.includes(prevKet) ? prevKet : 'ALL';
+        state.slocFilters.sloc = slocSel.value;
+        state.slocFilters.keterangan = ketSel.value;
+
+        const dateOptsHtml = dates.length === 0
+          ? '<option value="">-</option>'
+          : dates.map((d) => '<option value="' + escapeHtml(d.key) + '">' + escapeHtml(d.label) + '</option>').join('');
+        baseSel.innerHTML = dateOptsHtml;
+        compSel.innerHTML = dateOptsHtml;
+
+        const validKeys = dates.map((d) => d.key);
+        if (!state.slocDatesInitialized || !validKeys.includes(state.slocFilters.compareDate)) {
+          state.slocDatesInitialized = true;
+          if (dates.length >= 2) {
+            state.slocFilters.baseDate = dates[dates.length - 2].key;
+            state.slocFilters.compareDate = dates[dates.length - 1].key;
+          } else if (dates.length === 1) {
+            state.slocFilters.baseDate = dates[0].key;
+            state.slocFilters.compareDate = dates[0].key;
+          } else {
+            state.slocFilters.baseDate = '';
+            state.slocFilters.compareDate = '';
+          }
+        } else if (!validKeys.includes(state.slocFilters.baseDate)) {
+          state.slocFilters.baseDate = dates.length >= 2 ? dates[dates.length - 2].key : (dates[0] ? dates[0].key : '');
+        }
+
+        baseSel.value = state.slocFilters.baseDate;
+        compSel.value = state.slocFilters.compareDate;
+      }
+
+      function computeSlocFourBuckets(dMap) {
+        const buckets = {
+          s1007M: { count: 0, absQty: 0, netQty: 0 },
+          s1007P: { count: 0, absQty: 0, netQty: 0 },
+          s1009M: { count: 0, absQty: 0, netQty: 0 },
+          s1009P: { count: 0, absQty: 0, netQty: 0 }
+        };
+        if (!dMap) return buckets;
+        dMap.forEach((it) => {
+          const sloc = String(it.sloc || '').trim();
+          const ket = String(it.keterangan || '').trim().toUpperCase();
+          let target = null;
+          if (sloc === '1007' && ket === 'MINUS') target = buckets.s1007M;
+          else if (sloc === '1007' && ket === 'PLUS') target = buckets.s1007P;
+          else if (sloc === '1009' && ket === 'MINUS') target = buckets.s1009M;
+          else if (sloc === '1009' && ket === 'PLUS') target = buckets.s1009P;
+          if (target) {
+            target.count += 1;
+            target.absQty += it.absQty;
+            target.netQty += it.qty;
+          }
+        });
+        return buckets;
+      }
+
+      function computeSlocDailySnapshots(baseRows) {
+        const dates = getSlocAvailableDates(baseRows);
+        const byDate = aggregateSlocByDate(baseRows);
+        const snapshots = [];
+
+        dates.forEach((d, idx) => {
+          const dMap = byDate.get(d.key) || new Map();
+          const prevDateObj = idx > 0 ? dates[idx - 1] : null;
+          const prevMap = prevDateObj ? (byDate.get(prevDateObj.key) || new Map()) : null;
+
+          let totalItems = 0;
+          let sloc1007 = 0;
+          let sloc1009 = 0;
+          let minusCount = 0;
+          let plusCount = 0;
+          let totalAbsQty = 0;
+          let totalNetQty = 0;
+          const articleSet = new Set();
+
+          dMap.forEach((it) => {
+            totalItems += 1;
+            articleSet.add(it.article.toUpperCase());
+            if (it.sloc === '1007') sloc1007 += 1;
+            else if (it.sloc === '1009') sloc1009 += 1;
+            if (it.keterangan === 'MINUS') minusCount += 1;
+            else if (it.keterangan === 'PLUS') plusCount += 1;
+            totalAbsQty += it.absQty;
+            totalNetQty += it.qty;
+          });
+          const b = computeSlocFourBuckets(dMap);
+
+          let addedCount = 0;
+          let removedCount = 0;
+          let qtyUpCount = 0;
+          let qtyDownCount = 0;
+          let signFlipCount = 0;
+          let unchangedCount = 0;
+          let deltaItems = 0;
+          let deltaAbsQty = 0;
+          let addedAbsQty = 0;
+          let removedAbsQty = 0;
+          let qtyUpAbsQty = 0;
+          let qtyDownAbsQty = 0;
+
+          if (prevMap) {
+            const diffList = computeSlocDiffRows(prevMap, dMap);
+            diffList.forEach((df) => {
+              if (df.statusKey === 'ADDED') { addedCount += 1; addedAbsQty += df.deltaAbs; }
+              else if (df.statusKey === 'REMOVED') { removedCount += 1; removedAbsQty += Math.abs(df.deltaAbs); }
+              else if (df.statusKey === 'QTY_UP') { qtyUpCount += 1; qtyUpAbsQty += df.deltaAbs; }
+              else if (df.statusKey === 'QTY_DOWN') { qtyDownCount += 1; qtyDownAbsQty += Math.abs(df.deltaAbs); }
+              else if (df.statusKey === 'SIGN_FLIP') { signFlipCount += 1; }
+              else unchangedCount += 1;
+            });
+            const prevSnap = snapshots[idx - 1];
+            deltaItems = totalItems - prevSnap.totalItems;
+            deltaAbsQty = totalAbsQty - prevSnap.totalAbsQty;
+          }
+
+          const hasDecrease = removedCount > 0 || qtyDownCount > 0;
+          const hasIncrease = addedCount > 0 || qtyUpCount > 0;
+          let dayStatusLabel = 'Tetap / Sama';
+          let dayStatusBadge = 'badge-neutral';
+          let dayStatusOrder = 1;
+          if (!prevDateObj) {
+            dayStatusLabel = 'Data Awal';
+            dayStatusBadge = 'badge-posted';
+            dayStatusOrder = 0;
+          } else if (hasDecrease && hasIncrease) {
+            dayStatusLabel = 'Tambah & Kurang';
+            dayStatusBadge = 'badge-disc';
+            dayStatusOrder = 4;
+          } else if (hasIncrease) {
+            dayStatusLabel = 'Penambahan';
+            dayStatusBadge = 'badge-posted';
+            dayStatusOrder = 3;
+          } else if (hasDecrease) {
+            dayStatusLabel = 'Pengurangan';
+            dayStatusBadge = 'badge-miss';
+            dayStatusOrder = 2;
+          } else if (signFlipCount > 0) {
+            dayStatusLabel = 'Berubah Tanda';
+            dayStatusBadge = 'badge-disc';
+            dayStatusOrder = 2;
+          }
+
+          snapshots.push({
+            dateKey: d.key,
+            dateLabel: d.label,
+            prevDateKey: prevDateObj ? prevDateObj.key : '',
+            prevDateLabel: prevDateObj ? prevDateObj.label : '-',
+            totalItems,
+            uniqueArticles: articleSet.size,
+            sloc1007,
+            sloc1009,
+            minusCount,
+            plusCount,
+            totalAbsQty,
+            totalNetQty,
+            s1007MCount: b.s1007M.count,
+            s1007MAbsQty: b.s1007M.absQty,
+            s1007MNetQty: b.s1007M.netQty,
+            s1007PCount: b.s1007P.count,
+            s1007PAbsQty: b.s1007P.absQty,
+            s1007PNetQty: b.s1007P.netQty,
+            s1009MCount: b.s1009M.count,
+            s1009MAbsQty: b.s1009M.absQty,
+            s1009MNetQty: b.s1009M.netQty,
+            s1009PCount: b.s1009P.count,
+            s1009PAbsQty: b.s1009P.absQty,
+            s1009PNetQty: b.s1009P.netQty,
+            addedCount,
+            removedCount,
+            qtyUpCount,
+            qtyDownCount,
+            signFlipCount,
+            unchangedCount,
+            addedAbsQty,
+            removedAbsQty,
+            qtyUpAbsQty,
+            qtyDownAbsQty,
+            deltaItems,
+            deltaAbsQty,
+            hasPrev: Boolean(prevDateObj),
+            dayStatusLabel,
+            dayStatusBadge,
+            dayStatusOrder
+          });
+        });
+
+        return { snapshots, byDate, dates };
+      }
+
+      function computeFilteredSlocData() {
+        const f = state.slocFilters;
+        const baseRows = getSlocFilteredBaseRows();
+        const { snapshots, byDate, dates } = computeSlocDailySnapshots(baseRows);
+        state.slocDailySnapshots = snapshots;
+
+        const prevKey = f.baseDate;
+        const currKey = f.compareDate;
+        const prevMap = prevKey ? (byDate.get(prevKey) || new Map()) : new Map();
+        const currMap = currKey ? (byDate.get(currKey) || new Map()) : new Map();
+
+        state.slocDiffRows = computeSlocDiffRows(prevMap, currMap);
+
+        const q = f.search.trim().toLowerCase();
+        state.slocFilteredDiffRows = state.slocDiffRows.filter((r) => {
+          if (f.diffStatus === 'CHANGED' && r.statusKey === 'UNCHANGED') return false;
+          if (f.diffStatus === 'DECREASE' && r.group !== 'DECREASE') return false;
+          if (f.diffStatus === 'INCREASE' && r.group !== 'INCREASE') return false;
+          if (['ADDED', 'REMOVED', 'QTY_UP', 'QTY_DOWN', 'SIGN_FLIP', 'UNCHANGED'].includes(f.diffStatus) && r.statusKey !== f.diffStatus) {
+            return false;
+          }
+          if (q) {
+            const hay = (r.article + ' ' + r.descr + ' ' + r.site + ' ' + r.sloc + ' ' + r.keterangan).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        return { prevMap, currMap, dates, snapshots };
+      }
+
+      function renderSlocView() {
+        const { prevMap, currMap, dates } = computeFilteredSlocData();
+        const f = state.slocFilters;
+
+        // Sinkronisasi dropdown & segmented buttons
+        document.getElementById('slocDiffStatusFilter').value = f.diffStatus;
+        document.querySelectorAll('#viewSloc1007 [data-sloc-diff]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.slocDiff === f.diffStatus);
+        });
+
+        const baseDateObj = dates.find((d) => d.key === f.baseDate);
+        const currDateObj = dates.find((d) => d.key === f.compareDate);
+        const baseLabel = baseDateObj ? baseDateObj.label : (f.baseDate || '-');
+        const currLabel = currDateObj ? currDateObj.label : (f.compareDate || '-');
+
+        // Active filter chips
+        const chips = [];
+        if (f.sloc !== 'ALL') chips.push({ key: 'sloc', label: 'Sloc: ' + f.sloc });
+        if (f.keterangan !== 'ALL') chips.push({ key: 'keterangan', label: 'Keterangan: ' + f.keterangan });
+        if (f.diffStatus !== 'ALL') {
+          const stLblMap = {
+            CHANGED: 'Ada Perubahan',
+            DECREASE: 'Pengurangan (-)',
+            INCREASE: 'Penambahan (+)',
+            ADDED: 'Article Baru (+)',
+            REMOVED: 'Article Hilang (-)',
+            QTY_UP: 'Qty Bertambah (+)',
+            QTY_DOWN: 'Qty Berkurang (-)',
+            SIGN_FLIP: 'Berubah Tanda (+/-)',
+            UNCHANGED: 'Tetap'
+          };
+          chips.push({ key: 'diffStatus', label: 'Status: ' + (stLblMap[f.diffStatus] || f.diffStatus) });
+        }
+        if (f.search.trim()) chips.push({ key: 'search', label: 'Cari: "' + f.search.trim() + '"' });
+        document.getElementById('slocActiveChips').innerHTML = chips.length === 0
+          ? '<span style="font-size:12px;color:var(--text-muted);">Perbandingan: ' + escapeHtml(baseLabel) + ' &rarr; ' + escapeHtml(currLabel) + '</span>'
+          : chips.map((c) => (
+              '<span class="filter-chip"><span>' + escapeHtml(c.label) + '</span>' +
+              '<button type="button" data-clear-sloc="' + c.key + '" aria-label="Hapus filter">&times;</button></span>'
+            )).join('');
+
+        // Hitung statistik perbandingan base vs compare
+        const statsSide = (m) => {
+          let items = 0, s1007 = 0, s1009 = 0, absQty = 0, netQty = 0, minusCnt = 0, plusCnt = 0;
+          const artSet = new Set();
+          m.forEach((it) => {
+            items += 1;
+            artSet.add(it.article.toUpperCase());
+            if (it.sloc === '1007') s1007 += 1;
+            else if (it.sloc === '1009') s1009 += 1;
+            if (it.keterangan === 'MINUS') minusCnt += 1;
+            else if (it.keterangan === 'PLUS') plusCnt += 1;
+            absQty += it.absQty;
+            netQty += it.qty;
+          });
+          return { items, unique: artSet.size, s1007, s1009, absQty, netQty, minusCnt, plusCnt };
+        };
+        const prevS = statsSide(prevMap);
+        const currS = statsSide(currMap);
+
+        const diffAll = state.slocDiffRows;
+        const addedCnt = diffAll.filter((d) => d.statusKey === 'ADDED').length;
+        const removedCnt = diffAll.filter((d) => d.statusKey === 'REMOVED').length;
+        const qtyUpCnt = diffAll.filter((d) => d.statusKey === 'QTY_UP').length;
+        const qtyDownCnt = diffAll.filter((d) => d.statusKey === 'QTY_DOWN').length;
+        const signFlipCnt = diffAll.filter((d) => d.statusKey === 'SIGN_FLIP').length;
+        const unchangedCnt = diffAll.filter((d) => d.statusKey === 'UNCHANGED').length;
+        const decTotalQty = diffAll.filter((d) => d.group === 'DECREASE').reduce((a, d) => a + Math.abs(d.deltaAbs), 0);
+        const incTotalQty = diffAll.filter((d) => d.group === 'INCREASE').reduce((a, d) => a + Math.abs(d.deltaAbs), 0);
+        const deltaItems = currS.items - prevS.items;
+        const deltaAbsQty = currS.absQty - prevS.absQty;
+
+        // Topbar summary
+        if (state.activeView === 'sloc1007') {
+          document.getElementById('filteredRowsSummary').textContent =
+            fmtInt(currS.items) + ' item (' + currLabel + ') · Pengurangan ' + fmtInt(removedCnt + qtyDownCnt) + ' · Penambahan ' + fmtInt(addedCnt + qtyUpCnt);
+        }
+
+        // Render 4 KPI Cards
+        const deltaItemBadge = deltaItems === 0
+          ? '<span class="badge badge-neutral mono">0</span>'
+          : (deltaItems > 0
+            ? '<span class="badge badge-posted mono">+' + fmtInt(deltaItems) + '</span>'
+            : '<span class="badge badge-miss mono">' + fmtInt(deltaItems) + '</span>');
+        const deltaQtyBadge = deltaAbsQty === 0
+          ? '<span class="badge badge-neutral mono">0</span>'
+          : (deltaAbsQty > 0
+            ? '<span class="badge badge-posted mono">+' + fmtNum(deltaAbsQty) + '</span>'
+            : '<span class="badge badge-miss mono">' + fmtNum(deltaAbsQty) + '</span>');
+
+        const cards = [
+          {
+            focal: true,
+            label: 'Total Article+Sloc (' + currLabel + ')',
+            value: fmtInt(currS.items),
+            extraRight: deltaItemBadge,
+            sub: fmtInt(currS.unique) + ' article unik · Sloc 1007: ' + fmtInt(currS.s1007) + ' · Sloc 1009: ' + fmtInt(currS.s1009) + ' · Awal: ' + fmtInt(prevS.items),
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>'
+          },
+          {
+            label: 'Pengurangan (Hilang / Qty Turun)',
+            value: fmtInt(removedCnt + qtyDownCnt),
+            colorStyle: (removedCnt + qtyDownCnt) > 0 ? 'color: var(--miss-color)' : '',
+            extraRight: decTotalQty > 0 ? '<span class="badge badge-miss mono">-' + fmtNum(decTotalQty) + ' qty</span>' : '',
+            sub: fmtInt(removedCnt) + ' article hilang · ' + fmtInt(qtyDownCnt) + ' qty berkurang vs ' + baseLabel,
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"></polyline><polyline points="16 17 22 17 22 11"></polyline></svg>'
+          },
+          {
+            label: 'Penambahan (Baru / Qty Naik)',
+            value: fmtInt(addedCnt + qtyUpCnt),
+            colorStyle: (addedCnt + qtyUpCnt) > 0 ? 'color: var(--posted-color)' : '',
+            extraRight: incTotalQty > 0 ? '<span class="badge badge-posted mono">+' + fmtNum(incTotalQty) + ' qty</span>' : '',
+            sub: fmtInt(addedCnt) + ' article baru · ' + fmtInt(qtyUpCnt) + ' qty bertambah vs ' + baseLabel + (signFlipCnt > 0 ? (' · ' + fmtInt(signFlipCnt) + ' ubah tanda') : ''),
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>'
+          },
+          {
+            label: 'Total |Qty| Absolut (' + currLabel + ')',
+            value: fmtNum(currS.absQty),
+            extraRight: deltaQtyBadge,
+            sub: 'Net Qty: ' + fmtSignedNum(currS.netQty) + ' · Awal: ' + fmtNum(prevS.absQty) + ' · Tetap: ' + fmtInt(unchangedCnt) + ' item',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"></path><path d="M18 20V4"></path><path d="M6 20v-4"></path></svg>'
+          }
+        ];
+
+        document.getElementById('slocKpiGrid').innerHTML = cards.map((c) => (
+          '<article class="kpi-card ' + (c.focal ? 'kpi-focal' : '') + '">' +
+            '<div class="kpi-top">' +
+              '<span class="kpi-label">' + escapeHtml(c.label) + '</span>' +
+              '<span class="kpi-icon" aria-hidden="true">' + c.icon + '</span>' +
+            '</div>' +
+            '<div class="kpi-value-row">' +
+              '<span class="kpi-value" style="' + (c.colorStyle || '') + '">' + escapeHtml(c.value) + '</span>' +
+              (c.extraRight || '') +
+            '</div>' +
+            '<div class="kpi-sub">' + escapeHtml(c.sub) + '</div>' +
+          '</article>'
+        )).join('');
+
+        // Render 4 Breakdown Cards (1007 MINUS, 1007 PLUS, 1009 MINUS, 1009 PLUS) from full date snapshots
+        const allByDate = aggregateSlocByDate(state.slocRawRows);
+        const rawPrevB = computeSlocFourBuckets(f.baseDate ? allByDate.get(f.baseDate) : null);
+        const rawCurrB = computeSlocFourBuckets(f.compareDate ? allByDate.get(f.compareDate) : null);
+        document.getElementById('slocBreakdownTitle').textContent =
+          'Rincian Article & Qty per Sloc (' + currLabel + ') · 1007 / 1009 (MINUS & PLUS)';
+        const bucketDefs = [
+          { id: 's1007M', sloc: '1007', ket: 'MINUS', label: '1007 · MINUS', badgeCls: 'badge-disc', accentStyle: 'color: var(--miss-color)' },
+          { id: 's1007P', sloc: '1007', ket: 'PLUS', label: '1007 · PLUS', badgeCls: 'badge-posted', accentStyle: 'color: var(--posted-color)' },
+          { id: 's1009M', sloc: '1009', ket: 'MINUS', label: '1009 · MINUS', badgeCls: 'badge-disc', accentStyle: 'color: var(--miss-color)' },
+          { id: 's1009P', sloc: '1009', ket: 'PLUS', label: '1009 · PLUS', badgeCls: 'badge-posted', accentStyle: 'color: var(--posted-color)' }
+        ];
+        document.getElementById('slocBreakdownGrid').innerHTML = bucketDefs.map((bd) => {
+          const curr = rawCurrB[bd.id];
+          const prev = rawPrevB[bd.id];
+          const dCnt = curr.count - prev.count;
+          const dAbs = curr.absQty - prev.absQty;
+          const isActive = f.sloc === bd.sloc && f.keterangan === bd.ket;
+          const deltaBadge = dCnt === 0 && dAbs === 0
+            ? '<span class="badge badge-neutral mono">Tetap</span>'
+            : '<span class="badge ' + (dAbs > 0 || (dAbs === 0 && dCnt > 0) ? 'badge-posted' : 'badge-miss') + ' mono">' +
+                (dCnt !== 0 ? (fmtSignedNum(dCnt) + ' art') : '') +
+                (dCnt !== 0 && dAbs !== 0 ? ' · ' : '') +
+                (dAbs !== 0 ? (fmtSignedNum(dAbs) + ' qty') : '') +
+              '</span>';
+          const netTxt = curr.netQty !== curr.absQty ? ('<span class="sloc-bucket-net mono">(Net: ' + escapeHtml(fmtSignedNum(curr.netQty)) + ')</span>') : '';
+          return '<button type="button" class="kpi-card sloc-bucket-card' + (isActive ? ' active' : '') + '" data-sloc-bucket="' + bd.sloc + '|' + bd.ket + '" aria-pressed="' + (isActive ? 'true' : 'false') + '">' +
+            '<div class="kpi-top">' +
+              '<span class="kpi-label">' + escapeHtml(bd.label) + '</span>' +
+              '<span class="badge ' + bd.badgeCls + '">' + escapeHtml(bd.ket) + '</span>' +
+            '</div>' +
+            '<div class="kpi-value-row">' +
+              '<span class="kpi-value" style="' + bd.accentStyle + '">' + fmtInt(curr.count) + ' <span style="font-size:14px;font-weight:600;color:var(--text-secondary);">art</span></span>' +
+              deltaBadge +
+            '</div>' +
+            '<div class="sloc-bucket-qty mono">|Qty|: ' + escapeHtml(fmtNum(curr.absQty)) + ' ' + netTxt + '</div>' +
+            '<div class="kpi-sub">Awal (' + escapeHtml(baseLabel) + '): ' + fmtInt(prev.count) + ' art · ' + escapeHtml(fmtNum(prev.absQty)) + ' qty' + (isActive ? ' · Sedang difilter' : '') + '</div>' +
+          '</button>';
+        }).join('');
+
+        // Comparison Strip
+        document.getElementById('slocCompBaseTitle').textContent = 'Tanggal Acuan: ' + baseLabel;
+        document.getElementById('slocCompBaseNote').textContent = 'MINUS: ' + fmtInt(prevS.minusCnt) + ' · PLUS: ' + fmtInt(prevS.plusCnt);
+        document.getElementById('slocCompBaseItems').textContent = fmtInt(prevS.items);
+        document.getElementById('slocCompBaseUnique').textContent = fmtInt(prevS.unique);
+        document.getElementById('slocCompBaseAbsQty').textContent = fmtNum(prevS.absQty);
+        document.getElementById('slocCompBaseNetQty').textContent = fmtSignedNum(prevS.netQty);
+
+        document.getElementById('slocCompCurrTitle').textContent = 'Tanggal Pembanding: ' + currLabel;
+        document.getElementById('slocCompCurrNote').textContent = 'MINUS: ' + fmtInt(currS.minusCnt) + ' · PLUS: ' + fmtInt(currS.plusCnt);
+        document.getElementById('slocCompCurrItems').textContent = fmtInt(currS.items);
+        document.getElementById('slocCompCurrUnique').textContent = fmtInt(currS.unique);
+        document.getElementById('slocCompCurrAbsQty').textContent = fmtNum(currS.absQty);
+        document.getElementById('slocCompCurrNetQty').textContent = fmtSignedNum(currS.netQty);
+
+        // Update header kolom tanggal tabel detail
+        document.getElementById('slocThPrevQty').textContent = 'Qty ' + baseLabel;
+        document.getElementById('slocThCurrQty').textContent = 'Qty ' + currLabel;
+        document.getElementById('slocDiffTableSubtitle').textContent =
+          'Perbandingan ' + baseLabel + ' vs ' + currLabel + ' per kombinasi Site + Storage Location + Article. Klik baris untuk melihat riwayat harian lengkap.';
+
+        renderSlocCharts();
+        renderSlocDailyTable();
+        renderSlocDiffTable();
+      }
+
+      function renderSlocCharts() {
+        if (typeof Chart === 'undefined') return;
+        const snaps = state.slocDailySnapshots.slice().sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+        const gridColor = getCssVar('--chart-grid');
+        const tickColor = getCssVar('--chart-tick');
+        const accentColor = getCssVar('--accent') || '#c8102e';
+        const postedColor = getCssVar('--posted-color') || '#1d4ed8';
+        const missColor = '#dc2626';
+        const hitColor = '#16a34a';
+        const warnColor = '#eab308';
+
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = tickColor;
+
+        // 1. Tren Harian Jumlah Article+Sloc & Total |Qty|
+        setChartEmpty('chartSlocDailyTrend', 'emptySlocDailyTrend', null, snaps.length === 0);
+        if (state.charts.slocDailyTrend) state.charts.slocDailyTrend.destroy();
+        if (snaps.length > 0) {
+          state.charts.slocDailyTrend = new Chart(document.getElementById('chartSlocDailyTrend'), {
+            type: 'bar',
+            data: {
+              labels: snaps.map((s) => s.dateLabel),
+              datasets: [
+                {
+                  type: 'bar',
+                  label: 'Item (Article+Sloc)',
+                  data: snaps.map((s) => s.totalItems),
+                  backgroundColor: postedColor,
+                  borderRadius: 4,
+                  yAxisID: 'y'
+                },
+                {
+                  type: 'line',
+                  label: 'Total |Qty| Absolut',
+                  data: snaps.map((s) => s.totalAbsQty),
+                  borderColor: accentColor,
+                  backgroundColor: accentColor,
+                  borderWidth: 2.5,
+                  tension: 0.25,
+                  pointRadius: 5,
+                  yAxisID: 'y1'
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              scales: {
+                x: { grid: { display: false } },
+                y: {
+                  type: 'linear',
+                  position: 'left',
+                  beginAtZero: true,
+                  grid: { color: gridColor },
+                  title: { display: true, text: 'Jumlah Item' },
+                  ticks: { callback: (v) => fmtInt(v) }
+                },
+                y1: {
+                  type: 'linear',
+                  position: 'right',
+                  beginAtZero: true,
+                  grid: { drawOnChartArea: false },
+                  title: { display: true, text: 'Total |Qty|' },
+                  ticks: { callback: (v) => fmtNum(v) }
+                }
+              },
+              plugins: {
+                legend: { position: 'bottom' },
+                tooltip: {
+                  callbacks: {
+                    afterBody: (items) => {
+                      if (!items.length) return '';
+                      const s = snaps[items[0].dataIndex];
+                      return 'Art Unik: ' + fmtInt(s.uniqueArticles) + ' | Sloc 1007: ' + fmtInt(s.sloc1007) + ' | Sloc 1009: ' + fmtInt(s.sloc1009) + ' | Net Qty: ' + fmtSignedNum(s.totalNetQty);
+                    }
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        // 2. Perubahan Harian (Penambahan vs Pengurangan)
+        const trans = snaps.filter((s) => s.hasPrev);
+        setChartEmpty('chartSlocChangeTrend', 'emptySlocChangeTrend', null, trans.length === 0);
+        if (state.charts.slocChangeTrend) state.charts.slocChangeTrend.destroy();
+        if (trans.length > 0) {
+          state.charts.slocChangeTrend = new Chart(document.getElementById('chartSlocChangeTrend'), {
+            type: 'bar',
+            data: {
+              labels: trans.map((s) => s.prevDateLabel.slice(0, 6) + ' → ' + s.dateLabel.slice(0, 6)),
+              datasets: [
+                { label: 'Article Baru (+)', data: trans.map((s) => s.addedCount), backgroundColor: hitColor, borderRadius: 3 },
+                { label: 'Qty Bertambah (+)', data: trans.map((s) => s.qtyUpCount), backgroundColor: postedColor, borderRadius: 3 },
+                { label: 'Article Hilang (-)', data: trans.map((s) => s.removedCount), backgroundColor: missColor, borderRadius: 3 },
+                { label: 'Qty Berkurang (-)', data: trans.map((s) => s.qtyDownCount), backgroundColor: warnColor, borderRadius: 3 }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                x: { grid: { display: false } },
+                y: {
+                  beginAtZero: true,
+                  grid: { color: gridColor },
+                  ticks: { stepSize: 1, callback: (v) => fmtInt(v) },
+                  title: { display: true, text: 'Jumlah Item' }
+                }
+              },
+              plugins: {
+                legend: { position: 'bottom', labels: { boxWidth: 12 } },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => ctx.dataset.label + ': ' + fmtInt(ctx.parsed.y) + ' item'
+                  }
+                }
+              }
+            }
+          });
+        }
+      }
+
+      function renderSlocDailyTable() {
+        const cfg = state.tables.slocDaily;
+        const sorted = sortArray(state.slocDailySnapshots, cfg.sortKey, cfg.sortDir);
+        updateSortHeaderIndicators('slocDailyTable', cfg.sortKey, cfg.sortDir);
+
+        const tbody = document.getElementById('slocDailyBody');
+        if (sorted.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="18" style="text-align:center;padding:28px;color:var(--text-muted);">Belum ada data sheet 1007-1009</td></tr>';
+          return;
+        }
+
+        const fmtDeltaCell = (val, isNumFmt) => {
+          if (!val) return '<span style="color:var(--text-muted);">0</span>';
+          const cls = val > 0 ? 'color:var(--posted-color);font-weight:700;' : 'color:var(--miss-color);font-weight:700;';
+          const txt = val > 0 ? ('+' + (isNumFmt ? fmtNum(val) : fmtInt(val))) : (isNumFmt ? fmtNum(val) : fmtInt(val));
+          return '<span class="mono" style="' + cls + '">' + txt + '</span>';
+        };
+
+        const fmtBucketCell = (cnt, absQty, netQty, colorVar) => {
+          if (!cnt) return '<span style="color:var(--text-muted);">0</span>';
+          const netTitle = netQty !== absQty ? (' · Net: ' + fmtSignedNum(netQty)) : '';
+          return '<div style="line-height:1.25;" title="' + fmtInt(cnt) + ' article · |Qty|: ' + fmtNum(absQty) + netTitle + '">' +
+            '<div class="mono" style="font-weight:700;color:' + colorVar + ';">' + fmtInt(cnt) + ' art</div>' +
+            '<div class="mono" style="font-size:11px;color:var(--text-muted);">' + fmtNum(absQty) + ' qty' + (netQty < 0 ? ' (' + fmtSignedNum(netQty) + ')' : '') + '</div>' +
+          '</div>';
+        };
+
+        tbody.innerHTML = sorted.map((s) => {
+          const isSelected = s.dateKey === state.slocFilters.compareDate;
+          return '<tr class="' + (isSelected ? 'is-current-month' : '') + '" data-sloc-pick-date="' + escapeHtml(s.dateKey) + '" style="cursor:pointer;" title="Klik untuk membandingkan tanggal ini dengan tanggal sebelumnya">' +
+            '<td class="mono" style="white-space:nowrap;font-weight:700;">' + escapeHtml(s.dateLabel) + (isSelected ? ' <span class="badge badge-posted" style="font-size:10px;padding:1px 6px;">Aktif</span>' : '') + '</td>' +
+            '<td class="num group-otif-start" style="font-weight:700;">' + fmtInt(s.totalItems) + '</td>' +
+            '<td class="num">' + fmtInt(s.uniqueArticles) + '</td>' +
+            '<td class="num">' + fmtInt(s.sloc1007) + '</td>' +
+            '<td class="num">' + fmtInt(s.sloc1009) + '</td>' +
+            '<td class="num" style="font-weight:700;">' + fmtNum(s.totalAbsQty) + '</td>' +
+            '<td class="num">' + fmtSignedNum(s.totalNetQty) + '</td>' +
+            '<td class="num group-gap-start">' + fmtBucketCell(s.s1007MCount, s.s1007MAbsQty, s.s1007MNetQty, 'var(--miss-color)') + '</td>' +
+            '<td class="num">' + fmtBucketCell(s.s1007PCount, s.s1007PAbsQty, s.s1007PNetQty, 'var(--posted-color)') + '</td>' +
+            '<td class="num">' + fmtBucketCell(s.s1009MCount, s.s1009MAbsQty, s.s1009MNetQty, 'var(--miss-color)') + '</td>' +
+            '<td class="num">' + fmtBucketCell(s.s1009PCount, s.s1009PAbsQty, s.s1009PNetQty, 'var(--posted-color)') + '</td>' +
+            '<td class="num group-sla-start">' + (s.hasPrev ? (s.addedCount > 0 ? '<span style="color:var(--hit-color);font-weight:700;">+' + fmtInt(s.addedCount) + '</span>' : '0') : '-') + '</td>' +
+            '<td class="num">' + (s.hasPrev ? (s.removedCount > 0 ? '<span style="color:var(--miss-color);font-weight:700;">-' + fmtInt(s.removedCount) + '</span>' : '0') : '-') + '</td>' +
+            '<td class="num">' + (s.hasPrev ? (s.qtyUpCount > 0 ? '<span style="color:var(--posted-color);font-weight:700;">+' + fmtInt(s.qtyUpCount) + '</span>' : '0') : '-') + '</td>' +
+            '<td class="num">' + (s.hasPrev ? (s.qtyDownCount > 0 ? '<span style="color:var(--miss-color);font-weight:700;">-' + fmtInt(s.qtyDownCount) + '</span>' : '0') : '-') + '</td>' +
+            '<td class="num">' + (s.hasPrev ? fmtDeltaCell(s.deltaItems, false) : '-') + '</td>' +
+            '<td class="num">' + (s.hasPrev ? fmtDeltaCell(s.deltaAbsQty, true) : '-') + '</td>' +
+            '<td class="group-gap-start" style="text-align:center;"><span class="badge ' + s.dayStatusBadge + '">' + escapeHtml(s.dayStatusLabel) + '</span></td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function renderSlocDiffTable() {
+        const cfg = state.tables.slocDiff;
+        const sorted = sortArray(state.slocFilteredDiffRows, cfg.sortKey, cfg.sortDir);
+        const totalPages = Math.max(1, Math.ceil(sorted.length / cfg.pageSize));
+        if (cfg.page > totalPages) cfg.page = totalPages;
+        const slice = sorted.slice((cfg.page - 1) * cfg.pageSize, cfg.page * cfg.pageSize);
+
+        // Refresh sortable headers without clobbering dynamic date headers
+        const ths = document.querySelectorAll('#slocDiffTable thead th[data-sort]');
+        ths.forEach((th) => {
+          const isDyn = th.id === 'slocThPrevQty' || th.id === 'slocThCurrQty';
+          const base = isDyn ? th.textContent.replace(/ [▲▼]$/, '') : (th.dataset.baseLabel || th.textContent.replace(/ [▲▼]$/, ''));
+          if (!isDyn) th.dataset.baseLabel = base;
+          th.textContent = th.dataset.sort === cfg.sortKey ? (base + (cfg.sortDir === 'asc' ? ' ▲' : ' ▼')) : base;
+        });
+
+        const tbody = document.getElementById('slocDiffBody');
+        if (slice.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:32px;color:var(--text-muted);">Tidak ada data sesuai filter status perubahan ini</td></tr>';
+        } else {
+          tbody.innerHTML = slice.map((r) => {
+            const ketCls = r.keterangan === 'MINUS' ? 'badge-disc' : (r.keterangan === 'PLUS' ? 'badge-posted' : 'badge-neutral');
+            const prevTxt = r.prevQty === null ? '<span style="color:var(--text-muted);">— (tidak ada)</span>' : escapeHtml(fmtNum(r.prevQty));
+            const currTxt = r.currQty === null ? '<span style="color:var(--miss-color);font-weight:600;">— (hilang)</span>' : escapeHtml(fmtNum(r.currQty));
+            const netCls = r.deltaNet === 0 ? 'color:var(--text-muted);' : (r.deltaNet > 0 ? 'color:var(--posted-color);font-weight:700;' : 'color:var(--miss-color);font-weight:700;');
+            const absCls = r.deltaAbs === 0 ? 'color:var(--text-muted);' : (r.deltaAbs > 0 ? 'color:var(--posted-color);font-weight:700;' : 'color:var(--miss-color);font-weight:700;');
+            return '<tr data-open-sloc-item="' + escapeHtml(r.itemKey) + '">' +
+              '<td class="mono" style="font-weight:700;white-space:nowrap;">' + escapeHtml(r.article) + '</td>' +
+              '<td class="cell-truncate" title="' + escapeHtml(r.descr) + '">' + escapeHtml(r.descr) + '</td>' +
+              '<td class="mono">' + escapeHtml(r.site) + '</td>' +
+              '<td class="mono" style="font-weight:600;">' + escapeHtml(r.sloc) + '</td>' +
+              '<td>' + escapeHtml(r.uom) + '</td>' +
+              '<td><span class="badge ' + ketCls + '">' + escapeHtml(r.keterangan) + '</span></td>' +
+              '<td class="num mono">' + prevTxt + '</td>' +
+              '<td class="num mono">' + currTxt + '</td>' +
+              '<td class="num mono" style="' + netCls + '">' + escapeHtml(fmtSignedNum(r.deltaNet)) + '</td>' +
+              '<td class="num mono" style="' + absCls + '">' + escapeHtml(fmtSignedNum(r.deltaAbs)) + '</td>' +
+              '<td><span class="badge ' + r.badgeClass + '">' + escapeHtml(r.statusLabel) + '</span></td>' +
+            '</tr>';
+          }).join('');
+        }
+
+        const sumPrevAbs = sorted.reduce((a, r) => a + r.prevAbs, 0);
+        const sumCurrAbs = sorted.reduce((a, r) => a + r.currAbs, 0);
+        const sumDeltaNet = sorted.reduce((a, r) => a + r.deltaNet, 0);
+        const sumDeltaAbs = sorted.reduce((a, r) => a + r.deltaAbs, 0);
+        document.getElementById('slocDiffFoot').innerHTML =
+          '<tr>' +
+            '<td colspan="6">Total Terfilter (' + fmtInt(sorted.length) + ' item — jumlah |Qty| di kolom Awal/Akhir)</td>' +
+            '<td class="num mono">' + fmtNum(sumPrevAbs) + '</td>' +
+            '<td class="num mono">' + fmtNum(sumCurrAbs) + '</td>' +
+            '<td class="num mono">' + fmtSignedNum(sumDeltaNet) + '</td>' +
+            '<td class="num mono">' + fmtSignedNum(sumDeltaAbs) + '</td>' +
+            '<td></td>' +
+          '</tr>';
+
+        renderPagination(
+          'slocDiffPagination',
+          sorted.length,
+          cfg.page,
+          cfg.pageSize,
+          (p) => { cfg.page = p; renderSlocDiffTable(); },
+          (sz) => { cfg.pageSize = sz; cfg.page = 1; renderSlocDiffTable(); }
+        );
+      }
+
+      function openSlocItemDrawer(itemKey) {
+        const diffItem = state.slocDiffRows.find((r) => r.itemKey === itemKey);
+        const historyRaw = state.slocRawRows.filter((r) => r.itemKey === itemKey);
+        const ref = diffItem || historyRaw[0];
+        if (!ref) return;
+
+        // Kelompokkan riwayat per tanggal untuk itemKey ini
+        const allDates = getSlocAvailableDates(state.slocRawRows);
+        const byDate = aggregateSlocByDate(historyRaw);
+
+        document.getElementById('drawerTitle').textContent = 'Article: ' + ref.article;
+        document.getElementById('drawerSubtitle').textContent = ref.descr + ' · Site ' + ref.site + ' · Sloc ' + ref.sloc;
+
+        let prevQty = null;
+        let prevAbs = null;
+        const timelineRows = allDates.map((d) => {
+          const dMap = byDate.get(d.key);
+          const it = dMap ? dMap.get(itemKey) : null;
+          let statusTxt = 'Tidak ada';
+          let badgeCls = 'badge-neutral';
+          let deltaTxt = '-';
+          if (it) {
+            if (prevQty === null) {
+              statusTxt = 'Tercatat';
+              badgeCls = 'badge-posted';
+            } else if (it.qty === prevQty) {
+              statusTxt = 'Tetap';
+              badgeCls = 'badge-neutral';
+              deltaTxt = '0';
+            } else {
+              const dAbs = it.absQty - prevAbs;
+              deltaTxt = fmtSignedNum(it.qty - prevQty) + ' (|Δ| ' + fmtSignedNum(dAbs) + ')';
+              if (dAbs < 0) { statusTxt = 'Qty Berkurang'; badgeCls = 'badge-miss'; }
+              else if (dAbs > 0) { statusTxt = 'Qty Bertambah'; badgeCls = 'badge-posted'; }
+              else { statusTxt = 'Berubah Tanda'; badgeCls = 'badge-disc'; }
+            }
+            prevQty = it.qty;
+            prevAbs = it.absQty;
+            return '<tr>' +
+              '<td class="mono" style="white-space:nowrap;font-weight:600;">' + escapeHtml(d.label) + '</td>' +
+              '<td class="num mono" style="font-weight:700;">' + fmtNum(it.qty) + '</td>' +
+              '<td class="num mono">' + fmtNum(it.absQty) + '</td>' +
+              '<td class="num mono">' + escapeHtml(deltaTxt) + '</td>' +
+              '<td>' + escapeHtml(it.keterangan) + '</td>' +
+              '<td><span class="badge ' + badgeCls + '">' + escapeHtml(statusTxt) + '</span></td>' +
+            '</tr>';
+          } else {
+            const wasPresent = prevQty !== null;
+            prevQty = null;
+            prevAbs = null;
+            return '<tr>' +
+              '<td class="mono" style="white-space:nowrap;">' + escapeHtml(d.label) + '</td>' +
+              '<td class="num" style="color:var(--text-muted);">—</td>' +
+              '<td class="num" style="color:var(--text-muted);">—</td>' +
+              '<td class="num">—</td>' +
+              '<td>-</td>' +
+              '<td><span class="badge ' + (wasPresent ? 'badge-miss' : 'badge-neutral') + '">' + (wasPresent ? 'Hilang' : 'Belum Ada') + '</span></td>' +
+            '</tr>';
+          }
+        }).join('');
+
+        const latest = historyRaw.slice().sort((a, b) => b.dateKey.localeCompare(a.dateKey))[0] || null;
+        const html =
+          '<div>' +
+            (diffItem ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;"><span class="badge ' + diffItem.badgeClass + '">' + escapeHtml(diffItem.statusLabel) + '</span></div>' : '') +
+            '<h4 style="margin:0 0 10px;font-size:13.5px;">Informasi Article</h4>' +
+            '<div class="detail-kv-grid">' +
+              kvItem('Article', ref.article, true) +
+              kvItem('Description', ref.descr) +
+              kvItem('Site / Storage Location', ref.site + ' / ' + ref.sloc, true) +
+              kvItem('UoM / Keterangan', ref.uom + ' / ' + ref.keterangan) +
+              kvItem('Unrestricted Terakhir', latest ? fmtNum(latest.unrestricted) : '-', true) +
+              kvItem('Transit / Quality / Blocked / Returns', latest ? (fmtNum(latest.transit) + ' / ' + fmtNum(latest.quality) + ' / ' + fmtNum(latest.blocked) + ' / ' + fmtNum(latest.returnsQty)) : '-', true) +
+            '</div>' +
+          '</div>' +
+          '<div>' +
+            '<h4 style="margin:0 0 10px;font-size:13.5px;">Riwayat Harian di Sheet 1007-1009 (' + fmtInt(allDates.length) + ' tanggal)</h4>' +
+            '<div style="border:1px solid var(--border-hairline);border-radius:8px;overflow:auto;">' +
+              '<table class="data-table">' +
+                '<thead><tr>' +
+                  '<th>Tanggal</th><th class="num">Unrestricted</th><th class="num">|Qty|</th><th class="num">Perubahan</th><th>Keterangan</th><th>Status</th>' +
+                '</tr></thead><tbody>' + timelineRows + '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</div>';
+
+        document.getElementById('drawerBody').innerHTML = html;
+        document.getElementById('detailDrawer').classList.remove('hidden');
+      }
+
+      /* =====================================================================
          14. RENDER ORCHESTRATION & NAVIGATION
          ===================================================================== */
       const VIEW_CONFIG = {
-        overview: { id: 'viewOverview', title: 'Overview' },
+        overview: { id: 'viewOverview', title: 'Cycle Count' },
         sku: { id: 'viewSku', title: 'Hit vs Miss SKU' },
-        detail: { id: 'viewDetail', title: 'Detail Cycle Count' },
         followup: { id: 'viewFollowup', title: 'Tindak Lanjut MISS' },
         quality: { id: 'viewQuality', title: 'Suspect Input & Data Quality' },
         productivity: { id: 'viewProductivity', title: 'Productivity User Cycle' },
         container: { id: 'viewContainer', title: 'Data Container' },
         slaotif: { id: 'viewSlaOtif', title: 'SLA & OTIF' },
         pendinggr: { id: 'viewPendingGr', title: 'Pending GR' },
-        planpicking: { id: 'viewPlanPicking', title: 'Plan Picking' }
+        planpicking: { id: 'viewPlanPicking', title: 'Plan Picking' },
+        sloc1007: { id: 'viewSloc1007', title: 'Monitoring 1007-1009' }
       };
 
       function switchView(viewKey) {
@@ -9921,7 +11314,7 @@
         document.getElementById('pageTitle').textContent = VIEW_CONFIG[viewKey].title;
 
         // Filter Cycle Count hanya tampil di menu Cycle Count
-        document.getElementById('cycleFilterPanel').classList.toggle('hidden', viewKey === 'container' || viewKey === 'slaotif' || viewKey === 'pendinggr' || viewKey === 'planpicking');
+        document.getElementById('cycleFilterPanel').classList.toggle('hidden', viewKey === 'container' || viewKey === 'slaotif' || viewKey === 'pendinggr' || viewKey === 'planpicking' || viewKey === 'sloc1007');
 
         Object.keys(VIEW_CONFIG).forEach((k) => {
           document.getElementById(VIEW_CONFIG[k].id).classList.toggle('hidden', k !== viewKey);
@@ -9944,6 +11337,7 @@
         computeFilteredSlaOtifData();
         computeFilteredPendingGrData();
         computeFilteredPlanCases();
+        computeFilteredSlocData();
 
         const m = computeMetrics();
         if (state.activeView === 'container') {
@@ -9966,6 +11360,12 @@
           const relCnt = state.planFilteredCases.filter((c) => c.statusKey === 'RELEASED').length;
           document.getElementById('filteredRowsSummary').textContent =
             fmtInt(state.planFilteredCases.length) + ' CaseID unik · Released ' + fmtInt(relCnt) + ' · Pack ' + fmtInt(packCnt) + ' · Stage ' + fmtInt(stageCnt);
+        } else if (state.activeView === 'sloc1007') {
+          const latestSnap = state.slocDailySnapshots.find((s) => s.dateKey === state.slocFilters.compareDate);
+          const decCnt = state.slocDiffRows.filter((d) => d.group === 'DECREASE').length;
+          const incCnt = state.slocDiffRows.filter((d) => d.group === 'INCREASE').length;
+          document.getElementById('filteredRowsSummary').textContent =
+            fmtInt(latestSnap ? latestSnap.totalItems : 0) + ' item · Pengurangan ' + fmtInt(decCnt) + ' · Penambahan ' + fmtInt(incCnt);
         } else {
           document.getElementById('filteredRowsSummary').textContent =
             fmtInt(m.totalRows) + ' baris · ' + fmtInt(m.totalUniqueSku) + ' SKU unik';
@@ -9973,7 +11373,6 @@
 
         // Update sidebar counts
         document.getElementById('navCountSku').textContent = fmtInt(m.totalUniqueSku);
-        document.getElementById('navCountDetail').textContent = fmtInt(m.totalRows);
         document.getElementById('navCountFollowup').textContent = fmtInt(m.rowMissCount);
         document.getElementById('navCountQuality').textContent = fmtInt(m.suspectCount + m.inconsistentCount);
         document.getElementById('navCountUser').textContent = fmtInt(state.userProductivityStats.length);
@@ -9981,6 +11380,8 @@
         document.getElementById('navCountSlaOtif').textContent = fmtInt(state.slaFilteredRows.length);
         document.getElementById('navCountPendingGr').textContent = fmtInt(countUniquePendingGrOds(state.pendingGrFilteredRows));
         document.getElementById('navCountPlanPicking').textContent = fmtInt(state.planFilteredCases.length);
+        const slocLatestSnap = state.slocDailySnapshots.find((s) => s.dateKey === state.slocFilters.compareDate);
+        document.getElementById('navCountSloc').textContent = fmtInt(slocLatestSnap ? slocLatestSnap.totalItems : 0);
 
         renderActiveView();
       }
@@ -9992,8 +11393,6 @@
           renderCharts();
         } else if (state.activeView === 'sku') {
           renderSkuTable();
-        } else if (state.activeView === 'detail') {
-          renderDetailTable();
         } else if (state.activeView === 'followup') {
           renderFollowupTable();
         } else if (state.activeView === 'quality') {
@@ -10008,6 +11407,8 @@
           renderPendingGrView();
         } else if (state.activeView === 'planpicking') {
           renderPlanPickingView();
+        } else if (state.activeView === 'sloc1007') {
+          renderSlocView();
         }
       }
 
@@ -10023,6 +11424,7 @@
         document.getElementById('retrySlaSummaryBtn').addEventListener('click', () => fetchSheetData(false));
         document.getElementById('retryPendingGrBtn').addEventListener('click', () => fetchSheetData(false));
         document.getElementById('retryPlanPickingBtn').addEventListener('click', () => fetchSheetData(false));
+        document.getElementById('retrySlocBtn').addEventListener('click', () => fetchSheetData(false));
         document.getElementById('themeToggleBtn').addEventListener('click', () => {
           const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
           setTheme(next, true);
@@ -10054,7 +11456,7 @@
         document.querySelectorAll('#sidebarNav .nav-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             switchView(btn.dataset.view);
-            if (btn.dataset.view !== 'container' && btn.dataset.view !== 'slaotif' && btn.dataset.view !== 'pendinggr' && btn.dataset.view !== 'planpicking') {
+            if (btn.dataset.view !== 'container' && btn.dataset.view !== 'slaotif' && btn.dataset.view !== 'pendinggr' && btn.dataset.view !== 'planpicking' && btn.dataset.view !== 'sloc1007') {
               const m = computeMetrics();
               document.getElementById('filteredRowsSummary').textContent =
                 fmtInt(m.totalRows) + ' baris · ' + fmtInt(m.totalUniqueSku) + ' SKU unik';
@@ -10727,6 +12129,141 @@
           ]);
           exportCsv('sdc_batam_nagoya_plan_picking_caseid.csv',
             ['CASEID', 'CONSIGNEE', 'STORE', 'ROUTE', 'ORDER', 'SKU', 'DESKRIPSI_SKU', 'LOC', 'JUMLAH_BARIS', 'TOTAL_QTY', 'WAKTU_DIBUAT', 'UMUR_HARI', 'STATUS_AWAL_O', 'PICKING_P', 'STATUS_PICKING'],
+            rows
+          );
+        });
+
+        // Monitoring 1007-1009 Filters & Controls
+        const updateSlocNavCount = () => {
+          const snap = state.slocDailySnapshots.find((s) => s.dateKey === state.slocFilters.compareDate);
+          document.getElementById('navCountSloc').textContent = fmtInt(snap ? snap.totalItems : 0);
+        };
+        const bindSlocFilter = (id, key, evt) => {
+          document.getElementById(id).addEventListener(evt || 'change', (e) => {
+            state.slocFilters[key] = e.target.value;
+            state.tables.slocDiff.page = 1;
+            renderSlocView();
+            updateSlocNavCount();
+          });
+        };
+        bindSlocFilter('slocBaseDate', 'baseDate', 'change');
+        bindSlocFilter('slocCompareDate', 'compareDate', 'change');
+        bindSlocFilter('slocLocationFilter', 'sloc', 'change');
+        bindSlocFilter('slocKetFilter', 'keterangan', 'change');
+        bindSlocFilter('slocDiffStatusFilter', 'diffStatus', 'change');
+        bindSlocFilter('slocSearchInput', 'search', 'input');
+
+        document.querySelectorAll('#viewSloc1007 [data-sloc-diff]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.slocFilters.diffStatus = btn.dataset.slocDiff;
+            document.getElementById('slocDiffStatusFilter').value = btn.dataset.slocDiff;
+            state.tables.slocDiff.page = 1;
+            renderSlocView();
+          });
+        });
+
+        document.getElementById('slocResetBtn').addEventListener('click', () => {
+          const dates = getSlocAvailableDates(state.slocRawRows);
+          state.slocFilters = {
+            baseDate: dates.length >= 2 ? dates[dates.length - 2].key : (dates[0] ? dates[0].key : ''),
+            compareDate: dates.length >= 1 ? dates[dates.length - 1].key : '',
+            sloc: 'ALL',
+            keterangan: 'ALL',
+            diffStatus: 'ALL',
+            search: ''
+          };
+          document.getElementById('slocBaseDate').value = state.slocFilters.baseDate;
+          document.getElementById('slocCompareDate').value = state.slocFilters.compareDate;
+          document.getElementById('slocLocationFilter').value = 'ALL';
+          document.getElementById('slocKetFilter').value = 'ALL';
+          document.getElementById('slocDiffStatusFilter').value = 'ALL';
+          document.getElementById('slocSearchInput').value = '';
+          state.tables.slocDiff.page = 1;
+          renderSlocView();
+          updateSlocNavCount();
+        });
+
+        document.getElementById('slocActiveChips').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-clear-sloc]');
+          if (!btn) return;
+          const k = btn.dataset.clearSloc;
+          if (k === 'sloc') { state.slocFilters.sloc = 'ALL'; document.getElementById('slocLocationFilter').value = 'ALL'; }
+          else if (k === 'keterangan') { state.slocFilters.keterangan = 'ALL'; document.getElementById('slocKetFilter').value = 'ALL'; }
+          else if (k === 'diffStatus') { state.slocFilters.diffStatus = 'ALL'; document.getElementById('slocDiffStatusFilter').value = 'ALL'; }
+          else if (k === 'search') { state.slocFilters.search = ''; document.getElementById('slocSearchInput').value = ''; }
+          state.tables.slocDiff.page = 1;
+          renderSlocView();
+          updateSlocNavCount();
+        });
+
+        bindTableSort('slocDailyTable', 'slocDaily', () => renderSlocDailyTable());
+        bindTableSort('slocDiffTable', 'slocDiff', () => renderSlocDiffTable());
+
+        document.getElementById('slocBreakdownGrid').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-sloc-bucket]');
+          if (!btn) return;
+          const parts = btn.dataset.slocBucket.split('|');
+          const slocVal = parts[0];
+          const ketVal = parts[1];
+          const isSame = state.slocFilters.sloc === slocVal && state.slocFilters.keterangan === ketVal;
+          state.slocFilters.sloc = isSame ? 'ALL' : slocVal;
+          state.slocFilters.keterangan = isSame ? 'ALL' : ketVal;
+          document.getElementById('slocLocationFilter').value = state.slocFilters.sloc;
+          document.getElementById('slocKetFilter').value = state.slocFilters.keterangan;
+          state.tables.slocDiff.page = 1;
+          renderSlocView();
+          updateSlocNavCount();
+        });
+
+        document.getElementById('slocDailyBody').addEventListener('click', (e) => {
+          const tr = e.target.closest('tr[data-sloc-pick-date]');
+          if (!tr) return;
+          const dKey = tr.dataset.slocPickDate;
+          const snap = state.slocDailySnapshots.find((s) => s.dateKey === dKey);
+          if (!snap) return;
+          state.slocFilters.compareDate = snap.dateKey;
+          state.slocFilters.baseDate = snap.prevDateKey || snap.dateKey;
+          document.getElementById('slocCompareDate').value = state.slocFilters.compareDate;
+          document.getElementById('slocBaseDate').value = state.slocFilters.baseDate;
+          state.tables.slocDiff.page = 1;
+          renderSlocView();
+          updateSlocNavCount();
+        });
+
+        document.getElementById('slocDiffBody').addEventListener('click', (e) => {
+          const tr = e.target.closest('tr[data-open-sloc-item]');
+          if (!tr) return;
+          openSlocItemDrawer(tr.dataset.openSlocItem);
+        });
+
+        document.getElementById('exportSlocDailyCsvBtn').addEventListener('click', () => {
+          const cfg = state.tables.slocDaily;
+          const rows = sortArray(state.slocDailySnapshots, cfg.sortKey, cfg.sortDir).map((s) => [
+            s.dateLabel, s.totalItems, s.uniqueArticles, s.sloc1007, s.sloc1009,
+            s.minusCount, s.plusCount, s.totalAbsQty, s.totalNetQty,
+            s.s1007MCount, s.s1007MAbsQty, s.s1007MNetQty,
+            s.s1007PCount, s.s1007PAbsQty, s.s1007PNetQty,
+            s.s1009MCount, s.s1009MAbsQty, s.s1009MNetQty,
+            s.s1009PCount, s.s1009PAbsQty, s.s1009PNetQty,
+            s.hasPrev ? s.addedCount : '', s.hasPrev ? s.removedCount : '',
+            s.hasPrev ? s.qtyUpCount : '', s.hasPrev ? s.qtyDownCount : '',
+            s.hasPrev ? s.deltaItems : '', s.hasPrev ? s.deltaAbsQty : '', s.dayStatusLabel
+          ]);
+          exportCsv('sdc_batam_nagoya_rekap_harian_1007_1009.csv',
+            ['TANGGAL', 'ITEM_ART_SLOC', 'ARTICLE_UNIK', 'SLOC_1007', 'SLOC_1009', 'MINUS', 'PLUS', 'TOTAL_ABS_QTY', 'NET_QTY', '1007_MINUS_ART', '1007_MINUS_ABS_QTY', '1007_MINUS_NET_QTY', '1007_PLUS_ART', '1007_PLUS_ABS_QTY', '1007_PLUS_NET_QTY', '1009_MINUS_ART', '1009_MINUS_ABS_QTY', '1009_MINUS_NET_QTY', '1009_PLUS_ART', '1009_PLUS_ABS_QTY', '1009_PLUS_NET_QTY', 'ART_BARU', 'ART_HILANG', 'QTY_NAIK', 'QTY_TURUN', 'DELTA_ITEM', 'DELTA_ABS_QTY', 'STATUS'],
+            rows
+          );
+        });
+
+        document.getElementById('exportSlocDiffCsvBtn').addEventListener('click', () => {
+          const cfg = state.tables.slocDiff;
+          const rows = sortArray(state.slocFilteredDiffRows, cfg.sortKey, cfg.sortDir).map((r) => [
+            r.article, r.descr, r.site, r.sloc, r.uom, r.keterangan,
+            r.prevQty === null ? '' : r.prevQty, r.currQty === null ? '' : r.currQty,
+            r.deltaNet, r.deltaAbs, r.statusLabel
+          ]);
+          exportCsv('sdc_batam_nagoya_perubahan_1007_1009_' + (state.slocFilters.baseDate || 'awal') + '_vs_' + (state.slocFilters.compareDate || 'akhir') + '.csv',
+            ['ARTICLE', 'DESCRIPTION', 'SITE', 'SLOC', 'UOM', 'KETERANGAN', 'QTY_AWAL', 'QTY_AKHIR', 'DELTA_NET_QTY', 'DELTA_ABS_QTY', 'STATUS_PERUBAHAN'],
             rows
           );
         });
