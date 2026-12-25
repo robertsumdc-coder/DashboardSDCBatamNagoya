@@ -3820,6 +3820,30 @@
         throw lastErr || new Error('Koneksi gagal');
       }
 
+      // Gunakan endpoint export?format=csv lebih dulu agar kolom bertipe campuran
+      // (sebagian datetime, sebagian teks DD/MM/YYYY HH:mm:ss) tidak dikosongkan oleh gviz/tq
+      async function fetchSheetExportFirst(sheetName, gid, extraParams) {
+        const urls = [];
+        if (gid !== undefined && gid !== null) {
+          urls.push(
+            'https://docs.google.com/spreadsheets/d/' +
+              encodeURIComponent(CONFIG.SHEET_ID) +
+              '/export?format=csv&gid=' +
+              encodeURIComponent(gid)
+          );
+        }
+        urls.push(...buildSheetUrls(sheetName, gid, extraParams));
+        let lastErr = null;
+        for (let i = 0; i < urls.length; i++) {
+          try {
+            return await fetchCsvText(urls[i]);
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+        throw lastErr || new Error('Koneksi gagal');
+      }
+
       async function fetchSheetData(showSkeleton) {
         state.isLoading = true;
         state.fetchError = null;
@@ -3846,7 +3870,7 @@
           fetchSheetWithFallback(CONFIG.SLA_OTIF_SHEET_NAME, CONFIG.SLA_OTIF_GID),
           fetchSheetWithFallback(CONFIG.SLA_OTIF_SUMMARY_SHEET_NAME, CONFIG.SLA_OTIF_SUMMARY_GID),
           fetchSheetWithFallback(CONFIG.PENDING_GR_SHEET_NAME, CONFIG.PENDING_GR_GID, '&headers=1'),
-          fetchSheetWithFallback(CONFIG.PLAN_CASE_SHEET_NAME, CONFIG.PLAN_CASE_GID, '&headers=1')
+          fetchSheetExportFirst(CONFIG.PLAN_CASE_SHEET_NAME, CONFIG.PLAN_CASE_GID, '&headers=1')
         ]);
 
         state.isLoading = false;
@@ -8851,6 +8875,35 @@
         return { key: 'RELEASED', label: (oRaw && oRaw !== '-' ? oRaw.replace(/^\d+\s*-\s*/, '') : 'Released'), order: 1, badgeClass: 'badge-neutral', color: '#64748b' };
       }
 
+      // Parser khusus Waktu Dibuat (kolom M) pada Plan Case ID:
+      // Baris ekspor WMS bertipe teks menggunakan DD/MM/YYYY HH:mm:ss (dengan detik),
+      // sedangkan sel datetime dari Google Sheets menggunakan M/D/YYYY H:mm (tanpa detik).
+      function parsePlanCaseDateTime(raw) {
+        if (raw === null || raw === undefined) return parseDateTime(raw);
+        const s = String(raw).trim();
+        if (!s) return parseDateTime(s);
+        const wmsMatch = s.match(/^(\d{2})\/(\d{2})\/(\d{4})[ T](\d{2}):(\d{2}):(\d{2})$/);
+        if (wmsMatch) {
+          const p1 = parseInt(wmsMatch[1], 10);
+          const p2 = parseInt(wmsMatch[2], 10);
+          const y = parseInt(wmsMatch[3], 10);
+          const h = parseInt(wmsMatch[4], 10);
+          const mi = parseInt(wmsMatch[5], 10);
+          const sec = parseInt(wmsMatch[6], 10);
+          let d = p1;
+          let m = p2;
+          if (m > 12 && d <= 12) {
+            d = p2;
+            m = p1;
+          }
+          if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+            const dt = new Date(Date.UTC(y, m - 1, d, h - 7, mi, sec));
+            if (Number.isFinite(dt.getTime())) return formatJakartaDateParts(dt);
+          }
+        }
+        return parseDateTime(s);
+      }
+
       function normalizePlanCaseRows(matrix) {
         if (!Array.isArray(matrix) || matrix.length < 2) return { rawRows: [], caseRows: [] };
         const headerRow = matrix[0] || [];
@@ -8905,7 +8958,7 @@
           const jumlahBaris = parseNumber(getCell(row, idxMap.jumlahBaris)) || 1;
           const qty = parseNumber(getCell(row, idxMap.qty));
           const waktuRaw = getCell(row, idxMap.waktuDibuat);
-          const dt = parseDateTime(waktuRaw);
+          const dt = parsePlanCaseDateTime(waktuRaw);
           const umurHari = Math.max(0, Math.round(parseNumber(getCell(row, idxMap.umurHari))));
           const rawStatusO = getCell(row, idxMap.statusO) || '-';
           const rawPickingP = getCell(row, idxMap.pickingP);
@@ -10242,7 +10295,9 @@
           });
         };
         bindPpFilter('ppDateFrom', 'dateFrom', 'input');
+        bindPpFilter('ppDateFrom', 'dateFrom', 'change');
         bindPpFilter('ppDateTo', 'dateTo', 'input');
+        bindPpFilter('ppDateTo', 'dateTo', 'change');
         bindPpFilter('ppStoreFilter', 'store', 'change');
         bindPpFilter('ppRouteFilter', 'route', 'change');
         bindPpFilter('ppStatusFilter', 'status', 'change');
