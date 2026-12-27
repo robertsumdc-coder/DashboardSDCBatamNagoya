@@ -3887,29 +3887,29 @@
 
           <!-- Grafik Ringkas DO Customer -->
           <div class="charts-grid" style="margin-bottom: 16px;">
-            <div class="chart-card col-span-7">
+            <div class="chart-card col-span-8">
               <div class="card-header">
                 <div>
                   <h3 class="card-title">Tren DO Customer Harian</h3>
                   <p class="card-subtitle" id="dcDailyChartSub">Jumlah DO unik dan total Qty per tanggal</p>
                 </div>
               </div>
-              <div class="chart-body" style="height: 290px;">
+              <div class="chart-box tall">
                 <canvas id="chartDcDaily"></canvas>
-                <div id="emptyDcDaily" class="chart-empty hidden">Tidak ada data untuk ditampilkan</div>
+                <div id="emptyDcDaily" class="empty-state hidden">Tidak ada data untuk ditampilkan</div>
               </div>
             </div>
 
-            <div class="chart-card col-span-5">
+            <div class="chart-card col-span-4">
               <div class="card-header">
                 <div>
                   <h3 class="card-title">Distribusi DO per Store</h3>
                   <p class="card-subtitle">Status driver berdasarkan store request (Kolom B)</p>
                 </div>
               </div>
-              <div class="chart-body" style="height: 290px;">
+              <div class="chart-box tall">
                 <canvas id="chartDcStore"></canvas>
-                <div id="emptyDcStore" class="chart-empty hidden">Tidak ada data untuk ditampilkan</div>
+                <div id="emptyDcStore" class="empty-state hidden">Tidak ada data untuk ditampilkan</div>
               </div>
             </div>
           </div>
@@ -4292,6 +4292,8 @@
           renderPlanPickingCharts();
         } else if (state.activeView === 'sloc1007') {
           renderSlocCharts();
+        } else if (state.activeView === 'docustomer') {
+          renderDoCustomerCharts();
         }
       }
 
@@ -12120,11 +12122,16 @@
         ];
 
         document.getElementById('doCustomerKpiGrid').innerHTML = cards.map((c) => (
-          '<div class="kpi-card' + (c.focal ? ' focal-card' : '') + '">' +
-            '<div class="kpi-top"><span class="kpi-label">' + escapeHtml(c.label) + '</span><span class="kpi-icon">' + c.icon + '</span></div>' +
-            '<div class="kpi-value mono"' + (c.colorStyle && !c.focal ? ' style="' + c.colorStyle + '"' : '') + '>' + escapeHtml(c.value) + '</div>' +
+          '<article class="kpi-card ' + (c.focal ? 'kpi-focal' : '') + '">' +
+            '<div class="kpi-top">' +
+              '<span class="kpi-label">' + escapeHtml(c.label) + '</span>' +
+              '<span class="kpi-icon" aria-hidden="true">' + c.icon + '</span>' +
+            '</div>' +
+            '<div class="kpi-value-row">' +
+              '<span class="kpi-value mono"' + (c.colorStyle && !c.focal ? ' style="' + c.colorStyle + '"' : '') + '>' + escapeHtml(c.value) + '</span>' +
+            '</div>' +
             '<div class="kpi-sub">' + escapeHtml(c.sub) + '</div>' +
-          '</div>'
+          '</article>'
         )).join('');
 
         document.getElementById('dcDailyChartSub').textContent =
@@ -12136,8 +12143,9 @@
       }
 
       function renderDoCustomerCharts() {
-        const tickColor = getCssVar('--text-muted') || '#64748b';
-        const gridColor = getCssVar('--border-hairline') || 'rgba(148,163,184,0.2)';
+        if (typeof Chart === 'undefined') return;
+        const tickColor = getCssVar('--chart-tick') || '#475569';
+        const gridColor = getCssVar('--chart-grid') || 'rgba(148, 163, 184, 0.22)';
         const accentColor = getCssVar('--accent') || '#c8102e';
         const postedColor = getCssVar('--posted-color') || '#1d4ed8';
         Chart.defaults.font.family = "'Inter', sans-serif";
@@ -12564,7 +12572,7 @@
         document.querySelectorAll('#sidebarNav .nav-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             switchView(btn.dataset.view);
-            if (btn.dataset.view !== 'container' && btn.dataset.view !== 'slaotif' && btn.dataset.view !== 'pendinggr' && btn.dataset.view !== 'planpicking' && btn.dataset.view !== 'sloc1007') {
+            if (btn.dataset.view !== 'container' && btn.dataset.view !== 'slaotif' && btn.dataset.view !== 'pendinggr' && btn.dataset.view !== 'planpicking' && btn.dataset.view !== 'sloc1007' && btn.dataset.view !== 'docustomer') {
               const m = computeMetrics();
               document.getElementById('filteredRowsSummary').textContent =
                 fmtInt(m.totalRows) + ' baris · ' + fmtInt(m.totalUniqueSku) + ' SKU unik';
