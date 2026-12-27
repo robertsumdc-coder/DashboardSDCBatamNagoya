@@ -2099,6 +2099,17 @@
           <span class="nav-label">Monitoring 1007-1009</span>
           <span class="nav-count" id="navCountSloc">0</span>
         </button>
+
+        <button type="button" class="nav-btn" data-view="docustomer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="1" y="3" width="15" height="13" rx="1"></rect>
+            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+            <circle cx="5.5" cy="18.5" r="2.5"></circle>
+            <circle cx="18.5" cy="18.5" r="2.5"></circle>
+          </svg>
+          <span class="nav-label">DO Customer</span>
+          <span class="nav-count" id="navCountDoCustomer">0</span>
+        </button>
       </nav>
 
       <div class="sidebar-footer">
@@ -2806,7 +2817,7 @@
             <div class="table-toolbar">
               <div class="table-toolbar-left">
                 <h3 class="card-title">Aging Position Container</h3>
-                <p class="card-subtitle" id="containerAgingSubtitle">Today dikurangi tanggal masing-masing position (POO: Kolom L · On Sailling: Kolom N · Yard: Kolom P)</p>
+                <p class="card-subtitle" id="containerAgingSubtitle">Aging per position (POO: Today − Kolom L · On Sailling: Today − Kolom N · Yard: Today − Kolom P · Unloading Today: Kolom T − Kolom P)</p>
               </div>
               <div class="table-toolbar-right" style="gap: 8px; flex-wrap: wrap;">
                 <div class="segmented-ctrl" role="group" aria-label="Cakupan Aging Position">
@@ -3792,6 +3803,187 @@
             <div class="table-pagination" id="slocDiffPagination"></div>
           </div>
         </section>
+
+        <!-- =================================================================
+             VIEW 12: DO CUSTOMER (SHEET DO CUSTOMER)
+             ================================================================= -->
+        <section id="viewDoCustomer" class="view-section hidden">
+          <div id="doCustomerErrorBanner" class="error-banner hidden" role="alert" style="margin-bottom: 16px;">
+            <div class="error-banner-text">
+              <strong>Gagal memuat sheet DO Customer</strong>
+              <span id="doCustomerErrorMsg">Pastikan tab 'DO Customer' ada dan Google Sheet di-share 'Anyone with the link - Viewer'.</span>
+            </div>
+            <button id="retryDoCustomerBtn" class="btn-primary" type="button">Coba lagi</button>
+          </div>
+
+          <!-- Filter Khusus DO Customer -->
+          <div class="filter-panel" style="margin-bottom: 16px;">
+            <div class="filter-grid">
+              <div class="filter-field">
+                <label class="filter-label" for="dcDateFrom">Tanggal Dari</label>
+                <input id="dcDateFrom" class="filter-control" type="date" />
+              </div>
+              <div class="filter-field">
+                <label class="filter-label" for="dcDateTo">Tanggal Sampai</label>
+                <input id="dcDateTo" class="filter-control" type="date" />
+              </div>
+              <div class="filter-field">
+                <label class="filter-label" for="dcStoreFilter">Store Request (Kolom B)</label>
+                <select id="dcStoreFilter" class="filter-control">
+                  <option value="ALL">Semua Store</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label class="filter-label" for="dcZonaFilter">Zona</label>
+                <select id="dcZonaFilter" class="filter-control">
+                  <option value="ALL">Semua Zona</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label class="filter-label" for="dcDriverFilter">Driver</label>
+                <select id="dcDriverFilter" class="filter-control">
+                  <option value="ALL">Semua Driver</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label class="filter-label" for="dcStatusFilter">Status Driver</label>
+                <select id="dcStatusFilter" class="filter-control">
+                  <option value="ALL">Semua Status</option>
+                  <option value="ASSIGNED">Ada Driver</option>
+                  <option value="PENDING">Pending</option>
+                  <option value="CANCEL">Cancel</option>
+                  <option value="UNASSIGNED">Belum Ada Driver</option>
+                </select>
+              </div>
+              <div class="filter-field span-3">
+                <label class="filter-label" for="dcSearchInput">Cari Customer, Receipt, No RT, Article, Deskripsi, Alamat, atau Driver</label>
+                <input id="dcSearchInput" class="filter-control" type="search" placeholder="Ketik nama customer, no receipt, RT, SKU, alamat..." />
+              </div>
+            </div>
+
+            <div class="filter-actions-row" style="gap: 10px; flex-wrap: wrap;">
+              <div class="segmented-ctrl" role="group" aria-label="Acuan Tanggal DO Customer">
+                <button type="button" class="seg-btn active" data-dc-datemode="req">Req Kirim (Kolom H)</button>
+                <button type="button" class="seg-btn" data-dc-datemode="jadwal">Jadwal (Kolom A)</button>
+              </div>
+              <div class="segmented-ctrl" role="group" aria-label="Filter Cepat Tanggal DO Customer">
+                <button type="button" class="seg-btn" id="dcQuickTodayBtn">Hari Ini</button>
+                <button type="button" class="seg-btn active" id="dcQuickAllDateBtn">Semua Tanggal</button>
+              </div>
+              <div class="segmented-ctrl" role="group" aria-label="Filter Cepat Status DO Customer">
+                <button type="button" class="seg-btn active" data-dc-status="ALL">Semua</button>
+                <button type="button" class="seg-btn" data-dc-status="ASSIGNED">Ada Driver</button>
+                <button type="button" class="seg-btn" data-dc-status="PENDING">Pending</button>
+                <button type="button" class="seg-btn" data-dc-status="CANCEL">Cancel</button>
+                <button type="button" class="seg-btn" data-dc-status="UNASSIGNED">Belum Driver</button>
+              </div>
+              <div id="dcActiveChips" class="active-chips"></div>
+              <button id="dcResetBtn" class="btn-ghost" type="button">Reset Filter</button>
+            </div>
+          </div>
+
+          <!-- 4 KPI DO Customer -->
+          <div id="doCustomerKpiGrid" class="kpi-grid" style="margin-bottom: 16px;"></div>
+
+          <!-- Grafik Ringkas DO Customer -->
+          <div class="charts-grid" style="margin-bottom: 16px;">
+            <div class="chart-card col-span-7">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Tren DO Customer Harian</h3>
+                  <p class="card-subtitle" id="dcDailyChartSub">Jumlah DO unik dan total Qty per tanggal</p>
+                </div>
+              </div>
+              <div class="chart-body" style="height: 290px;">
+                <canvas id="chartDcDaily"></canvas>
+                <div id="emptyDcDaily" class="chart-empty hidden">Tidak ada data untuk ditampilkan</div>
+              </div>
+            </div>
+
+            <div class="chart-card col-span-5">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Distribusi DO per Store</h3>
+                  <p class="card-subtitle">Status driver berdasarkan store request (Kolom B)</p>
+                </div>
+              </div>
+              <div class="chart-body" style="height: 290px;">
+                <canvas id="chartDcStore"></canvas>
+                <div id="emptyDcStore" class="chart-empty hidden">Tidak ada data untuk ditampilkan</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabel Rekap per Store -->
+          <div class="table-card" style="margin-bottom: 16px;">
+            <div class="table-toolbar">
+              <div class="table-toolbar-left">
+                <h3 class="card-title">Rekap DO Customer per Store</h3>
+                <p class="card-subtitle">Klik baris store untuk memfilter tabel detail di bawah</p>
+              </div>
+              <div class="table-toolbar-right">
+                <button id="exportDcStoreCsvBtn" class="btn-ghost" type="button">Export Rekap CSV</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="doCustomerStoreTable">
+                <thead>
+                  <tr>
+                    <th data-sort="store">Store</th>
+                    <th data-sort="doCount" class="num">Total DO</th>
+                    <th data-sort="lineCount" class="num">Baris Item</th>
+                    <th data-sort="totalQty" class="num">Total Qty</th>
+                    <th data-sort="totalCube" class="num">Total Cube</th>
+                    <th data-sort="assigned" class="num">Ada Driver</th>
+                    <th data-sort="pending" class="num">Pending</th>
+                    <th data-sort="cancel" class="num">Cancel</th>
+                    <th data-sort="unassigned" class="num">Blm Driver</th>
+                    <th data-sort="avgSla" class="num">Avg SLA (hr)</th>
+                  </tr>
+                </thead>
+                <tbody id="dcStoreBody"></tbody>
+                <tfoot id="dcStoreFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tabel Detail DO Customer -->
+          <div class="table-card">
+            <div class="table-toolbar">
+              <div class="table-toolbar-left">
+                <h3 class="card-title">Detail DO Customer</h3>
+                <p class="card-subtitle" id="dcDetailSubtitle">Menampilkan seluruh baris DO Customer · Klik baris untuk melihat detail &amp; seluruh item order</p>
+              </div>
+              <div class="table-toolbar-right">
+                <button id="exportDcDetailCsvBtn" class="btn-ghost" type="button">Export Detail CSV</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="doCustomerDetailTable" style="min-width: 1180px;">
+                <thead>
+                  <tr>
+                    <th data-sort="reqDateKey">Tgl Req Kirim (H)</th>
+                    <th data-sort="jadwalDateKey">Jadwal (A)</th>
+                    <th data-sort="store">Store</th>
+                    <th data-sort="noNum" class="num">No</th>
+                    <th data-sort="customer">Nama Customer</th>
+                    <th data-sort="receipt">No Receipt</th>
+                    <th data-sort="noRt">No RT</th>
+                    <th data-sort="article">Article / Deskripsi</th>
+                    <th data-sort="qty" class="num">Qty</th>
+                    <th data-sort="totalCube" class="num">Total Cube</th>
+                    <th data-sort="zona" class="num">Zona</th>
+                    <th data-sort="sla" class="num">SLA</th>
+                    <th data-sort="driver">Driver</th>
+                    <th data-sort="statusOrder">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="dcDetailBody"></tbody>
+              </table>
+            </div>
+            <div class="table-pagination" id="dcDetailPagination"></div>
+          </div>
+        </section>
       </main>
     </div>
   </div>
@@ -3841,6 +4033,8 @@
         PLAN_CASE_GID: 590535003,
         SLOC_SHEET_NAME: '1007-1009',
         SLOC_GID: 2067350611,
+        DO_CUSTOMER_SHEET_NAME: 'DO Customer',
+        DO_CUSTOMER_GID: 740069826,
         DEFAULT_CONTAINER_ORIGIN: 'AHI Jababeka',
         REFRESH_INTERVAL_MS: 60000,
         TARGET_HIT_RATE: 99.2,
@@ -3888,6 +4082,10 @@
         slocDailySnapshots: [],
         slocDiffRows: [],
         slocFilteredDiffRows: [],
+        doCustomerRawRows: [],
+        doCustomerFilteredRows: [],
+        doCustomerStoreRows: [],
+        doCustomerError: null,
         lastUpdated: null,
         isLoading: false,
         fetchError: null,
@@ -3946,6 +4144,16 @@
           diffStatus: 'ALL',
           search: ''
         },
+        doCustomerFilters: {
+          dateMode: 'req', // 'req' (Kolom H) | 'jadwal' (Kolom A)
+          dateFrom: '',
+          dateTo: '',
+          store: 'ALL',
+          zona: 'ALL',
+          driver: 'ALL',
+          status: 'ALL',
+          search: ''
+        },
         tables: {
           sku: { sortKey: 'missCount', sortDir: 'desc', search: '', page: 1, pageSize: 25 },
           detail: { sortKey: 'adddateMs', sortDir: 'desc', page: 1, pageSize: 25 },
@@ -3961,7 +4169,9 @@
           planSummary: { sortKey: 'dateKey', sortDir: 'desc' },
           planCases: { sortKey: 'statusOrder', sortDir: 'desc', page: 1, pageSize: 25 },
           slocDaily: { sortKey: 'dateKey', sortDir: 'desc' },
-          slocDiff: { sortKey: 'statusOrder', sortDir: 'desc', page: 1, pageSize: 25 }
+          slocDiff: { sortKey: 'statusOrder', sortDir: 'desc', page: 1, pageSize: 25 },
+          dcStore: { sortKey: 'doCount', sortDir: 'desc' },
+          dcDetail: { sortKey: 'reqDateKey', sortDir: 'desc', page: 1, pageSize: 25 }
         },
         charts: {}
       };
@@ -4182,6 +4392,7 @@
         state.pendingGrError = null;
         state.planError = null;
         state.slocError = null;
+        state.doCustomerError = null;
         updateRefreshButtonUI(true);
         document.getElementById('fetchErrorBanner').classList.add('hidden');
         document.getElementById('containerErrorBanner').classList.add('hidden');
@@ -4190,19 +4401,21 @@
         document.getElementById('pendingGrErrorBanner').classList.add('hidden');
         document.getElementById('planPickingErrorBanner').classList.add('hidden');
         document.getElementById('slocErrorBanner').classList.add('hidden');
+        document.getElementById('doCustomerErrorBanner').classList.add('hidden');
 
         if (showSkeleton && state.rawRows.length === 0) {
           document.getElementById('loadingSkeleton').classList.remove('hidden');
         }
 
-        const [cycleRes, containerRes, slaRes, slaSummaryRes, pendingGrRes, planCaseRes, slocRes] = await Promise.allSettled([
+        const [cycleRes, containerRes, slaRes, slaSummaryRes, pendingGrRes, planCaseRes, slocRes, doCustomerRes] = await Promise.allSettled([
           fetchSheetWithFallback(CONFIG.SHEET_NAME, 0),
           fetchSheetWithFallback(CONFIG.CONTAINER_SHEET_NAME, null),
           fetchSheetWithFallback(CONFIG.SLA_OTIF_SHEET_NAME, CONFIG.SLA_OTIF_GID),
           fetchSheetWithFallback(CONFIG.SLA_OTIF_SUMMARY_SHEET_NAME, CONFIG.SLA_OTIF_SUMMARY_GID),
           fetchSheetWithFallback(CONFIG.PENDING_GR_SHEET_NAME, CONFIG.PENDING_GR_GID, '&headers=1'),
           fetchSheetExportFirst(CONFIG.PLAN_CASE_SHEET_NAME, CONFIG.PLAN_CASE_GID, '&headers=1'),
-          fetchSheetExportFirst(CONFIG.SLOC_SHEET_NAME, CONFIG.SLOC_GID, '&headers=1')
+          fetchSheetExportFirst(CONFIG.SLOC_SHEET_NAME, CONFIG.SLOC_GID, '&headers=1'),
+          fetchSheetExportFirst(CONFIG.DO_CUSTOMER_SHEET_NAME, CONFIG.DO_CUSTOMER_GID, '&headers=1')
         ]);
 
         state.isLoading = false;
@@ -4289,6 +4502,17 @@
             "Pastikan tab '" + CONFIG.SLOC_SHEET_NAME + "' ada dan Google Sheet di-share 'Anyone with the link - Viewer'.";
         }
 
+        if (doCustomerRes.status === 'fulfilled') {
+          const dcMatrix = parseCSV(doCustomerRes.value);
+          state.doCustomerRawRows = normalizeDoCustomerRows(dcMatrix);
+          populateDoCustomerFilterOptions();
+        } else {
+          state.doCustomerError = doCustomerRes.reason ? doCustomerRes.reason.message : 'Gagal memuat sheet DO Customer';
+          document.getElementById('doCustomerErrorBanner').classList.remove('hidden');
+          document.getElementById('doCustomerErrorMsg').textContent =
+            "Pastikan tab '" + CONFIG.DO_CUSTOMER_SHEET_NAME + "' ada dan Google Sheet di-share 'Anyone with the link - Viewer'.";
+        }
+
         if (
           cycleRes.status === 'fulfilled' ||
           containerRes.status === 'fulfilled' ||
@@ -4296,7 +4520,8 @@
           slaSummaryRes.status === 'fulfilled' ||
           pendingGrRes.status === 'fulfilled' ||
           planCaseRes.status === 'fulfilled' ||
-          slocRes.status === 'fulfilled'
+          slocRes.status === 'fulfilled' ||
+          doCustomerRes.status === 'fulfilled'
         ) {
           state.lastUpdated = new Date();
           updateLastUpdatedUI();
@@ -6533,17 +6758,17 @@
         jul: 7, aug: 8, agu: 8, sep: 9, oct: 10, okt: 10, nov: 11, dec: 12, des: 12
       };
 
-      function parseContainerDate(raw) {
+      function parseContainerDate(raw, fallbackYear) {
         const empty = { ms: 0, dayMs: 0, display: '-', tanggalKey: '', monthKey: '', monthLabel: '-' };
         if (raw === null || raw === undefined) return empty;
         const s = String(raw).trim();
         if (!s || s === '-') return empty;
 
-        // Format "07 Jan 26" / "07 Jan 26  15:08" / "17 Jan 2026"
-        const txtMatch = s.match(/^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{2,4})(?:\s+(\d{1,2}):(\d{1,2}))?/);
+        // Format "07 Jan 26" / "07 Jan 26  15:08" / "17 Jan 2026" / "29 October 2026"
+        const txtMatch = s.match(/^(\d{1,2})\s+([A-Za-z]{3,})\s+(\d{2,4})(?:\s+(\d{1,2}):(\d{1,2}))?/);
         if (txtMatch) {
           const d = parseInt(txtMatch[1], 10);
-          const m = MONTH_NAME_TO_NUM[txtMatch[2].toLowerCase()];
+          const m = MONTH_NAME_TO_NUM[txtMatch[2].toLowerCase().slice(0, 3)];
           let y = parseInt(txtMatch[3], 10);
           if (y < 100) y += 2000;
           const h = txtMatch[4] ? parseInt(txtMatch[4], 10) : 0;
@@ -6561,6 +6786,29 @@
               monthKey: y + '-' + String(m).padStart(2, '0'),
               monthLabel: monName + ' ' + y
             };
+          }
+        }
+
+        // Format tanggal tanpa tahun, mis. "22 Sep" / "19 October" (hindari Date.parse default tahun 2001)
+        const noYearMatch = s.match(/^(\d{1,2})\s+([A-Za-z]{3,})$/);
+        if (noYearMatch) {
+          const d = parseInt(noYearMatch[1], 10);
+          const m = MONTH_NAME_TO_NUM[noYearMatch[2].toLowerCase().slice(0, 3)];
+          if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+            if (fallbackYear >= 2000 && fallbackYear <= 2100) {
+              const utcMs = Date.UTC(fallbackYear, m - 1, d, -7, 0, 0);
+              const dayUtcMs = Date.UTC(fallbackYear, m - 1, d, 0, 0, 0);
+              const monName = MONTHS_ID[m - 1] || noYearMatch[2];
+              return {
+                ms: utcMs,
+                dayMs: dayUtcMs,
+                display: String(d).padStart(2, '0') + ' ' + monName + ' ' + fallbackYear,
+                tanggalKey: fallbackYear + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'),
+                monthKey: fallbackYear + '-' + String(m).padStart(2, '0'),
+                monthLabel: monName + ' ' + fallbackYear
+              };
+            }
+            return { ms: 0, dayMs: 0, display: s, tanggalKey: '', monthKey: '', monthLabel: '-' };
           }
         }
 
@@ -6699,6 +6947,7 @@
           ata: findCol(['ATA BY DC (DATE)', 'ATA BY DC'], ['ATA'], 15),
           docReceived: findCol(['DOCUMENT DITERIMA (DATE)', 'DOCUMENT DITERIMA'], ['DOCUMENT'], 16),
           requestDooring: findCol(['REQUEST DOORING (DATE)', 'REQUEST DOORING'], ['REQUEST DOORING'], 17),
+          tanggalBongkar: findCol(['TANGGAL BONGKAR', 'TGL BONGKAR', 'ACTUAL BONGKAR'], ['TANGGAL BONGKAR', 'TGL BONGKAR', 'BONGKAR'], 19),
           position: findCol(['POSITION', 'POSISI', 'STATUS POSISI'], ['POSITION', 'POSISI'], -1)
         };
 
@@ -6726,7 +6975,19 @@
           const etd = parseContainerDate(getCell(row, idxMap.etd));
           const atd = parseContainerDate(getCell(row, idxMap.atd));
           const eta = parseContainerDate(getCell(row, idxMap.eta));
-          const ata = parseContainerDate(getCell(row, idxMap.ata));
+          const rawAtaStr = getCell(row, idxMap.ata);
+          const rawBongkarStr = getCell(row, idxMap.tanggalBongkar);
+          let ata = parseContainerDate(rawAtaStr);
+          let tanggalBongkar = parseContainerDate(rawBongkarStr);
+          // Gunakan tahun referensi dari kolom tanggal lain di baris yang sama jika ATA/Tgl Bongkar tanpa tahun (mis. "22 Sep")
+          const rowRefKey = [tanggalBongkar, ata, eta, atd, etd, poo, delivery]
+            .map((p) => p && p.tanggalKey)
+            .find((k) => /^\d{4}-/.test(k || ''));
+          const rowFallbackYear = rowRefKey ? parseInt(rowRefKey.slice(0, 4), 10) : null;
+          if (rowFallbackYear) {
+            if (!ata.dayMs && rawAtaStr) ata = parseContainerDate(rawAtaStr, rowFallbackYear);
+            if (!tanggalBongkar.dayMs && rawBongkarStr) tanggalBongkar = parseContainerDate(rawBongkarStr, rowFallbackYear);
+          }
           const docRec = parseContainerDate(getCell(row, idxMap.docReceived));
           const reqDoor = parseContainerDate(getCell(row, idxMap.requestDooring));
 
@@ -6781,6 +7042,21 @@
 
           const posAging = resolveContainerPositionAging(position, poo, atd, ata, todayInfo.dayMs);
 
+          let unloadingAgingDays = null;
+          let unloadingAgingBucket = null;
+          const unloadingIsToday = Boolean(tanggalBongkar.dayMs > 0 && todayInfo.dayMs > 0 && tanggalBongkar.dayMs === todayInfo.dayMs);
+          if (hasVal(tanggalBongkar)) {
+            if (tanggalBongkar.dayMs > 0 && ata.dayMs > 0) {
+              unloadingAgingDays = Math.round((tanggalBongkar.dayMs - ata.dayMs) / 86400000);
+              if (unloadingAgingDays < 1) unloadingAgingBucket = 'UNDER_1';
+              else if (unloadingAgingDays <= 3) unloadingAgingBucket = 'D1_3';
+              else if (unloadingAgingDays <= 7) unloadingAgingBucket = 'D4_7';
+              else unloadingAgingBucket = 'OVER_7';
+            } else {
+              unloadingAgingBucket = 'NO_DATE';
+            }
+          }
+
           rows.push({
             rowIndex: r + 1,
             origin: origin || '-',
@@ -6809,6 +7085,12 @@
             ataDisplay: ata.display,
             docReceivedDisplay: docRec.display,
             requestDooringDisplay: reqDoor.display,
+            tanggalBongkarMs: tanggalBongkar.ms,
+            tanggalBongkarDayMs: tanggalBongkar.dayMs,
+            tanggalBongkarDisplay: tanggalBongkar.display,
+            unloadingIsToday,
+            unloadingAgingDays,
+            unloadingAgingBucket,
             position,
             positionAgingGroup: posAging.groupKey,
             positionAgingLabel: posAging.groupLabel,
@@ -7000,21 +7282,25 @@
       function renderContainerAgingMatrix() {
         const todayInfo = getTodayJakartaDayInfo();
         const scope = state.containerAgingScope;
-        const sourceRows = getContainerAgingSourceRows().filter((r) => Boolean(r.positionAgingGroup));
+        const allScopeRows = getContainerAgingSourceRows();
+        const activeRows = allScopeRows.filter((r) => Boolean(r.positionAgingGroup));
+        const unloadingRows = allScopeRows.filter((r) => Boolean(r.unloadingAgingBucket) && r.unloadingIsToday);
 
         document.querySelectorAll('#containerAgingCard [data-cag-scope]').forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.cagScope === scope);
         });
 
-        const hasUnder1 = sourceRows.some((r) => r.positionAgingBucket === 'UNDER_1');
-        const hasNoDate = sourceRows.some((r) => r.positionAgingBucket === 'NO_DATE');
+        const hasUnder1 = activeRows.some((r) => r.positionAgingBucket === 'UNDER_1') ||
+          unloadingRows.some((r) => r.unloadingAgingBucket === 'UNDER_1');
+        const hasNoDate = activeRows.some((r) => r.positionAgingBucket === 'NO_DATE') ||
+          unloadingRows.some((r) => r.unloadingAgingBucket === 'NO_DATE');
 
         const activeOriginLabel = state.containerFilters.origin !== 'ALL' ? state.containerFilters.origin : 'Semua Origin';
         const scopeText = scope === 'all'
-          ? 'Semua Origin (' + fmtInt(sourceRows.length) + ' container aktif)'
-          : 'Sesuai Filter · ' + activeOriginLabel + ' (' + fmtInt(sourceRows.length) + ' container aktif)';
+          ? 'Semua Origin (' + fmtInt(activeRows.length) + ' aktif · ' + fmtInt(unloadingRows.length) + ' unloading hari ini)'
+          : 'Sesuai Filter · ' + activeOriginLabel + ' (' + fmtInt(activeRows.length) + ' aktif · ' + fmtInt(unloadingRows.length) + ' unloading hari ini)';
         document.getElementById('containerAgingSubtitle').textContent =
-          'Acuan Today: ' + todayInfo.label + ' WIB · ' + scopeText + ' · POO (Kolom L), On Sailling (Kolom N), Yard (Kolom P)';
+          'Acuan Today: ' + todayInfo.label + ' WIB · ' + scopeText + ' · Unloading: khusus bongkaran hari ini (Kolom T = Today)';
 
         const cols = [
           { key: 'D1_3', label: '1 - 3 Hari', hdrClass: 'pgr-hdr-green', cellClass: 'pgr-green', footClass: 'pgr-foot-green' },
@@ -7029,7 +7315,7 @@
           cols.map((col) => '<th class="' + col.hdrClass + '" style="text-align:center;min-width:110px;">' + escapeHtml(col.label) + '</th>').join('') +
           '<th class="pgr-hdr-total" style="text-align:right;min-width:86px;">Total</th>' +
           '<th style="text-align:center;min-width:110px;">Max Aging</th>' +
-          '<th style="text-align:left;min-width:165px;">Acuan Tanggal</th>' +
+          '<th style="text-align:left;min-width:190px;">Acuan Tanggal</th>' +
         '</tr>';
         document.getElementById('containerAgingThead').innerHTML = theadHtml;
 
@@ -7038,24 +7324,17 @@
         let grandTotal = 0;
         let grandMax = null;
 
-        const tbodyHtml = CONTAINER_AGING_GROUPS.map((g) => {
-          const gRows = sourceRows.filter((r) => r.positionAgingGroup === g.key);
-          const posBadge = getContainerPositionBadgeClass(g.label);
+        const buildMatrixRow = (rowKey, rowLabel, badgeClass, rowItems, getBucket, getDays, refText, isDivider) => {
           const counts = {};
           cols.forEach((col) => { counts[col.key] = 0; });
           let maxDays = null;
 
-          gRows.forEach((r) => {
-            if (r.positionAgingBucket && counts[r.positionAgingBucket] !== undefined) {
-              counts[r.positionAgingBucket] += 1;
-              totals[r.positionAgingBucket] += 1;
-            }
-            if (r.positionAgingDays !== null && (maxDays === null || r.positionAgingDays > maxDays)) {
-              maxDays = r.positionAgingDays;
-            }
+          rowItems.forEach((r) => {
+            const b = getBucket(r);
+            const d = getDays(r);
+            if (b && counts[b] !== undefined) counts[b] += 1;
+            if (d !== null && (maxDays === null || d > maxDays)) maxDays = d;
           });
-          grandTotal += gRows.length;
-          if (maxDays !== null && (grandMax === null || maxDays > grandMax)) grandMax = maxDays;
 
           const cellsHtml = cols.map((col) => {
             const cnt = counts[col.key];
@@ -7064,53 +7343,96 @@
             }
             const cls = col.cellClass ? ('pgr-cell ' + col.cellClass) : 'pgr-cell';
             const styleAttr = col.cellClass ? '' : ' style="cursor:pointer;background:var(--bg-surface-alt);color:var(--text-secondary);"';
-            return '<td class="' + cls + '"' + styleAttr + ' data-cag-cell="1" data-cag-group="' + g.key + '" data-cag-bucket="' + col.key + '" title="Lihat ' + cnt + ' container ' + escapeHtml(g.label) + ' (' + escapeHtml(col.label) + ')">' + fmtInt(cnt) + '</td>';
+            return '<td class="' + cls + '"' + styleAttr + ' data-cag-cell="1" data-cag-group="' + rowKey + '" data-cag-bucket="' + col.key + '" title="Lihat ' + cnt + ' container ' + escapeHtml(rowLabel) + ' (' + escapeHtml(col.label) + ')">' + fmtInt(cnt) + '</td>';
           }).join('');
 
           const maxBadgeClass = maxDays === null ? 'badge-neutral' : (maxDays > 7 ? 'badge-miss' : (maxDays >= 4 ? 'badge-disc' : 'badge-hit'));
           const maxLabel = maxDays === null ? '-' : (fmtInt(maxDays) + ' hr');
-          const totalAttr = gRows.length > 0
-            ? ' data-cag-cell="1" data-cag-group="' + g.key + '" data-cag-bucket="ALL" title="Lihat semua ' + gRows.length + ' container ' + escapeHtml(g.label) + '"'
+          const totalAttr = rowItems.length > 0
+            ? ' data-cag-cell="1" data-cag-group="' + rowKey + '" data-cag-bucket="ALL" title="Lihat semua ' + rowItems.length + ' container ' + escapeHtml(rowLabel) + '"'
             : ' style="cursor:default;color:var(--text-muted);"';
 
-          return '<tr>' +
-            '<td style="font-weight:700;"><span class="badge ' + posBadge + '">' + escapeHtml(g.label) + '</span></td>' +
+          const trStyle = isDivider ? ' style="border-top:2px solid var(--border-strong);"' : '';
+          return '<tr' + trStyle + '>' +
+            '<td style="font-weight:700;"><span class="badge ' + badgeClass + '">' + escapeHtml(rowLabel) + '</span></td>' +
             cellsHtml +
-            '<td class="pgr-total-col"' + totalAttr + '>' + fmtInt(gRows.length) + '</td>' +
+            '<td class="pgr-total-col"' + totalAttr + '>' + fmtInt(rowItems.length) + '</td>' +
             '<td class="pgr-max-col"><span class="badge ' + maxBadgeClass + ' mono">' + escapeHtml(maxLabel) + '</span></td>' +
-            '<td style="color:var(--text-secondary);font-size:12.5px;white-space:nowrap;">Today − ' + escapeHtml(g.refShort) + '</td>' +
+            '<td style="color:var(--text-secondary);font-size:12.5px;white-space:nowrap;">' + escapeHtml(refText) + '</td>' +
           '</tr>';
+        };
+
+        const activeRowsHtml = CONTAINER_AGING_GROUPS.map((g) => {
+          const gRows = activeRows.filter((r) => r.positionAgingGroup === g.key);
+          const posBadge = getContainerPositionBadgeClass(g.label);
+          gRows.forEach((r) => {
+            if (r.positionAgingBucket && totals[r.positionAgingBucket] !== undefined) {
+              totals[r.positionAgingBucket] += 1;
+            }
+            if (r.positionAgingDays !== null && (grandMax === null || r.positionAgingDays > grandMax)) {
+              grandMax = r.positionAgingDays;
+            }
+          });
+          grandTotal += gRows.length;
+          return buildMatrixRow(
+            g.key,
+            g.label,
+            posBadge,
+            gRows,
+            (r) => r.positionAgingBucket,
+            (r) => r.positionAgingDays,
+            'Today − ' + g.refShort,
+            false
+          );
         }).join('');
-        document.getElementById('containerAgingTbody').innerHTML = tbodyHtml;
+
+        const unloadingRowHtml = buildMatrixRow(
+          'UNLOADING',
+          'Unloading',
+          'badge-posted',
+          unloadingRows,
+          (r) => r.unloadingAgingBucket,
+          (r) => r.unloadingAgingDays,
+          'Bongkar Today (Kolom T) − ATA (Kolom P)',
+          true
+        );
+
+        document.getElementById('containerAgingTbody').innerHTML = activeRowsHtml + unloadingRowHtml;
 
         const tfootCells = cols.map((col) => {
           const val = totals[col.key];
           const cls = col.footClass || '';
           const clickAttr = val > 0
-            ? ' data-cag-cell="1" data-cag-group="ALL" data-cag-bucket="' + col.key + '" style="text-align:center;cursor:pointer;" title="Lihat semua ' + val + ' container (' + escapeHtml(col.label) + ')"'
+            ? ' data-cag-cell="1" data-cag-group="ALL" data-cag-bucket="' + col.key + '" style="text-align:center;cursor:pointer;" title="Lihat semua ' + val + ' container aktif (' + escapeHtml(col.label) + ')"'
             : ' style="text-align:center;color:var(--text-muted);"';
           return '<td class="' + cls + '"' + clickAttr + '>' + fmtInt(val) + '</td>';
         }).join('');
         const grandMaxBadge = grandMax === null ? 'badge-neutral' : (grandMax > 7 ? 'badge-miss' : (grandMax >= 4 ? 'badge-disc' : 'badge-hit'));
         document.getElementById('containerAgingTfoot').innerHTML = '<tr>' +
-          '<td style="text-align:left;">TOTAL SEMUA POSITION</td>' +
+          '<td style="text-align:left;">TOTAL POSITION AKTIF</td>' +
           tfootCells +
           '<td class="pgr-total-col" data-cag-cell="1" data-cag-group="ALL" data-cag-bucket="ALL" style="text-align:right;cursor:' + (grandTotal > 0 ? 'pointer' : 'default') + ';">' + fmtInt(grandTotal) + '</td>' +
           '<td style="text-align:center;"><span class="badge ' + grandMaxBadge + ' mono">' + (grandMax === null ? '-' : fmtInt(grandMax) + ' hr') + '</span></td>' +
-          '<td></td>' +
+          '<td style="font-size:11.5px;color:var(--text-muted);white-space:nowrap;">POO + On Sailling + Yard</td>' +
         '</tr>';
 
         const notes = [];
         if (hasNoDate) {
-          const nd = sourceRows.filter((r) => r.positionAgingBucket === 'NO_DATE').length;
-          notes.push(fmtInt(nd) + ' container belum memiliki tanggal acuan di sheet');
+          const ndActive = activeRows.filter((r) => r.positionAgingBucket === 'NO_DATE').length;
+          const ndUnload = unloadingRows.filter((r) => r.unloadingAgingBucket === 'NO_DATE').length;
+          if (ndActive > 0) notes.push(fmtInt(ndActive) + ' aktif tanpa tgl acuan');
+          if (ndUnload > 0) notes.push(fmtInt(ndUnload) + ' unloading tanpa tgl ATA');
         }
-        notes.push('Klik angka untuk melihat detail container.');
+        const negUnload = unloadingRows.filter((r) => r.unloadingAgingDays !== null && r.unloadingAgingDays < 0).length;
+        if (negUnload > 0) notes.push(fmtInt(negUnload) + ' unloading tgl bongkar < ATA');
+        if (unloadingRows.length === 0) notes.push('Belum ada container unloading hari ini (' + todayInfo.label + ' WIB)');
+        notes.push('Baris Unloading khusus bongkaran hari ini (Kolom T = Today). Total footer khusus position aktif.');
         document.getElementById('containerAgingNote').textContent = notes.join(' · ');
       }
 
       function openContainerAgingDrawer(groupKey, bucketKey) {
         const todayInfo = getTodayJakartaDayInfo();
+        const isUnloading = groupKey === 'UNLOADING';
         const groupInfo = CONTAINER_AGING_GROUPS.find((g) => g.key === groupKey);
         const bucketLabels = {
           D1_3: '1 - 3 Hari',
@@ -7121,36 +7443,53 @@
           ALL: 'Semua Aging'
         };
 
-        const rows = getContainerAgingSourceRows()
-          .filter((r) => Boolean(r.positionAgingGroup))
-          .filter((r) => groupKey === 'ALL' || r.positionAgingGroup === groupKey)
-          .filter((r) => bucketKey === 'ALL' || r.positionAgingBucket === bucketKey)
-          .sort((a, b) => {
-            const da = a.positionAgingDays === null ? -999999 : a.positionAgingDays;
-            const db = b.positionAgingDays === null ? -999999 : b.positionAgingDays;
-            return db - da;
-          });
+        const rows = isUnloading
+          ? getContainerAgingSourceRows()
+              .filter((r) => Boolean(r.unloadingAgingBucket) && r.unloadingIsToday)
+              .filter((r) => bucketKey === 'ALL' || r.unloadingAgingBucket === bucketKey)
+              .sort((a, b) => {
+                const da = a.unloadingAgingDays === null ? -999999 : a.unloadingAgingDays;
+                const db = b.unloadingAgingDays === null ? -999999 : b.unloadingAgingDays;
+                return db - da;
+              })
+          : getContainerAgingSourceRows()
+              .filter((r) => Boolean(r.positionAgingGroup))
+              .filter((r) => groupKey === 'ALL' || r.positionAgingGroup === groupKey)
+              .filter((r) => bucketKey === 'ALL' || r.positionAgingBucket === bucketKey)
+              .sort((a, b) => {
+                const da = a.positionAgingDays === null ? -999999 : a.positionAgingDays;
+                const db = b.positionAgingDays === null ? -999999 : b.positionAgingDays;
+                return db - da;
+              });
 
         if (rows.length === 0) return;
 
-        const titlePos = groupInfo ? groupInfo.label : 'Semua Position (POO / On Sailling / Yard)';
+        const titlePos = isUnloading
+          ? 'Unloading Today'
+          : (groupInfo ? groupInfo.label : 'Semua Position Aktif (POO / On Sailling / Yard)');
         document.getElementById('drawerTitle').textContent = 'Aging ' + titlePos + ' · ' + (bucketLabels[bucketKey] || bucketKey);
         const drawerScopeLabel = state.containerAgingScope === 'all'
           ? 'Semua Origin'
           : ('Sesuai Filter · ' + (state.containerFilters.origin !== 'ALL' ? state.containerFilters.origin : 'Semua Origin'));
-        document.getElementById('drawerSubtitle').textContent =
-          fmtInt(rows.length) + ' container · Acuan Today ' + todayInfo.label + ' WIB · ' + drawerScopeLabel;
+        document.getElementById('drawerSubtitle').textContent = isUnloading
+          ? (fmtInt(rows.length) + ' container · Bongkaran Today ' + todayInfo.label + ' WIB · Tgl Bongkar (Kolom T) − ATA (Kolom P) · ' + drawerScopeLabel)
+          : (fmtInt(rows.length) + ' container · Acuan Today ' + todayInfo.label + ' WIB · ' + drawerScopeLabel);
 
         const trs = rows.map((r) => {
-          const agingBadge = getContainerAgingBucketBadge(r.positionAgingDays, r.positionAgingBucket);
+          const daysVal = isUnloading ? r.unloadingAgingDays : r.positionAgingDays;
+          const bucketVal = isUnloading ? r.unloadingAgingBucket : r.positionAgingBucket;
+          const agingBadge = getContainerAgingBucketBadge(daysVal, bucketVal);
           const posBadge = getContainerPositionBadgeClass(r.position);
-          const agingText = r.positionAgingDays === null ? '-' : (fmtInt(r.positionAgingDays) + ' hr');
+          const agingText = daysVal === null ? '-' : (fmtInt(daysVal) + ' hr');
+          const refCellHtml = isUnloading
+            ? ('<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.tanggalBongkarDisplay) + '<div style="font-size:10.5px;color:var(--text-muted);">ATA: ' + escapeHtml(r.ataDisplay) + '</div></td>')
+            : ('<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.positionAgingRefDate) + '<div style="font-size:10.5px;color:var(--text-muted);">' + escapeHtml(r.positionAgingRefLabel) + '</div></td>');
           return '<tr data-open-container-from-aging="' + r.rowIndex + '" style="cursor:pointer;">' +
             '<td class="mono" style="font-weight:700;white-space:nowrap;">' + escapeHtml(r.noContainer) + '</td>' +
             '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.si) + '</td>' +
             '<td><span class="badge ' + posBadge + '">' + escapeHtml(r.position) + '</span></td>' +
             '<td style="white-space:nowrap;">' + escapeHtml(r.origin) + '</td>' +
-            '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.positionAgingRefDate) + '<div style="font-size:10.5px;color:var(--text-muted);">' + escapeHtml(r.positionAgingRefLabel) + '</div></td>' +
+            refCellHtml +
             '<td class="num"><span class="badge ' + agingBadge + ' mono">' + escapeHtml(agingText) + '</span></td>' +
             '<td>' + escapeHtml(r.pelayaran) + '</td>' +
             '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.etaDisplay) + '</td>' +
@@ -7165,7 +7504,7 @@
                 '<th>LC / SI</th>' +
                 '<th>Position</th>' +
                 '<th>Origin</th>' +
-                '<th>Tgl Acuan</th>' +
+                '<th>' + (isUnloading ? 'Tgl Bongkar / ATA' : 'Tgl Acuan') + '</th>' +
                 '<th class="num">Aging</th>' +
                 '<th>Pelayaran</th>' +
                 '<th>ETA</th>' +
@@ -7409,6 +7748,7 @@
               kvItem('Nama Kapal', row.namaKapal) +
               kvItem('Lead Time (Delivery/ATD → ATA)', row.leadTimeDays !== null ? (fmtInt(row.leadTimeDays) + ' hari') : '-', true) +
               kvItem('Aging Position (vs Today)', row.positionAgingDays !== null ? (fmtInt(row.positionAgingDays) + ' hari (' + row.positionAgingRefLabel + ')') : (row.positionAgingGroup ? 'Tanpa tanggal acuan' : '-'), true) +
+              kvItem('Aging Unloading (Bongkar − ATA)', row.unloadingAgingDays !== null ? (fmtInt(row.unloadingAgingDays) + ' hari') : (row.unloadingAgingBucket ? 'Tanpa tanggal ATA' : '-'), true) +
             '</div>' +
           '</div>' +
           '<div>' +
@@ -7423,6 +7763,7 @@
               kvItem('ATA BY DC (DATE)', row.ataDisplay, true) +
               kvItem('Document Diterima', row.docReceivedDisplay, true) +
               kvItem('Request Dooring (DATE)', row.requestDooringDisplay, true) +
+              kvItem('Tanggal Bongkar', row.tanggalBongkarDisplay, true) +
             '</div>' +
           '</div>';
 
@@ -11293,6 +11634,764 @@
       }
 
       /* =====================================================================
+         13G. DO CUSTOMER (SHEET DO CUSTOMER)
+         ===================================================================== */
+      const DC_FULL_MONTH_MAP = {
+        jan: 1, january: 1, januari: 1,
+        feb: 2, february: 2, februari: 2,
+        mar: 3, march: 3, maret: 3,
+        apr: 4, april: 4,
+        may: 5, mei: 5,
+        jun: 6, june: 6, juni: 6,
+        jul: 7, july: 7, juli: 7,
+        aug: 8, august: 8, agu: 8, agus: 8, agustus: 8,
+        sep: 9, sept: 9, september: 9,
+        oct: 10, october: 10, okt: 10, oktober: 10,
+        nov: 11, november: 11,
+        dec: 12, december: 12, des: 12, desember: 12
+      };
+
+      function cleanSheetCell(raw) {
+        if (raw === null || raw === undefined) return '';
+        const s = String(raw).trim();
+        if (!s || /^#(N\/A|REF!|VALUE!|DIV\/0!|NAME\?|ERROR!)/i.test(s)) return '';
+        return s;
+      }
+
+      function parseDoCustomerDate(raw) {
+        const empty = { ms: 0, dayMs: 0, tanggalKey: '', display: '-' };
+        const s = cleanSheetCell(raw);
+        if (!s || s === '-') return empty;
+
+        // 1. Format titik: "1.December.2026" / "27.December.2026" / "1.Desember.26"
+        const dotMatch = s.match(/^(\d{1,2})\.([A-Za-z]+)\.(\d{2,4})$/);
+        if (dotMatch) {
+          const d = parseInt(dotMatch[1], 10);
+          const m = DC_FULL_MONTH_MAP[dotMatch[2].toLowerCase()] || DC_FULL_MONTH_MAP[dotMatch[2].toLowerCase().slice(0, 3)];
+          let y = parseInt(dotMatch[3], 10);
+          if (y < 100) y += 2000;
+          if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+            return {
+              ms: Date.UTC(y, m - 1, d, -7, 0, 0),
+              dayMs: Date.UTC(y, m - 1, d, 0, 0, 0),
+              tanggalKey: y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'),
+              display: String(d).padStart(2, '0') + ' ' + (MONTHS_ID[m - 1] || '') + ' ' + y
+            };
+          }
+        }
+
+        // 2. Format spasi: "01 AGUS 26" / "25 Dec 2026"
+        const spMatch = s.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{2,4})$/);
+        if (spMatch) {
+          const d = parseInt(spMatch[1], 10);
+          const m = DC_FULL_MONTH_MAP[spMatch[2].toLowerCase()] || DC_FULL_MONTH_MAP[spMatch[2].toLowerCase().slice(0, 3)];
+          let y = parseInt(spMatch[3], 10);
+          if (y < 100) y += 2000;
+          if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+            return {
+              ms: Date.UTC(y, m - 1, d, -7, 0, 0),
+              dayMs: Date.UTC(y, m - 1, d, 0, 0, 0),
+              tanggalKey: y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'),
+              display: String(d).padStart(2, '0') + ' ' + (MONTHS_ID[m - 1] || '') + ' ' + y
+            };
+          }
+        }
+
+        // 3. Format DD/MM/YYYY atau DD-MM-YYYY (khusus Indonesia di sheet DO Customer)
+        const slMatch = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+        if (slMatch) {
+          let p1 = parseInt(slMatch[1], 10);
+          let p2 = parseInt(slMatch[2], 10);
+          let y = parseInt(slMatch[3], 10);
+          if (y < 100) y += 2000;
+          let d = p1, m = p2;
+          if (p2 > 12 && p1 <= 12) { m = p1; d = p2; }
+          if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+            return {
+              ms: Date.UTC(y, m - 1, d, -7, 0, 0),
+              dayMs: Date.UTC(y, m - 1, d, 0, 0, 0),
+              tanggalKey: y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'),
+              display: String(d).padStart(2, '0') + ' ' + (MONTHS_ID[m - 1] || '') + ' ' + y
+            };
+          }
+        }
+
+        // 4. ISO YYYY-MM-DD
+        const isoMatch = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+        if (isoMatch) {
+          const y = parseInt(isoMatch[1], 10);
+          const m = parseInt(isoMatch[2], 10);
+          const d = parseInt(isoMatch[3], 10);
+          if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+            return {
+              ms: Date.UTC(y, m - 1, d, -7, 0, 0),
+              dayMs: Date.UTC(y, m - 1, d, 0, 0, 0),
+              tanggalKey: y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'),
+              display: String(d).padStart(2, '0') + ' ' + (MONTHS_ID[m - 1] || '') + ' ' + y
+            };
+          }
+        }
+
+        return { ms: 0, dayMs: 0, tanggalKey: '', display: s };
+      }
+
+      function classifyDoDriverStatus(driverStr, reasonStr) {
+        const d = String(driverStr || '').trim().toLowerCase();
+        const r = String(reasonStr || '').trim().toLowerCase();
+        if (/cancel|cencel|batal/.test(d) || /cancel|cencel|batal/.test(r)) {
+          return { key: 'CANCEL', label: 'Cancel', badgeClass: 'badge-miss', order: 2 };
+        }
+        if (/pending|tunda/.test(d)) {
+          return { key: 'PENDING', label: 'Pending', badgeClass: 'badge-disc', order: 3 };
+        }
+        if (d && d !== '-') {
+          return { key: 'ASSIGNED', label: 'Ada Driver', badgeClass: 'badge-hit', order: 4 };
+        }
+        return { key: 'UNASSIGNED', label: 'Belum Driver', badgeClass: 'badge-neutral', order: 1 };
+      }
+
+      function normalizeDoCustomerRows(matrix) {
+        if (!Array.isArray(matrix) || matrix.length < 4) return [];
+        const getCell = (row, idx) => (idx >= 0 && idx < row.length ? String(row[idx] ?? '').trim() : '');
+        const rows = [];
+
+        // Fill-down tanggal kolom A & store kolom B mulai baris ke-4 (index 3)
+        let curJadwalDate = { ms: 0, dayMs: 0, tanggalKey: '', display: '-' };
+        let curStore = '';
+
+        // Context parent order untuk baris lanjutan multi-item (NO & NAMA CUSTOMER kosong)
+        let parentOrder = null;
+        let orderSeq = 0;
+
+        for (let r = 3; r < matrix.length; r++) {
+          const row = matrix[r];
+          const rawA = cleanSheetCell(getCell(row, 0));
+          const rawB = cleanSheetCell(getCell(row, 1));
+          const prevDateKey = curJadwalDate.tanggalKey;
+          const prevStore = curStore;
+
+          if (rawA) {
+            const parsedA = parseDoCustomerDate(rawA);
+            if (parsedA.tanggalKey || parsedA.display !== '-') {
+              curJadwalDate = parsedA;
+            }
+          }
+          if (rawB) {
+            curStore = rawB.toUpperCase();
+          }
+
+          // Reset parent order saat tanggal jadwal (kolom A) atau store (kolom B) berubah
+          if (curJadwalDate.tanggalKey !== prevDateKey || curStore !== prevStore) {
+            parentOrder = null;
+          }
+
+          const rawNo = cleanSheetCell(getCell(row, 2));
+          const rawCustomer = cleanSheetCell(getCell(row, 3));
+          const rawReceipt = cleanSheetCell(getCell(row, 4));
+          const rawRt = cleanSheetCell(getCell(row, 5));
+          const rawTglMobo = cleanSheetCell(getCell(row, 6));
+          const rawReqKirim = cleanSheetCell(getCell(row, 7));
+          const rawSla = cleanSheetCell(getCell(row, 8));
+          const rawNoted = cleanSheetCell(getCell(row, 9));
+          const rawFoto = cleanSheetCell(getCell(row, 10));
+          const rawArticle = cleanSheetCell(getCell(row, 11));
+          const rawDesc = cleanSheetCell(getCell(row, 12));
+          const rawQty = cleanSheetCell(getCell(row, 13));
+          const rawUom = cleanSheetCell(getCell(row, 14));
+          const rawCube = cleanSheetCell(getCell(row, 15));
+          const rawTotalCube = cleanSheetCell(getCell(row, 16));
+          const rawAlamat = cleanSheetCell(getCell(row, 17));
+          const rawKet = cleanSheetCell(getCell(row, 18));
+          const rawZona = cleanSheetCell(getCell(row, 19));
+          const rawDriver = cleanSheetCell(getCell(row, 20));
+          const rawReason = cleanSheetCell(getCell(row, 21));
+          const rawDoTambahan = cleanSheetCell(getCell(row, 22));
+          const rawPenerima = cleanSheetCell(getCell(row, 23));
+
+          // Skip baris template kosong atau DO NIHIL
+          if (/do nihil/i.test(rawCustomer)) {
+            parentOrder = null;
+            continue;
+          }
+          const hasDataContent = Boolean(rawCustomer || rawReceipt || rawRt || rawArticle || rawDesc || rawQty);
+          if (!hasDataContent) continue;
+
+          const isContinuation = !rawCustomer && Boolean(parentOrder);
+          let doKey = '';
+          let noLabel = rawNo;
+          let customer = rawCustomer;
+          let receipt = rawReceipt;
+          let noRt = rawRt;
+          let tglMobo = parseDoCustomerDate(rawTglMobo);
+          let reqDate = parseDoCustomerDate(rawReqKirim);
+          let slaNum = rawSla !== '' ? parseNumber(rawSla) : null;
+          let noted = rawNoted;
+          let foto = rawFoto;
+          let alamat = rawAlamat;
+          let keterangan = rawKet;
+          let zona = rawZona;
+          let driver = rawDriver;
+          let reason = rawReason;
+          let doTambahan = rawDoTambahan;
+          let penerima = rawPenerima;
+
+          if (isContinuation) {
+            doKey = parentOrder.doKey;
+            noLabel = noLabel || parentOrder.noLabel;
+            customer = parentOrder.customer;
+            receipt = receipt || parentOrder.receipt;
+            noRt = noRt || parentOrder.noRt;
+            if (!tglMobo.tanggalKey && parentOrder.tglMobo) tglMobo = parentOrder.tglMobo;
+            if (!reqDate.tanggalKey && parentOrder.reqDate) reqDate = parentOrder.reqDate;
+            if (slaNum === null && parentOrder.slaNum !== null) slaNum = parentOrder.slaNum;
+            noted = noted || parentOrder.noted;
+            foto = foto || parentOrder.foto;
+            alamat = alamat || parentOrder.alamat;
+            keterangan = keterangan || parentOrder.keterangan;
+            zona = zona || parentOrder.zona;
+            driver = driver || parentOrder.driver;
+            reason = reason || parentOrder.reason;
+            doTambahan = doTambahan || parentOrder.doTambahan;
+            penerima = penerima || parentOrder.penerima;
+          } else {
+            orderSeq += 1;
+            doKey = (curJadwalDate.tanggalKey || 'nodate') + '|' + (curStore || 'nostore') + '|' + (rawNo || orderSeq) + '|' + orderSeq;
+            parentOrder = {
+              doKey,
+              noLabel,
+              customer,
+              receipt,
+              noRt,
+              tglMobo,
+              reqDate,
+              slaNum,
+              noted,
+              foto,
+              alamat,
+              keterangan,
+              zona,
+              driver,
+              reason,
+              doTambahan,
+              penerima
+            };
+          }
+
+          const effectiveReqKey = reqDate.tanggalKey || curJadwalDate.tanggalKey || '';
+          const effectiveReqDisplay = reqDate.tanggalKey ? reqDate.display : (curJadwalDate.display || '-');
+          const status = classifyDoDriverStatus(driver, reason);
+          const qtyVal = rawQty ? parseNumber(rawQty) : 0;
+          const cubeVal = rawCube ? parseNumber(rawCube) : 0;
+          const totalCubeVal = rawTotalCube ? parseNumber(rawTotalCube) : 0;
+          const noNum = /^\d+$/.test(noLabel) ? parseInt(noLabel, 10) : 999999;
+
+          rows.push({
+            rowIndex: r + 1,
+            doKey,
+            isContinuation,
+            jadwalDateKey: curJadwalDate.tanggalKey,
+            jadwalDateDisplay: curJadwalDate.display,
+            reqDateKey: reqDate.tanggalKey,
+            reqDateDisplay: reqDate.tanggalKey ? reqDate.display : '-',
+            effectiveReqKey,
+            effectiveReqDisplay,
+            store: curStore || '-',
+            noLabel: noLabel || '-',
+            noNum,
+            customer: customer || '-',
+            receipt: receipt || '-',
+            noRt: noRt || '-',
+            tglMoboDisplay: tglMobo.display,
+            sla: slaNum !== null && Number.isFinite(slaNum) ? slaNum : null,
+            noted: noted || '-',
+            foto: foto || '',
+            article: rawArticle || '-',
+            descr: rawDesc || '-',
+            qty: Number.isFinite(qtyVal) ? qtyVal : 0,
+            uom: rawUom || '-',
+            cube: Number.isFinite(cubeVal) ? cubeVal : 0,
+            totalCube: Number.isFinite(totalCubeVal) ? totalCubeVal : 0,
+            alamat: alamat || '-',
+            keterangan: keterangan || '-',
+            zona: zona || '-',
+            driver: driver || '-',
+            reason: reason || '-',
+            doTambahan: doTambahan || '-',
+            penerima: penerima || '-',
+            statusKey: status.key,
+            statusLabel: status.label,
+            statusBadgeClass: status.badgeClass,
+            statusOrder: status.order
+          });
+        }
+
+        return rows;
+      }
+
+      function populateDoCustomerFilterOptions() {
+        const storeSel = document.getElementById('dcStoreFilter');
+        const zonaSel = document.getElementById('dcZonaFilter');
+        const driverSel = document.getElementById('dcDriverFilter');
+        const f = state.doCustomerFilters;
+
+        const stores = Array.from(new Set(state.doCustomerRawRows.map((r) => r.store).filter((v) => v && v !== '-'))).sort();
+        const zonas = Array.from(new Set(state.doCustomerRawRows.map((r) => r.zona).filter((v) => v && v !== '-'))).sort((a, b) => a.localeCompare(b, 'id-ID', { numeric: true }));
+        const drivers = Array.from(new Set(state.doCustomerRawRows.map((r) => r.driver).filter((v) => v && v !== '-'))).sort((a, b) => a.localeCompare(b, 'id-ID'));
+
+        storeSel.innerHTML = '<option value="ALL">Semua Store</option>' +
+          stores.map((s) => '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + '</option>').join('');
+        zonaSel.innerHTML = '<option value="ALL">Semua Zona</option>' +
+          zonas.map((z) => '<option value="' + escapeHtml(z) + '">Zona ' + escapeHtml(z) + '</option>').join('');
+        driverSel.innerHTML = '<option value="ALL">Semua Driver</option>' +
+          drivers.map((d) => '<option value="' + escapeHtml(d) + '">' + escapeHtml(d) + '</option>').join('');
+
+        storeSel.value = stores.includes(f.store) ? f.store : 'ALL';
+        zonaSel.value = zonas.includes(f.zona) ? f.zona : 'ALL';
+        driverSel.value = drivers.includes(f.driver) ? f.driver : 'ALL';
+        f.store = storeSel.value;
+        f.zona = zonaSel.value;
+        f.driver = driverSel.value;
+      }
+
+      function getDoCustomerRowDateKey(r) {
+        return state.doCustomerFilters.dateMode === 'jadwal' ? r.jadwalDateKey : r.reqDateKey;
+      }
+
+      function countUniqueDoOrders(rows) {
+        return new Set(rows.map((r) => r.doKey)).size;
+      }
+
+      function computeFilteredDoCustomerData() {
+        const f = state.doCustomerFilters;
+        const q = f.search.trim().toLowerCase();
+
+        state.doCustomerFilteredRows = state.doCustomerRawRows.filter((r) => {
+          const dk = getDoCustomerRowDateKey(r);
+          if (f.dateFrom && (!dk || dk < f.dateFrom)) return false;
+          if (f.dateTo && (!dk || dk > f.dateTo)) return false;
+          if (f.store !== 'ALL' && r.store !== f.store) return false;
+          if (f.zona !== 'ALL' && r.zona !== f.zona) return false;
+          if (f.driver !== 'ALL' && r.driver !== f.driver) return false;
+          if (f.status !== 'ALL' && r.statusKey !== f.status) return false;
+          if (q) {
+            const hay = (r.store + ' ' + r.customer + ' ' + r.receipt + ' ' + r.noRt + ' ' + r.article + ' ' + r.descr + ' ' + r.alamat + ' ' + r.driver + ' ' + r.keterangan + ' ' + r.noted + ' ' + r.reason).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        // Agregasi per Store (hitung DO unik per doKey)
+        const storeMap = new Map();
+        state.doCustomerFilteredRows.forEach((r) => {
+          if (!storeMap.has(r.store)) {
+            storeMap.set(r.store, {
+              store: r.store,
+              doSet: new Set(),
+              assignedSet: new Set(),
+              pendingSet: new Set(),
+              cancelSet: new Set(),
+              unassignedSet: new Set(),
+              lineCount: 0,
+              totalQty: 0,
+              totalCube: 0,
+              slaSum: 0,
+              slaCount: 0
+            });
+          }
+          const st = storeMap.get(r.store);
+          st.lineCount += 1;
+          st.totalQty += r.qty;
+          st.totalCube += r.totalCube;
+          if (!st.doSet.has(r.doKey)) {
+            st.doSet.add(r.doKey);
+            if (r.statusKey === 'ASSIGNED') st.assignedSet.add(r.doKey);
+            else if (r.statusKey === 'PENDING') st.pendingSet.add(r.doKey);
+            else if (r.statusKey === 'CANCEL') st.cancelSet.add(r.doKey);
+            else st.unassignedSet.add(r.doKey);
+            if (r.sla !== null) {
+              st.slaSum += r.sla;
+              st.slaCount += 1;
+            }
+          }
+        });
+
+        state.doCustomerStoreRows = Array.from(storeMap.values()).map((st) => ({
+          store: st.store,
+          doCount: st.doSet.size,
+          lineCount: st.lineCount,
+          totalQty: st.totalQty,
+          totalCube: st.totalCube,
+          assigned: st.assignedSet.size,
+          pending: st.pendingSet.size,
+          cancel: st.cancelSet.size,
+          unassigned: st.unassignedSet.size,
+          avgSla: st.slaCount > 0 ? st.slaSum / st.slaCount : 0
+        }));
+      }
+
+      function renderDoCustomerView() {
+        computeFilteredDoCustomerData();
+        const f = state.doCustomerFilters;
+        const todayInfo = getTodayJakartaDayInfo();
+        const todayKey = new Intl.DateTimeFormat('en-CA', { timeZone: CONFIG.TIMEZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+
+        // Sinkronisasi tombol segmented
+        document.querySelectorAll('#viewDoCustomer [data-dc-datemode]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.dcDatemode === f.dateMode);
+        });
+        document.querySelectorAll('#viewDoCustomer [data-dc-status]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.dcStatus === f.status);
+        });
+        document.getElementById('dcQuickTodayBtn').classList.toggle('active', f.dateFrom === todayKey && f.dateTo === todayKey);
+        document.getElementById('dcQuickAllDateBtn').classList.toggle('active', !f.dateFrom && !f.dateTo);
+
+        // Chips filter aktif
+        const chips = [];
+        chips.push({ key: 'dateMode', label: 'Acuan: ' + (f.dateMode === 'req' ? 'Req Kirim (Kolom H)' : 'Jadwal (Kolom A)'), fixed: true });
+        if (f.dateFrom) chips.push({ key: 'dateFrom', label: 'Dari: ' + f.dateFrom });
+        if (f.dateTo) chips.push({ key: 'dateTo', label: 'Sampai: ' + f.dateTo });
+        if (f.store !== 'ALL') chips.push({ key: 'store', label: 'Store: ' + f.store });
+        if (f.zona !== 'ALL') chips.push({ key: 'zona', label: 'Zona: ' + f.zona });
+        if (f.driver !== 'ALL') chips.push({ key: 'driver', label: 'Driver: ' + f.driver });
+        if (f.status !== 'ALL') chips.push({ key: 'status', label: 'Status: ' + f.status });
+        if (f.search.trim()) chips.push({ key: 'search', label: 'Cari: "' + f.search.trim() + '"' });
+        document.getElementById('dcActiveChips').innerHTML = chips.map((c) => (
+          c.fixed
+            ? '<span class="filter-chip"><span>' + escapeHtml(c.label) + '</span></span>'
+            : '<span class="filter-chip"><span>' + escapeHtml(c.label) + '</span><button type="button" data-clear-dc="' + c.key + '" aria-label="Hapus filter">&times;</button></span>'
+        )).join('');
+
+        // KPI
+        const orderMap = new Map();
+        let totalQty = 0;
+        let totalCube = 0;
+        state.doCustomerFilteredRows.forEach((r) => {
+          totalQty += r.qty;
+          totalCube += r.totalCube;
+          if (!orderMap.has(r.doKey)) orderMap.set(r.doKey, r);
+        });
+        const uniqueOrders = Array.from(orderMap.values());
+        const doCount = uniqueOrders.length;
+        const assignedCnt = uniqueOrders.filter((r) => r.statusKey === 'ASSIGNED').length;
+        const pendingCnt = uniqueOrders.filter((r) => r.statusKey === 'PENDING').length;
+        const cancelCnt = uniqueOrders.filter((r) => r.statusKey === 'CANCEL').length;
+        const unassignedCnt = uniqueOrders.filter((r) => r.statusKey === 'UNASSIGNED').length;
+        const slaList = uniqueOrders.map((r) => r.sla).filter((v) => v !== null);
+        const avgSla = slaList.length > 0 ? slaList.reduce((a, b) => a + b, 0) / slaList.length : 0;
+        const z1 = uniqueOrders.filter((r) => r.zona === '1').length;
+        const z2 = uniqueOrders.filter((r) => r.zona === '2').length;
+        const z3 = uniqueOrders.filter((r) => r.zona === '3').length;
+        const topStore = state.doCustomerStoreRows.slice().sort((a, b) => b.doCount - a.doCount)[0];
+
+        if (state.activeView === 'docustomer') {
+          document.getElementById('filteredRowsSummary').textContent =
+            fmtInt(doCount) + ' DO · ' + fmtInt(state.doCustomerFilteredRows.length) + ' item · ' + fmtInt(state.doCustomerStoreRows.length) + ' store';
+        }
+        document.getElementById('navCountDoCustomer').textContent = fmtInt(doCount);
+
+        const cards = [
+          {
+            focal: true,
+            label: 'Total DO Customer',
+            value: fmtInt(doCount),
+            sub: fmtInt(state.doCustomerFilteredRows.length) + ' baris item · ' + fmtInt(state.doCustomerStoreRows.length) + ' store',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="1"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>'
+          },
+          {
+            label: 'Total Qty & Cube',
+            value: fmtNum(totalQty),
+            sub: 'Cube: ' + fmtInt(totalCube) + ' · Avg SLA: ' + nfDec1.format(avgSla) + ' hr',
+            colorStyle: 'color: var(--posted-color)',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>'
+          },
+          {
+            label: 'Sudah Ada Driver',
+            value: fmtInt(assignedCnt),
+            sub: 'Pending: ' + fmtInt(pendingCnt) + ' · Cancel: ' + fmtInt(cancelCnt) + ' · Blm: ' + fmtInt(unassignedCnt),
+            colorStyle: 'color: var(--hit-color)',
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>'
+          },
+          {
+            label: 'Store Terbanyak',
+            value: topStore ? topStore.store : '-',
+            sub: (topStore ? (fmtInt(topStore.doCount) + ' DO · ') : '') + 'Z1: ' + fmtInt(z1) + ' · Z2: ' + fmtInt(z2) + ' · Z3: ' + fmtInt(z3),
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>'
+          }
+        ];
+
+        document.getElementById('doCustomerKpiGrid').innerHTML = cards.map((c) => (
+          '<div class="kpi-card' + (c.focal ? ' focal-card' : '') + '">' +
+            '<div class="kpi-top"><span class="kpi-label">' + escapeHtml(c.label) + '</span><span class="kpi-icon">' + c.icon + '</span></div>' +
+            '<div class="kpi-value mono"' + (c.colorStyle && !c.focal ? ' style="' + c.colorStyle + '"' : '') + '>' + escapeHtml(c.value) + '</div>' +
+            '<div class="kpi-sub">' + escapeHtml(c.sub) + '</div>' +
+          '</div>'
+        )).join('');
+
+        document.getElementById('dcDailyChartSub').textContent =
+          'Acuan tanggal: ' + (f.dateMode === 'req' ? 'Tanggal Req Kirim (Kolom H)' : 'Tanggal Jadwal (Kolom A fill-down)') + ' · Today ' + todayInfo.label;
+
+        renderDoCustomerCharts();
+        renderDoCustomerStoreTable();
+        renderDoCustomerDetailTable();
+      }
+
+      function renderDoCustomerCharts() {
+        const tickColor = getCssVar('--text-muted') || '#64748b';
+        const gridColor = getCssVar('--border-hairline') || 'rgba(148,163,184,0.2)';
+        const accentColor = getCssVar('--accent') || '#c8102e';
+        const postedColor = getCssVar('--posted-color') || '#1d4ed8';
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = tickColor;
+
+        // 1. Tren harian DO unik & Qty
+        const dayMap = new Map();
+        state.doCustomerFilteredRows.forEach((r) => {
+          const dk = getDoCustomerRowDateKey(r);
+          if (!dk) return;
+          if (!dayMap.has(dk)) {
+            const p = dk.split('-');
+            const lbl = p.length === 3 ? (p[2] + ' ' + (MONTHS_ID[parseInt(p[1], 10) - 1] || p[1])) : dk;
+            dayMap.set(dk, { key: dk, label: lbl, doSet: new Set(), qty: 0 });
+          }
+          const d = dayMap.get(dk);
+          d.doSet.add(r.doKey);
+          d.qty += r.qty;
+        });
+        const days = Array.from(dayMap.values()).sort((a, b) => a.key.localeCompare(b.key));
+        setChartEmpty('chartDcDaily', 'emptyDcDaily', null, days.length === 0);
+        if (state.charts.dcDaily) state.charts.dcDaily.destroy();
+        if (days.length > 0) {
+          state.charts.dcDaily = new Chart(document.getElementById('chartDcDaily'), {
+            type: 'bar',
+            data: {
+              labels: days.map((d) => d.label),
+              datasets: [
+                {
+                  type: 'bar',
+                  label: 'DO Customer (Unik)',
+                  data: days.map((d) => d.doSet.size),
+                  backgroundColor: postedColor,
+                  borderRadius: 4,
+                  yAxisID: 'y'
+                },
+                {
+                  type: 'line',
+                  label: 'Total Qty',
+                  data: days.map((d) => d.qty),
+                  borderColor: accentColor,
+                  backgroundColor: accentColor,
+                  borderWidth: 2,
+                  tension: 0.25,
+                  pointRadius: 3,
+                  yAxisID: 'y1'
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              scales: {
+                x: { grid: { display: false } },
+                y: { type: 'linear', position: 'left', beginAtZero: true, grid: { color: gridColor }, title: { display: true, text: 'DO Unik' }, ticks: { callback: (v) => fmtInt(v) } },
+                y1: { type: 'linear', position: 'right', beginAtZero: true, grid: { drawOnChartArea: false }, title: { display: true, text: 'Qty' }, ticks: { callback: (v) => fmtInt(v) } }
+              },
+              plugins: { legend: { position: 'bottom' } }
+            }
+          });
+        }
+
+        // 2. Distribusi per Store
+        const stores = state.doCustomerStoreRows.slice().sort((a, b) => b.doCount - a.doCount);
+        setChartEmpty('chartDcStore', 'emptyDcStore', null, stores.length === 0);
+        if (state.charts.dcStore) state.charts.dcStore.destroy();
+        if (stores.length > 0) {
+          state.charts.dcStore = new Chart(document.getElementById('chartDcStore'), {
+            type: 'bar',
+            data: {
+              labels: stores.map((s) => s.store),
+              datasets: [
+                { label: 'Ada Driver', data: stores.map((s) => s.assigned), backgroundColor: '#16a34a', borderRadius: 3 },
+                { label: 'Pending', data: stores.map((s) => s.pending), backgroundColor: '#eab308', borderRadius: 3 },
+                { label: 'Cancel', data: stores.map((s) => s.cancel), backgroundColor: '#dc2626', borderRadius: 3 },
+                { label: 'Belum Driver', data: stores.map((s) => s.unassigned), backgroundColor: '#94a3b8', borderRadius: 3 }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                x: { stacked: true, grid: { display: false } },
+                y: { stacked: true, beginAtZero: true, grid: { color: gridColor }, ticks: { callback: (v) => fmtInt(v) } }
+              },
+              plugins: { legend: { position: 'bottom' } }
+            }
+          });
+        }
+      }
+
+      function renderDoCustomerStoreTable() {
+        const cfg = state.tables.dcStore;
+        const sorted = sortArray(state.doCustomerStoreRows, cfg.sortKey, cfg.sortDir);
+        updateSortHeaderIndicators('doCustomerStoreTable', cfg.sortKey, cfg.sortDir);
+
+        const bodyEl = document.getElementById('dcStoreBody');
+        const footEl = document.getElementById('dcStoreFoot');
+        if (sorted.length === 0) {
+          bodyEl.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--text-muted);padding:24px;">Tidak ada data DO Customer yang sesuai filter.</td></tr>';
+          footEl.innerHTML = '';
+          return;
+        }
+
+        bodyEl.innerHTML = sorted.map((s) => {
+          const isSelected = state.doCustomerFilters.store === s.store;
+          return '<tr data-dc-pick-store="' + escapeHtml(s.store) + '" style="cursor:pointer;' + (isSelected ? 'background:var(--accent-soft);' : '') + '">' +
+            '<td style="font-weight:700;">' + escapeHtml(s.store) + '</td>' +
+            '<td class="num mono" style="font-weight:700;">' + fmtInt(s.doCount) + '</td>' +
+            '<td class="num mono">' + fmtInt(s.lineCount) + '</td>' +
+            '<td class="num mono">' + fmtNum(s.totalQty) + '</td>' +
+            '<td class="num mono">' + fmtInt(s.totalCube) + '</td>' +
+            '<td class="num mono" style="color:var(--hit-color);">' + fmtInt(s.assigned) + '</td>' +
+            '<td class="num mono" style="color:var(--disc-color);">' + fmtInt(s.pending) + '</td>' +
+            '<td class="num mono" style="color:var(--miss-color);">' + fmtInt(s.cancel) + '</td>' +
+            '<td class="num mono">' + fmtInt(s.unassigned) + '</td>' +
+            '<td class="num mono">' + nfDec1.format(s.avgSla) + '</td>' +
+          '</tr>';
+        }).join('');
+
+        const tot = sorted.reduce((acc, s) => {
+          acc.doCount += s.doCount; acc.lineCount += s.lineCount;
+          acc.totalQty += s.totalQty; acc.totalCube += s.totalCube;
+          acc.assigned += s.assigned; acc.pending += s.pending;
+          acc.cancel += s.cancel; acc.unassigned += s.unassigned;
+          return acc;
+        }, { doCount: 0, lineCount: 0, totalQty: 0, totalCube: 0, assigned: 0, pending: 0, cancel: 0, unassigned: 0 });
+        footEl.innerHTML = '<tr style="font-weight:700;background:var(--bg-surface-alt);">' +
+          '<td>TOTAL</td>' +
+          '<td class="num mono">' + fmtInt(tot.doCount) + '</td>' +
+          '<td class="num mono">' + fmtInt(tot.lineCount) + '</td>' +
+          '<td class="num mono">' + fmtNum(tot.totalQty) + '</td>' +
+          '<td class="num mono">' + fmtInt(tot.totalCube) + '</td>' +
+          '<td class="num mono" style="color:var(--hit-color);">' + fmtInt(tot.assigned) + '</td>' +
+          '<td class="num mono" style="color:var(--disc-color);">' + fmtInt(tot.pending) + '</td>' +
+          '<td class="num mono" style="color:var(--miss-color);">' + fmtInt(tot.cancel) + '</td>' +
+          '<td class="num mono">' + fmtInt(tot.unassigned) + '</td>' +
+          '<td class="num mono">-</td>' +
+        '</tr>';
+      }
+
+      function renderDoCustomerDetailTable() {
+        const cfg = state.tables.dcDetail;
+        const sorted = sortArray(state.doCustomerFilteredRows, cfg.sortKey, cfg.sortDir);
+        updateSortHeaderIndicators('doCustomerDetailTable', cfg.sortKey, cfg.sortDir);
+
+        const total = sorted.length;
+        const totalPages = Math.max(1, Math.ceil(total / cfg.pageSize));
+        if (cfg.page > totalPages) cfg.page = totalPages;
+        const start = (cfg.page - 1) * cfg.pageSize;
+        const slice = sorted.slice(start, start + cfg.pageSize);
+
+        document.getElementById('dcDetailSubtitle').textContent =
+          fmtInt(total) + ' baris item (' + fmtInt(countUniqueDoOrders(sorted)) + ' DO unik) · Klik baris untuk detail & semua item order';
+
+        const bodyEl = document.getElementById('dcDetailBody');
+        if (slice.length === 0) {
+          bodyEl.innerHTML = '<tr><td colspan="14" style="text-align:center;color:var(--text-muted);padding:24px;">Tidak ada data DO Customer yang sesuai filter.</td></tr>';
+        } else {
+          bodyEl.innerHTML = slice.map((r) => (
+            '<tr data-open-dc-row="' + r.rowIndex + '" style="cursor:pointer;">' +
+              '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.reqDateDisplay) + '</td>' +
+              '<td class="mono" style="white-space:nowrap;color:var(--text-secondary);">' + escapeHtml(r.jadwalDateDisplay) + '</td>' +
+              '<td style="font-weight:700;white-space:nowrap;">' + escapeHtml(r.store) + '</td>' +
+              '<td class="num mono">' + escapeHtml(r.noLabel) + '</td>' +
+              '<td style="min-width:160px;font-weight:' + (r.isContinuation ? '400;color:var(--text-secondary)' : '600') + ';">' + escapeHtml(r.customer) + (r.isContinuation ? '<div style="font-size:10.5px;color:var(--text-muted);">lanjutan item</div>' : '') + '</td>' +
+              '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.receipt) + '</td>' +
+              '<td class="mono" style="white-space:nowrap;">' + escapeHtml(r.noRt) + '</td>' +
+              '<td style="min-width:200px;"><span class="mono" style="font-weight:600;">' + escapeHtml(r.article) + '</span><div style="font-size:11.5px;color:var(--text-secondary);">' + escapeHtml(r.descr) + '</div></td>' +
+              '<td class="num mono">' + fmtNum(r.qty) + '</td>' +
+              '<td class="num mono">' + fmtInt(r.totalCube) + '</td>' +
+              '<td class="num mono">' + escapeHtml(r.zona) + '</td>' +
+              '<td class="num mono">' + (r.sla !== null ? fmtNum(r.sla) : '-') + '</td>' +
+              '<td style="white-space:nowrap;">' + escapeHtml(r.driver) + '</td>' +
+              '<td><span class="badge ' + r.statusBadgeClass + '">' + escapeHtml(r.statusLabel) + '</span></td>' +
+            '</tr>'
+          )).join('');
+        }
+
+        renderPagination(
+          'dcDetailPagination',
+          total,
+          cfg.page,
+          cfg.pageSize,
+          (p) => { cfg.page = p; renderDoCustomerDetailTable(); },
+          (sz) => { cfg.pageSize = sz; cfg.page = 1; renderDoCustomerDetailTable(); }
+        );
+      }
+
+      function openDoCustomerDrawer(row) {
+        if (!row) return;
+        const orderItems = state.doCustomerRawRows.filter((x) => x.doKey === row.doKey);
+        const totalQty = orderItems.reduce((s, x) => s + x.qty, 0);
+        const totalCube = orderItems.reduce((s, x) => s + x.totalCube, 0);
+
+        document.getElementById('drawerTitle').textContent = 'DO Customer: ' + row.customer;
+        document.getElementById('drawerSubtitle').textContent =
+          row.store + ' · No ' + row.noLabel + ' · ' + orderItems.length + ' item · Req Kirim: ' + row.reqDateDisplay;
+
+        const fotoValid = /^https?:\/\//i.test(row.foto);
+        const itemsHtml = orderItems.map((it) => (
+          '<tr>' +
+            '<td class="mono">' + escapeHtml(it.article) + '</td>' +
+            '<td>' + escapeHtml(it.descr) + '</td>' +
+            '<td class="num mono">' + fmtNum(it.qty) + '</td>' +
+            '<td>' + escapeHtml(it.uom) + '</td>' +
+            '<td class="num mono">' + fmtInt(it.totalCube) + '</td>' +
+            '<td class="mono">' + escapeHtml(it.receipt) + '</td>' +
+          '</tr>'
+        )).join('');
+
+        document.getElementById('drawerBody').innerHTML =
+          '<div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">' +
+              '<span class="badge ' + row.statusBadgeClass + '">' + escapeHtml(row.statusLabel) + '</span>' +
+              '<span class="badge badge-posted">' + escapeHtml(row.store) + '</span>' +
+              (row.zona && row.zona !== '-' ? '<span class="badge badge-neutral">Zona ' + escapeHtml(row.zona) + '</span>' : '') +
+            '</div>' +
+            '<h4 style="margin:0 0 10px;font-size:13.5px;">Informasi Pengiriman DO Customer</h4>' +
+            '<div class="detail-kv-grid">' +
+              kvItem('Nama Customer', row.customer) +
+              kvItem('Store Request (Kolom B)', row.store, true) +
+              kvItem('Tanggal Jadwal (Kolom A)', row.jadwalDateDisplay, true) +
+              kvItem('Tanggal Req Kirim (Kolom H)', row.reqDateDisplay, true) +
+              kvItem('Tgl Transaksi Mobo / Create RT', row.tglMoboDisplay, true) +
+              kvItem('No Receipt', row.receipt, true) +
+              kvItem('No Request Transport', row.noRt, true) +
+              kvItem('SLA (Hari)', row.sla !== null ? fmtNum(row.sla) : '-', true) +
+              kvItem('Driver', row.driver) +
+              kvItem('Reason', row.reason) +
+              kvItem('DO Tambahan', row.doTambahan) +
+              kvItem('Penerima', row.penerima) +
+              kvItem('Total Qty / Total Cube', fmtNum(totalQty) + ' / ' + fmtInt(totalCube), true) +
+              kvItem('Alamat Customer', row.alamat) +
+              kvItem('Noted', row.noted) +
+              kvItem('Keterangan', row.keterangan) +
+              (fotoValid ? kvItem('Foto Lampiran Approval', 'Lihat lampiran di sheet') : '') +
+            '</div>' +
+          '</div>' +
+          '<div>' +
+            '<h4 style="margin:0 0 10px;font-size:13.5px;">Daftar Item dalam DO Ini (' + fmtInt(orderItems.length) + ' baris)</h4>' +
+            '<div class="table-scroll" style="border:1px solid var(--border-subtle);border-radius:10px;">' +
+              '<table class="data-table">' +
+                '<thead><tr><th>Article</th><th>Deskripsi</th><th class="num">Qty</th><th>UoM</th><th class="num">Total Cube</th><th>No Receipt</th></tr></thead>' +
+                '<tbody>' + itemsHtml + '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</div>';
+
+        document.getElementById('detailDrawer').classList.remove('hidden');
+      }
+
+      /* =====================================================================
          14. RENDER ORCHESTRATION & NAVIGATION
          ===================================================================== */
       const VIEW_CONFIG = {
@@ -11305,7 +12404,8 @@
         slaotif: { id: 'viewSlaOtif', title: 'SLA & OTIF' },
         pendinggr: { id: 'viewPendingGr', title: 'Pending GR' },
         planpicking: { id: 'viewPlanPicking', title: 'Plan Picking' },
-        sloc1007: { id: 'viewSloc1007', title: 'Monitoring 1007-1009' }
+        sloc1007: { id: 'viewSloc1007', title: 'Monitoring 1007-1009' },
+        docustomer: { id: 'viewDoCustomer', title: 'DO Customer' }
       };
 
       function switchView(viewKey) {
@@ -11314,7 +12414,7 @@
         document.getElementById('pageTitle').textContent = VIEW_CONFIG[viewKey].title;
 
         // Filter Cycle Count hanya tampil di menu Cycle Count
-        document.getElementById('cycleFilterPanel').classList.toggle('hidden', viewKey === 'container' || viewKey === 'slaotif' || viewKey === 'pendinggr' || viewKey === 'planpicking' || viewKey === 'sloc1007');
+        document.getElementById('cycleFilterPanel').classList.toggle('hidden', viewKey === 'container' || viewKey === 'slaotif' || viewKey === 'pendinggr' || viewKey === 'planpicking' || viewKey === 'sloc1007' || viewKey === 'docustomer');
 
         Object.keys(VIEW_CONFIG).forEach((k) => {
           document.getElementById(VIEW_CONFIG[k].id).classList.toggle('hidden', k !== viewKey);
@@ -11338,6 +12438,7 @@
         computeFilteredPendingGrData();
         computeFilteredPlanCases();
         computeFilteredSlocData();
+        computeFilteredDoCustomerData();
 
         const m = computeMetrics();
         if (state.activeView === 'container') {
@@ -11366,6 +12467,9 @@
           const incCnt = state.slocDiffRows.filter((d) => d.group === 'INCREASE').length;
           document.getElementById('filteredRowsSummary').textContent =
             fmtInt(latestSnap ? latestSnap.totalItems : 0) + ' item · Pengurangan ' + fmtInt(decCnt) + ' · Penambahan ' + fmtInt(incCnt);
+        } else if (state.activeView === 'docustomer') {
+          document.getElementById('filteredRowsSummary').textContent =
+            fmtInt(countUniqueDoOrders(state.doCustomerFilteredRows)) + ' DO · ' + fmtInt(state.doCustomerFilteredRows.length) + ' item · ' + fmtInt(state.doCustomerStoreRows.length) + ' store';
         } else {
           document.getElementById('filteredRowsSummary').textContent =
             fmtInt(m.totalRows) + ' baris · ' + fmtInt(m.totalUniqueSku) + ' SKU unik';
@@ -11382,6 +12486,7 @@
         document.getElementById('navCountPlanPicking').textContent = fmtInt(state.planFilteredCases.length);
         const slocLatestSnap = state.slocDailySnapshots.find((s) => s.dateKey === state.slocFilters.compareDate);
         document.getElementById('navCountSloc').textContent = fmtInt(slocLatestSnap ? slocLatestSnap.totalItems : 0);
+        document.getElementById('navCountDoCustomer').textContent = fmtInt(countUniqueDoOrders(state.doCustomerFilteredRows));
 
         renderActiveView();
       }
@@ -11409,6 +12514,8 @@
           renderPlanPickingView();
         } else if (state.activeView === 'sloc1007') {
           renderSlocView();
+        } else if (state.activeView === 'docustomer') {
+          renderDoCustomerView();
         }
       }
 
@@ -11425,6 +12532,7 @@
         document.getElementById('retryPendingGrBtn').addEventListener('click', () => fetchSheetData(false));
         document.getElementById('retryPlanPickingBtn').addEventListener('click', () => fetchSheetData(false));
         document.getElementById('retrySlocBtn').addEventListener('click', () => fetchSheetData(false));
+        document.getElementById('retryDoCustomerBtn').addEventListener('click', () => fetchSheetData(false));
         document.getElementById('themeToggleBtn').addEventListener('click', () => {
           const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
           setTheme(next, true);
@@ -11599,18 +12707,28 @@
         document.getElementById('exportContainerAgingCsvBtn').addEventListener('click', () => {
           const todayInfo = getTodayJakartaDayInfo();
           const bucketText = { D1_3: '1 - 3 Hari', D4_7: '4 - 7 Hari', OVER_7: '> 7 Hari', UNDER_1: '< 1 Hari', NO_DATE: 'Tanpa Tgl' };
-          const rows = getContainerAgingSourceRows()
+          const scopeRows = getContainerAgingSourceRows();
+          const activeCsvRows = scopeRows
             .filter((r) => Boolean(r.positionAgingGroup))
             .sort((a, b) => (b.positionAgingDays ?? -999999) - (a.positionAgingDays ?? -999999))
             .map((r) => [
               r.position, r.noContainer, r.si, r.origin, r.tujuan, r.pelayaran, r.namaKapal,
-              r.positionAgingRefLabel, r.positionAgingRefDate, todayInfo.label,
+              'Today - ' + r.positionAgingRefLabel, r.positionAgingRefDate, todayInfo.label,
               r.positionAgingDays !== null ? r.positionAgingDays : '',
               bucketText[r.positionAgingBucket] || ''
             ]);
+          const unloadingCsvRows = scopeRows
+            .filter((r) => Boolean(r.unloadingAgingBucket) && r.unloadingIsToday)
+            .sort((a, b) => (b.unloadingAgingDays ?? -999999) - (a.unloadingAgingDays ?? -999999))
+            .map((r) => [
+              'Unloading Today (' + r.position + ')', r.noContainer, r.si, r.origin, r.tujuan, r.pelayaran, r.namaKapal,
+              'Tgl Bongkar Today (Kolom T) - ATA (Kolom P)', r.ataDisplay, r.tanggalBongkarDisplay,
+              r.unloadingAgingDays !== null ? r.unloadingAgingDays : '',
+              bucketText[r.unloadingAgingBucket] || ''
+            ]);
           exportCsv('sdc_batam_nagoya_aging_position_container.csv',
-            ['POSITION', 'NO CONTAINER', 'SI', 'ORIGIN', 'TUJUAN', 'PELAYARAN', 'NAMA KAPAL', 'ACUAN TANGGAL', 'TANGGAL ACUAN', 'TODAY', 'AGING (HARI)', 'KATEGORI AGING'],
-            rows
+            ['POSITION', 'NO CONTAINER', 'SI', 'ORIGIN', 'TUJUAN', 'PELAYARAN', 'NAMA KAPAL', 'RUMUS AGING', 'TGL AWAL / ATA', 'TGL AKHIR / TODAY / BONGKAR', 'AGING (HARI)', 'KATEGORI AGING'],
+            activeCsvRows.concat(unloadingCsvRows)
           );
         });
 
@@ -12264,6 +13382,144 @@
           ]);
           exportCsv('sdc_batam_nagoya_perubahan_1007_1009_' + (state.slocFilters.baseDate || 'awal') + '_vs_' + (state.slocFilters.compareDate || 'akhir') + '.csv',
             ['ARTICLE', 'DESCRIPTION', 'SITE', 'SLOC', 'UOM', 'KETERANGAN', 'QTY_AWAL', 'QTY_AKHIR', 'DELTA_NET_QTY', 'DELTA_ABS_QTY', 'STATUS_PERUBAHAN'],
+            rows
+          );
+        });
+
+        // DO Customer Event Bindings
+        const bindDcFilter = (id, key, evt) => {
+          document.getElementById(id).addEventListener(evt || 'change', (e) => {
+            state.doCustomerFilters[key] = e.target.value;
+            state.tables.dcDetail.page = 1;
+            renderDoCustomerView();
+          });
+        };
+        bindDcFilter('dcDateFrom', 'dateFrom', 'change');
+        bindDcFilter('dcDateTo', 'dateTo', 'change');
+        bindDcFilter('dcStoreFilter', 'store', 'change');
+        bindDcFilter('dcZonaFilter', 'zona', 'change');
+        bindDcFilter('dcDriverFilter', 'driver', 'change');
+        bindDcFilter('dcStatusFilter', 'status', 'change');
+        bindDcFilter('dcSearchInput', 'search', 'input');
+
+        document.querySelectorAll('#viewDoCustomer [data-dc-datemode]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.doCustomerFilters.dateMode = btn.dataset.dcDatemode;
+            state.tables.dcDetail.page = 1;
+            state.tables.dcDetail.sortKey = btn.dataset.dcDatemode === 'jadwal' ? 'jadwalDateKey' : 'reqDateKey';
+            renderDoCustomerView();
+          });
+        });
+
+        document.querySelectorAll('#viewDoCustomer [data-dc-status]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.doCustomerFilters.status = btn.dataset.dcStatus;
+            document.getElementById('dcStatusFilter').value = btn.dataset.dcStatus;
+            state.tables.dcDetail.page = 1;
+            renderDoCustomerView();
+          });
+        });
+
+        document.getElementById('dcQuickTodayBtn').addEventListener('click', () => {
+          const todayKey = new Intl.DateTimeFormat('en-CA', { timeZone: CONFIG.TIMEZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+          state.doCustomerFilters.dateFrom = todayKey;
+          state.doCustomerFilters.dateTo = todayKey;
+          document.getElementById('dcDateFrom').value = todayKey;
+          document.getElementById('dcDateTo').value = todayKey;
+          state.tables.dcDetail.page = 1;
+          renderDoCustomerView();
+        });
+
+        document.getElementById('dcQuickAllDateBtn').addEventListener('click', () => {
+          state.doCustomerFilters.dateFrom = '';
+          state.doCustomerFilters.dateTo = '';
+          document.getElementById('dcDateFrom').value = '';
+          document.getElementById('dcDateTo').value = '';
+          state.tables.dcDetail.page = 1;
+          renderDoCustomerView();
+        });
+
+        document.getElementById('dcResetBtn').addEventListener('click', () => {
+          state.doCustomerFilters = {
+            dateMode: 'req',
+            dateFrom: '',
+            dateTo: '',
+            store: 'ALL',
+            zona: 'ALL',
+            driver: 'ALL',
+            status: 'ALL',
+            search: ''
+          };
+          document.getElementById('dcDateFrom').value = '';
+          document.getElementById('dcDateTo').value = '';
+          document.getElementById('dcStoreFilter').value = 'ALL';
+          document.getElementById('dcZonaFilter').value = 'ALL';
+          document.getElementById('dcDriverFilter').value = 'ALL';
+          document.getElementById('dcStatusFilter').value = 'ALL';
+          document.getElementById('dcSearchInput').value = '';
+          state.tables.dcDetail.page = 1;
+          renderDoCustomerView();
+        });
+
+        document.getElementById('dcActiveChips').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-clear-dc]');
+          if (!btn) return;
+          const k = btn.dataset.clearDc;
+          if (k === 'dateFrom') { state.doCustomerFilters.dateFrom = ''; document.getElementById('dcDateFrom').value = ''; }
+          else if (k === 'dateTo') { state.doCustomerFilters.dateTo = ''; document.getElementById('dcDateTo').value = ''; }
+          else if (k === 'store') { state.doCustomerFilters.store = 'ALL'; document.getElementById('dcStoreFilter').value = 'ALL'; }
+          else if (k === 'zona') { state.doCustomerFilters.zona = 'ALL'; document.getElementById('dcZonaFilter').value = 'ALL'; }
+          else if (k === 'driver') { state.doCustomerFilters.driver = 'ALL'; document.getElementById('dcDriverFilter').value = 'ALL'; }
+          else if (k === 'status') { state.doCustomerFilters.status = 'ALL'; document.getElementById('dcStatusFilter').value = 'ALL'; }
+          else if (k === 'search') { state.doCustomerFilters.search = ''; document.getElementById('dcSearchInput').value = ''; }
+          state.tables.dcDetail.page = 1;
+          renderDoCustomerView();
+        });
+
+        bindTableSort('doCustomerStoreTable', 'dcStore', () => renderDoCustomerStoreTable());
+        bindTableSort('doCustomerDetailTable', 'dcDetail', () => renderDoCustomerDetailTable());
+
+        document.getElementById('dcStoreBody').addEventListener('click', (e) => {
+          const tr = e.target.closest('tr[data-dc-pick-store]');
+          if (!tr) return;
+          const stVal = tr.dataset.dcPickStore;
+          const next = state.doCustomerFilters.store === stVal ? 'ALL' : stVal;
+          state.doCustomerFilters.store = next;
+          document.getElementById('dcStoreFilter').value = next;
+          state.tables.dcDetail.page = 1;
+          renderDoCustomerView();
+        });
+
+        document.getElementById('dcDetailBody').addEventListener('click', (e) => {
+          const tr = e.target.closest('tr[data-open-dc-row]');
+          if (!tr) return;
+          const idx = parseInt(tr.dataset.openDcRow, 10);
+          const found = state.doCustomerRawRows.find((r) => r.rowIndex === idx);
+          if (found) openDoCustomerDrawer(found);
+        });
+
+        document.getElementById('exportDcStoreCsvBtn').addEventListener('click', () => {
+          const cfg = state.tables.dcStore;
+          const rows = sortArray(state.doCustomerStoreRows, cfg.sortKey, cfg.sortDir).map((s) => [
+            s.store, s.doCount, s.lineCount, s.totalQty, s.totalCube,
+            s.assigned, s.pending, s.cancel, s.unassigned, Number(s.avgSla.toFixed(1))
+          ]);
+          exportCsv('sdc_batam_nagoya_rekap_do_customer_store.csv',
+            ['STORE', 'TOTAL_DO', 'BARIS_ITEM', 'TOTAL_QTY', 'TOTAL_CUBE', 'ADA_DRIVER', 'PENDING', 'CANCEL', 'BELUM_DRIVER', 'AVG_SLA_HARI'],
+            rows
+          );
+        });
+
+        document.getElementById('exportDcDetailCsvBtn').addEventListener('click', () => {
+          const cfg = state.tables.dcDetail;
+          const rows = sortArray(state.doCustomerFilteredRows, cfg.sortKey, cfg.sortDir).map((r) => [
+            r.jadwalDateDisplay, r.reqDateDisplay, r.store, r.noLabel, r.customer,
+            r.receipt, r.noRt, r.tglMoboDisplay, r.sla !== null ? r.sla : '',
+            r.article, r.descr, r.qty, r.uom, r.cube, r.totalCube,
+            r.alamat, r.keterangan, r.zona, r.driver, r.statusLabel, r.reason, r.doTambahan, r.penerima
+          ]);
+          exportCsv('sdc_batam_nagoya_detail_do_customer.csv',
+            ['TGL_JADWAL_KOL_A', 'TGL_REQ_KIRIM_KOL_H', 'STORE_KOL_B', 'NO', 'NAMA_CUSTOMER', 'NO_RECEIPT', 'NO_RT', 'TGL_MOBO', 'SLA', 'ARTICLE', 'DESCRIPTION', 'QTY', 'UOM', 'CUBE', 'TOTAL_CUBE', 'ALAMAT', 'KETERANGAN', 'ZONA', 'DRIVER', 'STATUS', 'REASON', 'DO_TAMBAHAN', 'PENERIMA'],
             rows
           );
         });
