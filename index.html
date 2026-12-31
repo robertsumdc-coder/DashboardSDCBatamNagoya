@@ -838,6 +838,177 @@
       border-color: var(--border-strong);
     }
 
+    /* Hero Card: % HIT Hitung Bulan Berjalan (Sheet CYCLE Kolom T-X) */
+    .cc-hero-card {
+      background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-surface-alt) 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 20px 24px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .cc-hero-card.status-above {
+      border-top: 3px solid var(--hit-color);
+    }
+
+    .cc-hero-card.status-below {
+      border-top: 3px solid var(--miss-color);
+    }
+
+    .cc-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .cc-hero-main {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 240px;
+      flex: 1 1 320px;
+    }
+
+    .cc-hero-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .cc-hero-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .cc-hero-pct-row {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .cc-hero-pct {
+      font-size: clamp(44px, 5.4vw, 62px);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .cc-hero-pct.above {
+      color: var(--hit-color);
+    }
+
+    .cc-hero-pct.below {
+      color: var(--miss-color);
+    }
+
+    .cc-hero-meta {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .cc-hero-meta strong {
+      color: var(--text-primary);
+    }
+
+    .cc-hero-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(112px, 1fr));
+      gap: 12px;
+      flex: 1 1 460px;
+    }
+
+    .cc-hero-stat {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm, 10px);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .cc-hero-stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .cc-hero-stat-val {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cc-hero-stat-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .cc-hero-progress {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cc-hero-progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .cc-row-current {
+      background: var(--hit-bg);
+    }
+
+    .cc-row-current td {
+      font-weight: 700;
+    }
+
+    .cc-row-current.below-target {
+      background: var(--miss-bg);
+    }
+
+    .cc-month-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      margin-left: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      border-radius: 5px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      vertical-align: middle;
+    }
+
     .sloc-breakdown-wrap {
       margin-bottom: 16px;
     }
@@ -1925,6 +2096,9 @@
       .col-span-4, .col-span-6, .col-span-8 {
         grid-column: span 12;
       }
+      .cc-hero-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     @media (max-width: 640px) {
@@ -1942,6 +2116,15 @@
       }
       .filter-grid {
         grid-template-columns: 1fr;
+      }
+      .cc-hero-card {
+        padding: 16px;
+      }
+      .cc-hero-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .cc-hero-stat-val {
+        font-size: 18px;
       }
       .filter-field.span-2,
       .filter-field.span-3 {
@@ -2007,6 +2190,7 @@
             <rect x="3" y="14" width="7" height="7" rx="1"></rect>
           </svg>
           <span class="nav-label">Cycle Count</span>
+          <span class="nav-count tabular-nums" id="navCountCyclePct">-</span>
         </button>
 
         <button type="button" class="nav-btn" data-view="sku">
@@ -2256,6 +2440,102 @@
              VIEW 1: OVERVIEW
              ================================================================= -->
         <section id="viewOverview" class="view-section">
+          <!-- Kotak Utama: % HIT Hitung Cycle Count Bulan Berjalan (Sheet CYCLE Kolom T-X) -->
+          <div id="cycleMonthlyHero" class="cc-hero-card">
+            <div class="cc-hero-top">
+              <div class="cc-hero-main">
+                <div class="cc-hero-eyebrow">
+                  <span id="ccHeroMonthLabel">BULAN BERJALAN: -</span>
+                  <span id="ccHeroStatusBadge" class="target-status above hidden">-</span>
+                </div>
+                <h3 class="cc-hero-title">% HIT Hitung Cycle Count</h3>
+                <div class="cc-hero-pct-row">
+                  <span id="ccHeroPctVal" class="cc-hero-pct">-</span>
+                </div>
+                <div id="ccHeroMeta" class="cc-hero-meta">Memuat rekap bulanan dari sheet CYCLE (Kolom T–X)...</div>
+              </div>
+              <div class="cc-hero-stats">
+                <div class="cc-hero-stat">
+                  <span class="cc-hero-stat-label">HIT</span>
+                  <span id="ccHeroHitVal" class="cc-hero-stat-val" style="color: var(--hit-color);">-</span>
+                  <span id="ccHeroHitSub" class="cc-hero-stat-sub">Sesuai sistem</span>
+                </div>
+                <div class="cc-hero-stat">
+                  <span class="cc-hero-stat-label">MISS</span>
+                  <span id="ccHeroMissVal" class="cc-hero-stat-val" style="color: var(--miss-color);">-</span>
+                  <span id="ccHeroMissSub" class="cc-hero-stat-sub">Selisih hitung</span>
+                </div>
+                <div class="cc-hero-stat">
+                  <span class="cc-hero-stat-label">Total Hitung</span>
+                  <span id="ccHeroTotalVal" class="cc-hero-stat-val">-</span>
+                  <span class="cc-hero-stat-sub">Baris bulan berjalan</span>
+                </div>
+                <div class="cc-hero-stat">
+                  <span class="cc-hero-stat-label">Target Akurasi</span>
+                  <span id="ccHeroTargetVal" class="cc-hero-stat-val">99,2%</span>
+                  <span id="ccHeroYtdSub" class="cc-hero-stat-sub">YTD: -</span>
+                </div>
+              </div>
+            </div>
+            <div class="cc-hero-progress">
+              <div class="gauge-bar-track" style="height: 10px;">
+                <div id="ccHeroBarFill" class="gauge-bar-fill" style="width: 0%;"></div>
+                <div id="ccHeroTargetMarker" class="gauge-target-marker" style="left: 99.2%;" title="Target"></div>
+              </div>
+              <div class="cc-hero-progress-meta">
+                <span id="ccHeroProgressNote">Menunggu data rekap bulanan...</span>
+                <span id="ccHeroDeltaNote" class="tabular-nums">-</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rekap Cycle Count per Bulan (Grafik & Tabel dari Sheet CYCLE Kolom T-X) -->
+          <div id="cycleMonthlySection" style="margin-bottom: 16px;">
+            <div class="charts-grid" style="margin-bottom: 16px;">
+              <div class="chart-card col-span-12">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">HIT &amp; MISS Cycle Count per Bulan</h3>
+                    <p class="card-subtitle" id="ccMonthlyChartSub">Rekap bulanan HIT, MISS, dan % Accuracy terhadap target 99,2% (Sheet CYCLE Kolom T–X)</p>
+                  </div>
+                </div>
+                <div class="chart-box tall">
+                  <canvas id="chartCycleMonthly"></canvas>
+                  <div id="emptyCycleMonthly" class="empty-state hidden">Belum ada data rekap bulanan di kolom T–X sheet CYCLE</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-card">
+              <div class="table-toolbar">
+                <div class="table-toolbar-left">
+                  <h3 class="card-title">Rekap HIT &amp; MISS Cycle Count per Bulan</h3>
+                  <p class="card-subtitle">Data langsung dari kolom T–X sheet CYCLE · Baris bulan berjalan disorot</p>
+                </div>
+                <div class="table-toolbar-right">
+                  <button id="exportCycleMonthlyCsvBtn" class="btn-ghost" type="button">Export Rekap CSV</button>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table" id="cycleMonthlyTable">
+                  <thead>
+                    <tr>
+                      <th>Bulan</th>
+                      <th class="num">HIT</th>
+                      <th class="num">MISS</th>
+                      <th class="num">Total</th>
+                      <th class="num">% Accuracy</th>
+                      <th class="num">Selisih vs Target</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cycleMonthlyBody"></tbody>
+                  <tfoot id="cycleMonthlyFoot"></tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+
           <!-- 8 KPI Cards -->
           <div id="kpiGrid" class="kpi-grid" style="margin-bottom: 16px;"></div>
 
@@ -4053,6 +4333,7 @@
          ===================================================================== */
       const state = {
         rawRows: [],
+        cycleMonthlyRows: [],
         filteredRows: [],
         skuAggregates: [],
         userProductivityStats: [],
@@ -4277,8 +4558,9 @@
             localStorage.setItem('sdc_theme', mode);
           } catch (e) { /* ignore storage errors */ }
         }
-        if (state.rawRows.length > 0 && state.activeView === 'overview') {
-          renderCharts();
+        if (state.activeView === 'overview') {
+          if (state.cycleMonthlyRows.length > 0) renderCycleMonthlyCharts();
+          if (state.rawRows.length > 0) renderCharts();
         } else if (state.rawRows.length > 0 && state.activeView === 'productivity') {
           renderUserProductivityCharts();
         } else if (state.activeView === 'container') {
@@ -4427,6 +4709,7 @@
         if (cycleRes.status === 'fulfilled') {
           const parsedMatrix = parseCSV(cycleRes.value);
           state.rawRows = normalizeAndDeriveRows(parsedMatrix);
+          state.cycleMonthlyRows = normalizeCycleMonthlyRows(parsedMatrix);
           populateFilterOptions();
         } else {
           state.fetchError = cycleRes.reason ? cycleRes.reason.message : 'Koneksi gagal';
@@ -5457,6 +5740,404 @@
             ? '<strong style="color:var(--hit-color);">Wall to Wall 100% tercapai</strong>'
             : 'Belum dihitung: <strong>' + fmtInt(m.remainingLocCount) + '</strong> lokasi (sisa)';
         }
+      }
+
+      /* =====================================================================
+         10B. REKAP BULANAN CYCLE COUNT (SHEET CYCLE KOLOM T-X)
+         ===================================================================== */
+      const CYCLE_MONTH_LOOKUP = {
+        jan: 1, januari: 1, january: 1,
+        feb: 2, februari: 2, february: 2,
+        mar: 3, maret: 3, march: 3,
+        apr: 4, april: 4,
+        may: 5, mei: 5,
+        jun: 6, juni: 6, june: 6,
+        jul: 7, juli: 7, july: 7,
+        aug: 8, agu: 8, ags: 8, agustus: 8, august: 8,
+        sep: 9, sept: 9, september: 9,
+        oct: 10, okt: 10, oktober: 10, october: 10,
+        nov: 11, nop: 11, november: 11,
+        dec: 12, des: 12, desember: 12, december: 12
+      };
+
+      const MONTHS_ID_LONG = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+
+      function normalizeCycleMonthlyRows(matrix) {
+        if (!Array.isArray(matrix) || matrix.length < 2) return [];
+        const header = matrix[0].map((h) => String(h || '').trim().toUpperCase().replace(/\s+/g, ' '));
+        const findCol = (names, fallbackIdx) => {
+          for (let i = 0; i < names.length; i++) {
+            const idx = header.indexOf(names[i]);
+            if (idx !== -1) return idx;
+          }
+          return fallbackIdx;
+        };
+
+        const colBulan = findCol(['BULAN', 'MONTH', 'PERIODE'], 19);
+        const colHit = findCol(['HIT'], 20);
+        const colMiss = findCol(['MISS'], 21);
+        const colTotal = findCol(['TOTAL'], 22);
+        const colAcc = findCol(['% ACCURACY', 'ACCURACY', '% HIT', 'PERSENTASE'], 23);
+
+        // Gunakan index >= 19 jika header 'HIT' bentrok dengan kolom lain
+        const safeColHit = colHit >= 18 ? colHit : 20;
+        const safeColMiss = colMiss >= 18 ? colMiss : 21;
+        const safeColTotal = colTotal >= 18 ? colTotal : 22;
+        const safeColAcc = colAcc >= 18 ? colAcc : 23;
+
+        const out = [];
+        for (let r = 1; r < matrix.length; r++) {
+          const row = matrix[r];
+          if (!Array.isArray(row) || row.length <= colBulan) continue;
+          const rawMonth = String(row[colBulan] ?? '').trim();
+          if (!rawMonth) continue;
+
+          const cleaned = rawMonth.replace(/^[-\s]+|[-\s]+$/g, '');
+          if (!cleaned) continue;
+
+          const rawHit = String(row[safeColHit] ?? '').trim();
+          const rawMiss = String(row[safeColMiss] ?? '').trim();
+          const rawTotal = String(row[safeColTotal] ?? '').trim();
+          const rawAcc = String(row[safeColAcc] ?? '').trim();
+
+          // Lewati baris bulan yang belum terisi data (mis. -Jan-2027)
+          if (!rawHit && !rawMiss && !rawTotal) continue;
+
+          const hit = parseNumber(rawHit);
+          const miss = parseNumber(rawMiss);
+          const parsedTotal = parseNumber(rawTotal);
+          const total = rawTotal !== '' ? parsedTotal : (hit + miss);
+          if (total <= 0 && hit === 0 && miss === 0) continue;
+
+          const parsedAcc = parsePercent(rawAcc);
+          const pctAccuracy = parsedAcc !== null
+            ? parsedAcc
+            : (total > 0 ? (hit / total) * 100 : 0);
+
+          const mMatch = cleaned.match(/^([A-Za-z]+)[\s\-\/]+(\d{2,4})$/);
+          let monthNum = 0;
+          let yearNum = 0;
+          let labelShort = cleaned;
+          let labelLong = cleaned;
+          let monthKey = cleaned;
+
+          if (mMatch) {
+            const monKey = mMatch[1].toLowerCase();
+            monthNum = CYCLE_MONTH_LOOKUP[monKey] || CYCLE_MONTH_LOOKUP[monKey.slice(0, 3)] || 0;
+            yearNum = parseInt(mMatch[2], 10);
+            if (yearNum < 100) yearNum += 2000;
+            if (monthNum >= 1 && monthNum <= 12) {
+              labelShort = MONTHS_ID[monthNum - 1] + ' ' + yearNum;
+              labelLong = MONTHS_ID_LONG[monthNum - 1] + ' ' + yearNum;
+              monthKey = yearNum + '-' + String(monthNum).padStart(2, '0');
+            }
+          }
+
+          out.push({
+            rawMonth: rawMonth,
+            monthKey: monthKey,
+            yearNum: yearNum,
+            monthNum: monthNum,
+            labelShort: labelShort,
+            labelLong: labelLong,
+            hit: hit,
+            miss: miss,
+            total: total,
+            pctAccuracy: pctAccuracy,
+            isCurrent: false
+          });
+        }
+
+        if (out.length === 0) return out;
+
+        // Tentukan bulan berjalan berdasarkan tanggal WIB hari ini (fallback ke bulan terakhir yang terisi)
+        const nowParts = new Intl.DateTimeFormat('en-CA', {
+          timeZone: CONFIG.TIMEZONE,
+          year: 'numeric',
+          month: '2-digit'
+        }).format(new Date());
+        const currentKey = nowParts.slice(0, 7);
+
+        let curIdx = out.findIndex((item) => item.monthKey === currentKey);
+        if (curIdx === -1) curIdx = out.length - 1;
+        out[curIdx].isCurrent = true;
+
+        return out;
+      }
+
+      function renderCycleMonthlySection() {
+        const rows = state.cycleMonthlyRows || [];
+        const target = CONFIG.TARGET_HIT_RATE;
+        const heroCard = document.getElementById('cycleMonthlyHero');
+        const monthLblEl = document.getElementById('ccHeroMonthLabel');
+        const badgeEl = document.getElementById('ccHeroStatusBadge');
+        const pctEl = document.getElementById('ccHeroPctVal');
+        const metaEl = document.getElementById('ccHeroMeta');
+        const hitValEl = document.getElementById('ccHeroHitVal');
+        const hitSubEl = document.getElementById('ccHeroHitSub');
+        const missValEl = document.getElementById('ccHeroMissVal');
+        const missSubEl = document.getElementById('ccHeroMissSub');
+        const totalValEl = document.getElementById('ccHeroTotalVal');
+        const targetValEl = document.getElementById('ccHeroTargetVal');
+        const ytdSubEl = document.getElementById('ccHeroYtdSub');
+        const barFillEl = document.getElementById('ccHeroBarFill');
+        const markerEl = document.getElementById('ccHeroTargetMarker');
+        const progNoteEl = document.getElementById('ccHeroProgressNote');
+        const deltaNoteEl = document.getElementById('ccHeroDeltaNote');
+        const navBadgeEl = document.getElementById('navCountCyclePct');
+        const bodyEl = document.getElementById('cycleMonthlyBody');
+        const footEl = document.getElementById('cycleMonthlyFoot');
+
+        targetValEl.textContent = fmtPct(target);
+        markerEl.style.left = Math.min(100, Math.max(0, target)) + '%';
+
+        if (rows.length === 0) {
+          heroCard.classList.remove('status-above', 'status-below');
+          monthLblEl.textContent = 'BULAN BERJALAN: -';
+          badgeEl.classList.add('hidden');
+          pctEl.textContent = '-';
+          pctEl.className = 'cc-hero-pct';
+          metaEl.textContent = 'Belum ada data rekap bulanan pada kolom T–X sheet CYCLE.';
+          hitValEl.textContent = '-';
+          hitSubEl.textContent = 'Sesuai sistem';
+          missValEl.textContent = '-';
+          missSubEl.textContent = 'Selisih hitung';
+          totalValEl.textContent = '-';
+          ytdSubEl.textContent = 'YTD: -';
+          barFillEl.style.width = '0%';
+          progNoteEl.textContent = 'Pastikan kolom T–X (BULAN, HIT, MISS, TOTAL, % ACCURACY) sudah terisi.';
+          deltaNoteEl.textContent = '-';
+          if (navBadgeEl) navBadgeEl.textContent = '-';
+          bodyEl.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">Belum ada data rekap bulanan pada kolom T–X sheet CYCLE.</td></tr>';
+          footEl.innerHTML = '';
+          renderCycleMonthlyCharts();
+          return;
+        }
+
+        const current = rows.find((r) => r.isCurrent) || rows[rows.length - 1];
+        const sumHit = rows.reduce((a, r) => a + r.hit, 0);
+        const sumMiss = rows.reduce((a, r) => a + r.miss, 0);
+        const sumTotal = rows.reduce((a, r) => a + r.total, 0);
+        const ytdPct = sumTotal > 0 ? (sumHit / sumTotal) * 100 : 0;
+
+        const isAbove = current.pctAccuracy >= target;
+        const delta = current.pctAccuracy - target;
+        const missPct = current.total > 0 ? (current.miss / current.total) * 100 : 0;
+
+        heroCard.classList.toggle('status-above', isAbove);
+        heroCard.classList.toggle('status-below', !isAbove);
+
+        monthLblEl.textContent = 'BULAN BERJALAN: ' + current.labelLong.toUpperCase();
+        badgeEl.classList.remove('hidden', 'above', 'below');
+        badgeEl.classList.add(isAbove ? 'above' : 'below');
+        badgeEl.textContent = isAbove ? 'Di Atas Target' : 'Di Bawah Target';
+
+        pctEl.textContent = fmtPct2(current.pctAccuracy);
+        pctEl.className = 'cc-hero-pct ' + (isAbove ? 'above' : 'below');
+
+        metaEl.innerHTML =
+          'Bulan <strong>' + escapeHtml(current.labelLong) + '</strong>: <strong>' +
+          fmtInt(current.hit) + '</strong> HIT dari <strong>' + fmtInt(current.total) +
+          '</strong> total hitung · Sumber: Sheet CYCLE (Kolom T–X)';
+
+        hitValEl.textContent = fmtInt(current.hit);
+        hitSubEl.textContent = fmtPct2(current.pctAccuracy) + ' dari total';
+        missValEl.textContent = fmtInt(current.miss);
+        missSubEl.textContent = fmtPct2(missPct) + ' dari total';
+        totalValEl.textContent = fmtInt(current.total);
+        ytdSubEl.textContent = 'YTD: ' + fmtPct2(ytdPct);
+
+        barFillEl.style.width = Math.min(100, Math.max(0, current.pctAccuracy)).toFixed(2) + '%';
+        barFillEl.style.background = isAbove ? 'var(--hit-color)' : 'var(--miss-color)';
+        progNoteEl.textContent = 'Pencapaian bulan ' + current.labelLong + ' terhadap target ' + fmtPct(target);
+        deltaNoteEl.textContent = 'Selisih target: ' + (delta >= 0 ? '+' : '') + nfDec2.format(delta) + '%';
+        deltaNoteEl.style.color = isAbove ? 'var(--hit-color)' : 'var(--miss-color)';
+        deltaNoteEl.style.fontWeight = '700';
+
+        if (navBadgeEl) {
+          navBadgeEl.textContent = fmtPct(current.pctAccuracy);
+        }
+
+        // Render Tabel Rekap Bulanan
+        bodyEl.innerHTML = rows.map((r) => {
+          const ok = r.pctAccuracy >= target;
+          const d = r.pctAccuracy - target;
+          const trClass = r.isCurrent
+            ? ('cc-row-current' + (ok ? '' : ' below-target'))
+            : '';
+          return '<tr class="' + trClass + '">' +
+            '<td>' + escapeHtml(r.labelLong) +
+              (r.isCurrent ? '<span class="cc-month-tag">Bulan Berjalan</span>' : '') +
+            '</td>' +
+            '<td class="num mono" style="color:var(--hit-color);">' + fmtInt(r.hit) + '</td>' +
+            '<td class="num mono" style="color:' + (r.miss > 0 ? 'var(--miss-color)' : 'var(--text-muted)') + ';">' + fmtInt(r.miss) + '</td>' +
+            '<td class="num mono">' + fmtInt(r.total) + '</td>' +
+            '<td class="num mono" style="font-weight:800;color:' + (ok ? 'var(--hit-color)' : 'var(--miss-color)') + ';">' + fmtPct2(r.pctAccuracy) + '</td>' +
+            '<td class="num mono" style="color:' + (d >= 0 ? 'var(--hit-color)' : 'var(--miss-color)') + ';">' + (d >= 0 ? '+' : '') + nfDec2.format(d) + '%</td>' +
+            '<td><span class="badge ' + (ok ? 'badge-hit' : 'badge-miss') + '">' + (ok ? 'Capai Target' : 'Di Bawah Target') + '</span></td>' +
+          '</tr>';
+        }).join('');
+
+        const ytdOk = ytdPct >= target;
+        const ytdDelta = ytdPct - target;
+        footEl.innerHTML =
+          '<tr>' +
+            '<td>TOTAL (' + rows.length + ' Bulan)</td>' +
+            '<td class="num mono" style="color:var(--hit-color);">' + fmtInt(sumHit) + '</td>' +
+            '<td class="num mono" style="color:var(--miss-color);">' + fmtInt(sumMiss) + '</td>' +
+            '<td class="num mono">' + fmtInt(sumTotal) + '</td>' +
+            '<td class="num mono" style="font-weight:800;color:' + (ytdOk ? 'var(--hit-color)' : 'var(--miss-color)') + ';">' + fmtPct2(ytdPct) + '</td>' +
+            '<td class="num mono" style="color:' + (ytdDelta >= 0 ? 'var(--hit-color)' : 'var(--miss-color)') + ';">' + (ytdDelta >= 0 ? '+' : '') + nfDec2.format(ytdDelta) + '%</td>' +
+            '<td><span class="badge ' + (ytdOk ? 'badge-hit' : 'badge-miss') + '">' + (ytdOk ? 'Capai Target' : 'Di Bawah Target') + '</span></td>' +
+          '</tr>';
+
+        const chartSub = document.getElementById('ccMonthlyChartSub');
+        if (chartSub) {
+          chartSub.textContent =
+            'Rekap ' + rows.length + ' bulan (' + rows[0].labelShort + ' – ' + rows[rows.length - 1].labelShort +
+            ') · Bulan berjalan ' + current.labelShort + ': ' + fmtPct2(current.pctAccuracy) +
+            ' · Target: ' + fmtPct(target);
+        }
+
+        renderCycleMonthlyCharts();
+      }
+
+      function renderCycleMonthlyCharts() {
+        if (typeof Chart === 'undefined') return;
+        const rows = state.cycleMonthlyRows || [];
+        setChartEmpty('chartCycleMonthly', 'emptyCycleMonthly', null, rows.length === 0);
+        if (state.charts.cycleMonthly) {
+          state.charts.cycleMonthly.destroy();
+          delete state.charts.cycleMonthly;
+        }
+        if (rows.length === 0) return;
+
+        const gridColor = getCssVar('--chart-grid') || 'rgba(148, 163, 184, 0.22)';
+        const tickColor = getCssVar('--chart-tick') || '#475569';
+        const postedColor = getCssVar('--posted-color') || '#1d4ed8';
+        const target = CONFIG.TARGET_HIT_RATE;
+
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = tickColor;
+
+        state.charts.cycleMonthly = new Chart(document.getElementById('chartCycleMonthly'), {
+          type: 'bar',
+          data: {
+            labels: rows.map((r) => r.labelShort + (r.isCurrent ? ' *' : '')),
+            datasets: [
+              {
+                type: 'bar',
+                label: 'HIT',
+                data: rows.map((r) => r.hit),
+                backgroundColor: rows.map((r) => r.isCurrent ? '#15803d' : '#16a34a'),
+                borderRadius: 4,
+                stack: 'count',
+                yAxisID: 'y',
+                order: 3
+              },
+              {
+                type: 'bar',
+                label: 'MISS',
+                data: rows.map((r) => r.miss),
+                backgroundColor: rows.map((r) => r.isCurrent ? '#b91c1c' : '#dc2626'),
+                borderRadius: 4,
+                stack: 'count',
+                yAxisID: 'y',
+                order: 3
+              },
+              {
+                type: 'line',
+                label: '% Accuracy',
+                data: rows.map((r) => Number(r.pctAccuracy.toFixed(2))),
+                borderColor: postedColor,
+                backgroundColor: postedColor,
+                borderWidth: 2.5,
+                tension: 0.25,
+                pointRadius: rows.map((r) => r.isCurrent ? 6 : 3.5),
+                pointHoverRadius: 7,
+                pointBackgroundColor: rows.map((r) => r.pctAccuracy >= target ? '#16a34a' : '#dc2626'),
+                pointBorderColor: '#ffffff',
+                pointBorderWidth: 1.5,
+                yAxisID: 'y1',
+                order: 1
+              },
+              {
+                type: 'line',
+                label: 'Target (' + fmtPct(target) + ')',
+                data: rows.map(() => target),
+                borderColor: '#f59e0b',
+                borderWidth: 1.8,
+                borderDash: [6, 5],
+                pointRadius: 0,
+                pointHoverRadius: 0,
+                fill: false,
+                yAxisID: 'y1',
+                order: 2
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            scales: {
+              x: {
+                stacked: true,
+                grid: { display: false },
+                ticks: { color: tickColor, font: { weight: '600' } }
+              },
+              y: {
+                stacked: true,
+                position: 'left',
+                beginAtZero: true,
+                grid: { color: gridColor },
+                title: { display: true, text: 'Jumlah HIT & MISS', color: tickColor },
+                ticks: { color: tickColor, callback: (v) => fmtInt(v) }
+              },
+              y1: {
+                position: 'right',
+                min: 0,
+                max: 105,
+                grid: { drawOnChartArea: false },
+                title: { display: true, text: '% Accuracy', color: tickColor },
+                ticks: {
+                  color: tickColor,
+                  callback: (v) => (v <= 100 ? v + '%' : '')
+                }
+              }
+            },
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: { color: tickColor, usePointStyle: true, padding: 16 }
+              },
+              tooltip: {
+                callbacks: {
+                  title: (items) => {
+                    const idx = items[0] ? items[0].dataIndex : -1;
+                    const r = rows[idx];
+                    if (!r) return '';
+                    return r.labelLong + (r.isCurrent ? ' (Bulan Berjalan)' : '');
+                  },
+                  afterBody: (items) => {
+                    const idx = items[0] ? items[0].dataIndex : -1;
+                    const r = rows[idx];
+                    if (!r) return [];
+                    const d = r.pctAccuracy - target;
+                    return [
+                      'Total Hitung: ' + fmtInt(r.total),
+                      'Selisih vs Target: ' + (d >= 0 ? '+' : '') + nfDec2.format(d) + '%',
+                      'Status: ' + (r.pctAccuracy >= target ? 'Capai Target' : 'Di Bawah Target')
+                    ];
+                  }
+                }
+              }
+            }
+          }
+        });
       }
 
       /* =====================================================================
@@ -12502,6 +13183,7 @@
       function renderActiveView() {
         if (state.activeView === 'overview') {
           const m = computeMetrics();
+          renderCycleMonthlySection();
           renderKPIs(m);
           renderCharts();
         } else if (state.activeView === 'sku') {
@@ -13528,6 +14210,21 @@
           ]);
           exportCsv('sdc_batam_nagoya_detail_do_customer.csv',
             ['TGL_JADWAL_KOL_A', 'TGL_REQ_KIRIM_KOL_H', 'STORE_KOL_B', 'NO', 'NAMA_CUSTOMER', 'NO_RECEIPT', 'NO_RT', 'TGL_MOBO', 'SLA', 'ARTICLE', 'DESCRIPTION', 'QTY', 'UOM', 'CUBE', 'TOTAL_CUBE', 'ALAMAT', 'KETERANGAN', 'ZONA', 'DRIVER', 'STATUS', 'REASON', 'DO_TAMBAHAN', 'PENERIMA'],
+            rows
+          );
+        });
+
+        document.getElementById('exportCycleMonthlyCsvBtn').addEventListener('click', () => {
+          const target = CONFIG.TARGET_HIT_RATE;
+          const rows = (state.cycleMonthlyRows || []).map((r) => [
+            r.labelLong, r.hit, r.miss, r.total,
+            Number(r.pctAccuracy.toFixed(2)),
+            Number((r.pctAccuracy - target).toFixed(2)),
+            r.pctAccuracy >= target ? 'Capai Target' : 'Di Bawah Target',
+            r.isCurrent ? 'Bulan Berjalan' : ''
+          ]);
+          exportCsv('sdc_batam_nagoya_rekap_cycle_bulanan.csv',
+            ['BULAN', 'HIT', 'MISS', 'TOTAL', 'PCT_ACCURACY', 'SELISIH_VS_TARGET', 'STATUS', 'KETERANGAN'],
             rows
           );
         });
