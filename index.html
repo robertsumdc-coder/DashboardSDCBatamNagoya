@@ -3222,22 +3222,22 @@
           <div class="sla-mode-bar" id="slaModeBar">
             <div>
               <div class="comp-title">Cakupan Tampilan SLA &amp; OTIF</div>
-              <div class="comp-sub" id="slaModeSubtitle">Menampilkan Summary Bulanan (Januari – Desember) dan Detail Order Bulan Berjalan</div>
+              <div class="comp-sub" id="slaModeSubtitle">Menampilkan Summary Bulanan dan Detail Order Bulan Berjalan</div>
             </div>
             <div class="segmented-ctrl" role="group" aria-label="Pilih tampilan SLA dan OTIF">
               <button type="button" class="seg-btn active" data-sla-tab="all">Semua</button>
-              <button type="button" class="seg-btn" data-sla-tab="summary">Summary Jan &ndash; Des</button>
+              <button type="button" class="seg-btn" data-sla-tab="summary">Summary Bulanan</button>
               <button type="button" class="seg-btn" data-sla-tab="current">Bulan Berjalan</button>
             </div>
           </div>
 
           <!-- ===============================================================
-               BAGIAN A: SUMMARY SLA & OTIF BULANAN (JANUARI - DESEMBER)
+               BAGIAN A: SUMMARY SLA & OTIF BULANAN (KRONOLOGIS LINTAS TAHUN)
                =============================================================== -->
           <div id="slaSummarySection" style="margin-bottom: 22px;">
             <div class="section-heading-row">
               <div>
-                <h3 class="section-heading-title">Summary SLA &amp; OTIF Bulanan (Januari &ndash; Desember)</h3>
+                <h3 class="section-heading-title">Summary SLA &amp; OTIF Bulanan</h3>
                 <p class="section-heading-sub" id="slaSummaryHeaderNote">Rekapitulasi performa bulanan dari sheet SUMMARY SLA &amp; OTIF</p>
               </div>
               <span class="badge badge-posted" id="slaSummaryYtdBadge">YTD: 0 order</span>
@@ -3251,7 +3251,7 @@
               <div class="chart-card col-span-8">
                 <div class="card-header">
                   <div>
-                    <h3 class="card-title">Tren % SLA vs % OTIF &amp; Volume Order (Jan &ndash; Des)</h3>
+                    <h3 class="card-title">Tren % SLA vs % OTIF &amp; Volume Order per Bulan</h3>
                     <p class="card-subtitle">Perbandingan capaian persentase SLA dan OTIF serta total order setiap bulan</p>
                   </div>
                 </div>
@@ -3279,8 +3279,8 @@
             <div class="table-card">
               <div class="table-toolbar">
                 <div class="table-toolbar-left">
-                  <h3 class="card-title">Tabel Summary SLA &amp; OTIF (Januari &ndash; Desember)</h3>
-                  <p class="card-subtitle">Data aktual rekapitulasi bulanan OTIF &amp; SLA SDC Batam Nagoya. Klik kolom untuk mengurutkan.</p>
+                  <h3 class="card-title">Tabel Summary SLA &amp; OTIF (Bulanan)</h3>
+                  <p class="card-subtitle">Data aktual rekapitulasi bulanan OTIF &amp; SLA SDC Batam Nagoya (urut kronologis per tahun). Klik kolom untuk mengurutkan.</p>
                 </div>
                 <div class="table-toolbar-right">
                   <button id="exportSlaSummaryCsvBtn" class="btn-ghost" type="button">Export Summary CSV</button>
@@ -5852,6 +5852,14 @@
         }
 
         if (out.length === 0) return out;
+
+        // Urutkan kronologis per tahun dan bulan (mis. 2026-01 .. 2026-12, 2027-01 ..)
+        out.sort((a, b) => {
+          const ka = (a.yearNum && a.monthNum) ? (a.yearNum * 100 + a.monthNum) : 0;
+          const kb = (b.yearNum && b.monthNum) ? (b.yearNum * 100 + b.monthNum) : 0;
+          if (ka && kb) return ka - kb;
+          return a.monthKey.localeCompare(b.monthKey);
+        });
 
         // Tentukan bulan berjalan berdasarkan tanggal WIB hari ini (fallback ke bulan terakhir yang terisi)
         const nowParts = new Intl.DateTimeFormat('en-CA', {
@@ -8745,16 +8753,22 @@
         december: { order: 12, full: 'Desember' }
       };
 
-      function getCurrentJakartaMonthNumber() {
+      function getCurrentJakartaYearMonth() {
         try {
           const parts = new Intl.DateTimeFormat('en-US', {
             timeZone: CONFIG.TIMEZONE,
+            year: 'numeric',
             month: 'numeric'
           }).formatToParts(new Date());
+          const y = parts.find((p) => p.type === 'year');
           const m = parts.find((p) => p.type === 'month');
-          return m ? parseInt(m.value, 10) : (new Date().getMonth() + 1);
+          return {
+            year: y ? parseInt(y.value, 10) : new Date().getFullYear(),
+            month: m ? parseInt(m.value, 10) : (new Date().getMonth() + 1)
+          };
         } catch (e) {
-          return new Date().getMonth() + 1;
+          const d = new Date();
+          return { year: d.getFullYear(), month: d.getMonth() + 1 };
         }
       }
 
@@ -8777,7 +8791,7 @@
 
         const getCell = (row, idx) => (idx >= 0 && idx < row.length ? String(row[idx] ?? '').trim() : '');
         const rows = [];
-        const currentMonthNum = getCurrentJakartaMonthNumber();
+        const curYM = getCurrentJakartaYearMonth();
 
         for (let r = 1; r < matrix.length; r++) {
           const row = matrix[r];
@@ -8787,8 +8801,23 @@
 
           const monthKey = bulanRaw.toLowerCase().replace(/[^a-z]/g, '');
           const monthInfo = SUMMARY_MONTH_MAP[monthKey] || null;
-          const monthOrder = monthInfo ? monthInfo.order : (100 + r);
-          const bulanFull = monthInfo ? monthInfo.full : bulanRaw;
+          const yearMatch4 = bulanRaw.match(/\b(20\d{2})\b/);
+          const yearMatch2 = !yearMatch4 ? bulanRaw.match(/[A-Za-z][\s\-\/\.]+(\d{2})$/) : null;
+          const yearNum = yearMatch4
+            ? parseInt(yearMatch4[1], 10)
+            : (yearMatch2 ? (2000 + parseInt(yearMatch2[1], 10)) : 0);
+          const monthNum = monthInfo ? monthInfo.order : 0;
+          const monthOrder = monthInfo
+            ? (yearNum > 0 ? (yearNum * 100 + monthNum) : monthNum)
+            : (999900 + r);
+          const bulanFull = monthInfo
+            ? (monthInfo.full + (yearNum > 0 ? ' ' + yearNum : ''))
+            : bulanRaw;
+          const isCurrentMonth = monthInfo
+            ? (yearNum > 0
+                ? (yearNum === curYM.year && monthNum === curYM.month)
+                : (monthNum === curYM.month))
+            : false;
 
           const otifHit = parseNumber(getCell(row, otifHitIdx));
           const otifMiss = parseNumber(getCell(row, otifMissIdx));
@@ -8815,8 +8844,10 @@
             rowIndex: r + 1,
             bulanDisplay: bulanRaw,
             bulanFull,
+            yearNum,
+            monthNum,
             monthOrder,
-            isCurrentMonth: monthOrder === currentMonthNum,
+            isCurrentMonth,
             otifHit,
             otifMiss,
             otifTotal,
@@ -8830,6 +8861,8 @@
           });
         }
 
+        // Pastikan urutan default kronologis lintas tahun (2026-01 .. 2026-12, 2027-01 ..)
+        rows.sort((a, b) => a.monthOrder - b.monthOrder);
         return rows;
       }
 
@@ -8889,11 +8922,11 @@
 
         const sub = document.getElementById('slaModeSubtitle');
         if (tab === 'summary') {
-          sub.textContent = 'Menampilkan rekapitulasi Summary SLA & OTIF dari Januari hingga Desember';
+          sub.textContent = 'Menampilkan rekapitulasi Summary SLA & OTIF bulanan secara kronologis lintas tahun';
         } else if (tab === 'current') {
           sub.textContent = 'Menampilkan detail order SLA & OTIF untuk bulan berjalan';
         } else {
-          sub.textContent = 'Menampilkan Summary Bulanan (Januari – Desember) dan Detail Order Bulan Berjalan';
+          sub.textContent = 'Menampilkan Summary Bulanan (kronologis lintas tahun) dan Detail Order Bulan Berjalan';
         }
       }
 
